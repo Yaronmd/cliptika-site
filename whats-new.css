@@ -1,0 +1,15 @@
+.wn-list{display:grid;gap:28px;padding-block:8px 24px}
+.wn-item h2{font-size:1.35rem;margin:0 0 6px}
+.wn-item p{margin:0 0 10px;line-height:1.55}
+.wn-plan{font-size:.9rem;opacity:.8}
+.wn-plan span{font-weight:600}
+.wn-demo{border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:12px;padding:12px 14px;margin:6px 0 12px;max-width:100%}
+.wn-demo input{width:100%;box-sizing:border-box;font:13px ui-monospace,SFMono-Regular,Menlo,monospace;padding:8px 10px;border-radius:8px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);background:transparent;color:inherit}
+.wn-demo label{display:block;font-size:.8rem;opacity:.7;margin-bottom:4px}
+.wn-out{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;margin:8px 0 0;overflow-wrap:anywhere}
+.wn-toggle{display:inline-flex;gap:4px;margin-bottom:8px}
+.wn-toggle button{font:inherit;font-size:.85rem;padding:4px 12px;border-radius:999px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);background:transparent;color:inherit;cursor:pointer}
+.wn-toggle button[aria-pressed="true"]{background:color-mix(in srgb,currentColor 12%,transparent);font-weight:600}
+.wn-files{margin:0;padding-inline-start:20px;font:13px ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.7}
+.wn-files .wn-folder{font-weight:600;list-style:none;margin-inline-start:-20px}
+@media (prefers-reduced-motion:no-preference){.wn-files li{transition:opacity .2s}}
