@@ -44,7 +44,7 @@
   var dest = document.querySelector("[data-wn-dest]");
   if (dest) {
     var dl = dest.querySelector("[data-wn-dest-list]");
-    var orders = { chat: ["Clean URL", "Copy Markdown Link", "URL Encode", "Open URL"], code: ["Generate GET Request ›", "URL Encode", "Clean URL", "Copy Markdown Link"] };
+    var orders = { chat: ["Clean URL", "Copy Markdown Link", "Generate GET Request ›", "URL Encode"], code: ["Generate GET Request ›", "URL Encode", "Clean URL", "Copy Markdown Link"] };
     var show = function (app) {
       dl.innerHTML = ""; orders[app].forEach(function (n) { var li = document.createElement("li"); li.textContent = n; dl.appendChild(li); });
       dest.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.app === app)); });
