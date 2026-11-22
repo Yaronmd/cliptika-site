@@ -691,7 +691,7 @@
     if (/[?&]menubarIcon=color\b/.test(location.search)) { const ic = $('.hm-icon', root); if (ic) ic.classList.add('is-color'); }   // optional preview, not the shipping look
     const vp = $('[data-hm-viewport]', root), cv = $('[data-hm-canvas]', root), cap = $('[data-hm-caption]', root), cursor = $('[data-hm-cursor]', root);
     $$('[data-sym]', root).forEach((el) => { el.outerHTML = sym(el.dataset.sym, `sym ${el.className}`.trim()); });
-    const QA = [['viewfinder', 'Screenshot'], ['doc.badge.plus', 'New File'], ['doc.on.clipboard', 'Full Path'], ['terminal', 'Terminal']];
+    const QA = [['viewfinder', 'Selection'], ['doc.badge.plus', 'New File'], ['doc.on.clipboard', 'Full Path'], ['terminal', 'Terminal']];
     $('[data-qa]', root).innerHTML = QA.map(([s, l]) => `<button type="button" class="qa-b">${sym(s, 'qa-g')}<span>${l}</span></button>`).join('');
     const COLS = [['Commands', 5, 'indigo', 'terminal', [['git pull --rebase origin main', 'text'], ['npm run build && npm run preview', 'text'], ['ssh deploy@staging.example.com', 'text'], ['docker compose up -d', 'text'], ['tail -f /var/log/app.log', 'text']]],
       ['Client — Acme', 3, 'green', 'briefcase', [['https://acme.example.com/brief', 'link'], ['Acme brand guide v3', 'text'], ['Image · 1600×1000', 'image']]],

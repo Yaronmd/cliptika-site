@@ -1,0 +1,29 @@
+// Screenshot Model D (Cliptika 0.7.0, staging): the site states the same Free/Pro screenshot model as the app.
+// Run: node tests/screenshot-model.test.js
+'use strict';
+const fs = require('fs'), path = require('path'), assert = require('assert');
+const root = path.join(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+let n = 0; const ok = (name, cond) => { assert.ok(cond, name); n += 1; console.log('PASS  ' + name); };
+const pages = fs.readdirSync(root).filter((f) => /\.(html|js)$/.test(f)).map((f) => [f, read(f)]);
+const all = pages.map(([, s]) => s).join('\n');
+const index = read('index.html');
+const freePlan = (index.match(/<article class="plan"><h3>Free<\/h3>[\s\S]*?<\/article>/) || [''])[0];
+const proPlan = (index.match(/<article class="plan plan-pro">[\s\S]*?<\/article>/) || [''])[0];
+const freeCard = (index.match(/<div class="mp-card"><h3>Free forever<\/h3>[\s\S]*?<\/div>/) || [''])[0];
+ok('Free plan: Selection and Full Screen screenshots, unlimited', /Selection and Full Screen screenshots, unlimited/.test(freePlan));
+ok('mobile Free card: unlimited Selection and Full Screen screenshots', /Unlimited Selection and Full Screen screenshots/.test(freeCard));
+ok('Pro plan no longer sells region / selection capture', !/region capture|selection screenshot|region screenshot/i.test(proPlan));
+ok('message: "Screenshots are free" + "Do more with Pro"', /Screenshots are free/.test(index) && /Do more with Pro/.test(index));
+ok('nowhere: Selection/Region as Pro or with free trial uses', !/(region capture|region screenshot|selection screenshot)[^.<]{0,60}(pro|free uses|3 free)/i.test(all)
+   && !/Selection \(Pro\)/.test(all) && !/full-screen capture &amp; Command Palette/.test(all));
+ok('Capture Stack limits unchanged: Free 3 / Pro 10', /Free holds 3 per Stack; <span class="pro">Pro<\/span> holds 10/.test(index)
+   && /Capture Stack: up to 3 images/.test(freePlan) && /Up to 10 images per stack/.test(proPlan)
+   && /each with up to 3 screenshots/.test(read('capture-stack.html')) && /Up to 10 screenshots per Stack/.test(read('capture-stack.html')));
+ok('Capture Stack page: both screenshot kinds free inside a Stack', /Selection or Full Screen, both free/.test(read('capture-stack.html')));
+ok('Extract Text stays Pro', /Extract text from your screen/.test(proPlan) && /Extract Text <span class="pro">Pro<\/span>/.test(index));
+ok('image resize/convert stays Pro with 3 free uses', /Resizing and converting are <span class="pro">Pro<\/span>, with 3 free uses/.test(read('smart-paste.html')));
+ok('Screenshot Import: Free one folder, Pro more folders and rules', /<span>Free<\/span> one folder · <span class="pro">Pro<\/span> more folders and import rules/.test(read('whats-new.html'))
+   && /Import saved screenshots from one folder/.test(freePlan) && /more screenshot folders/.test(proPlan));
+ok('demo menu bar label matches the app ("Selection")', /\['viewfinder', 'Selection'\]/.test(read('showcase.js')));
+console.log(`=== screenshot model (site): ${n} passed ===`);
