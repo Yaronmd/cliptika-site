@@ -3,7 +3,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ["index.html", "smart-paste.html", "lens.html", "capture-stack.html", "privacy.html", "support.html"]
+PAGES = ["index.html", "smart-paste.html", "lens.html", "capture-stack.html", "organize-folder.html", "whats-new.html", "privacy.html", "support.html"]
 PLACEMENTS = {"hero", "navigation", "pricing", "footer"}
 
 class Audit(HTMLParser):

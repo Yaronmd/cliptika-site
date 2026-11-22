@@ -1,0 +1,54 @@
+# Cliptika app ↔ website release tracks
+
+One page, kept current by hand. Not deployed (the Pages workflow copies an explicit file list; `.md` files stay out).
+Last updated: 2026-11-22.
+
+## Now
+
+| | Production | Staging (next) |
+|---|---|---|
+| App | **Cliptika 0.6.0** (Build 22), submitted to the Mac App Store, in review, not yet public | **Cliptika 0.7.0**, in development on `develop/0.7.0` (Dev app only) |
+| Website branch | `main` (`origin/main` @ `21b7da7`); deploys only from `main` via `.github/workflows/pages.yml` | `site/0.7.0` (this branch); push disabled; contains everything in `origin/main` |
+| Website content | 0.6.0 marketing, "Coming soon" CTAs, no App Store link yet | 0.6.0 content plus all 0.7.0 pages and copy below |
+| Pending switch | `site/0.6.0-appstore-cta` @ `36b14bf`: replaces "Coming soon" with the App Store link + click tracking. Prepared, **not applied** — waits for the live listing URL and owner approval | — |
+
+## Features waiting on the 0.7.0 release (staging only)
+
+- **Organize Folder** — new page `organize-folder.html` with the interactive demo (before → preview → organize → undo,
+  File type / Month / Year); teasers on Home (desktop band, one phone row), Lens and What's New; links from every
+  "More features" grid.
+- **What's New in 0.7** (`whats-new.html`) — Screenshot Import (one switch, ⌘V, history-only option), Organize Folder,
+  Clipboard to File, Text Templates, Smart Paste suggestions for the destination app, Collection icons/colors (Free),
+  Hebrew.
+- **Support** — screenshot guidance (Cliptika's ⌥⇧F Free / ⌥⇧S Pro capture first), language chosen in Cliptika
+  Settings (English by default).
+- **Privacy** — Screenshot Import / Organize Folder / Clipboard to File folder-access wording.
+- **Free & Pro** — Templates 3 Free; Organize Folder 3 free runs (only runs that move files count), unlimited + rules
+  in Pro; Screenshot Import 1 folder Free; Collections customization Free.
+- `sitemap.xml` and the Pages file list include the new pages (`organize-folder.html`, `whats-new.html` and their CSS/JS).
+
+## Publication gate for `site/0.7.0` (all three required)
+
+1. Cliptika 0.7.0 is approved **and publicly available** in the Mac App Store (Apple approval alone is not enough while
+   Manual Release is pending).
+2. Every advertised feature and limit matches the released build (re-check `docs/0.7.0/` in the app repo:
+   capability matrix, Free/Pro, What's New).
+3. The product owner explicitly approves the website deployment.
+
+## Release sync steps (when the gate is met)
+
+1. If the 0.6.0 CTA switch has landed on `main` by then, merge `origin/main` into `site/0.7.0` first and resolve the
+   CTA lines (keep the live App Store link everywhere, including the new pages' CTA sections).
+2. Replace "Coming soon" / "Coming to the Mac App Store" on the 0.7.0 pages with the same App Store link and
+   `data-umami-event-placement` values (see README).
+3. Re-run `python3 tests/check_analytics.py`, `node tests/analytics-loader.test.js`, `node tests/organize.test.js`.
+4. Preview locally (`python3 -m http.server 4872 --bind 127.0.0.1` in this folder), desktop + phone, Light + Dark.
+5. With owner approval only: open the PR `site/0.7.0` → `main`, merge, and let the Pages workflow deploy.
+
+## Outstanding marketing / App Store items for 0.7.0
+
+- App Store: What's New (en/he drafts in the app repo `docs/0.7.0/RELEASE_MATERIALS.md`), Hebrew localization of the
+  listing, new screenshots from the release build (Organize Folder preview, Screenshot Import setting, Templates).
+- Website: real-app screenshots or a short video for Organize Folder (the demo uses sample data), OG image refresh if
+  desired; App Store links once live.
+- No IAP, price, privacy-label or entitlement change is planned for 0.7.0.
