@@ -17,6 +17,8 @@ ok('Pro plan no longer sells region / selection capture', !/region capture|selec
 ok('message: "Screenshots are free" + "Do more with Pro"', /Screenshots are free/.test(index) && /Do more with Pro/.test(index));
 ok('nowhere: Selection/Region as Pro or with free trial uses', !/(region capture|region screenshot|selection screenshot)[^.<]{0,60}(pro|free uses|3 free)/i.test(all)
    && !/Selection \(Pro\)/.test(all) && !/full-screen capture &amp; Command Palette/.test(all));
+ok('no shortcut copy calls ⌥⇧S / selection capture Pro or a trial', !/⌥⇧S<\/kbd>[^.]{0,40}(Pro|free uses)/.test(all) && !/selection[^.<]{0,40}Cliptika Pro/i.test(all));
+ok('support: both screenshots named and free', /Selection Screenshot \(<kbd>⌥⇧S<\/kbd>\) or Full Screen Screenshot \(<kbd>⌥⇧F<\/kbd>\), both free/.test(read('support.html')));
 ok('Capture Stack limits unchanged: Free 3 / Pro 10', /Free holds 3 per Stack; <span class="pro">Pro<\/span> holds 10/.test(index)
    && /Capture Stack: up to 3 images/.test(freePlan) && /Up to 10 images per stack/.test(proPlan)
    && /each with up to 3 screenshots/.test(read('capture-stack.html')) && /Up to 10 screenshots per Stack/.test(read('capture-stack.html')));

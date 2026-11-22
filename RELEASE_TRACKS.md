@@ -22,7 +22,7 @@ Last updated: 2026-11-22 (polish pass).
 - **What's New in 0.7** (`whats-new.html`) — Screenshot Import (one switch, ⌘V, history-only option), Organize Folder,
   Clipboard to File, Text Templates, Smart Paste suggestions for the destination app, Collection icons/colors (Free),
   Hebrew.
-- **Support** — screenshot guidance (Cliptika's ⌥⇧F Free / ⌥⇧S Pro capture first), language chosen in Cliptika
+- **Support** — screenshot guidance (Cliptika's own ⌥⇧S Selection / ⌥⇧F Full Screen screenshots first, both Free — Screenshot Model D), language chosen in Cliptika
   Settings (English by default).
 - **Privacy** — Screenshot Import / Organize Folder / Clipboard to File folder-access wording.
 - **Free & Pro** — Templates 3 Free; Organize Folder 3 free runs (only runs that move files count), unlimited + rules
