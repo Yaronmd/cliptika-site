@@ -1,7 +1,7 @@
 # Cliptika app ↔ website release tracks
 
 One page, kept current by hand. Not deployed (the Pages workflow copies an explicit file list; `.md` files stay out).
-Last updated: 2026-11-22.
+Last updated: 2026-11-22 (polish pass).
 
 ## Now
 
@@ -16,7 +16,9 @@ Last updated: 2026-11-22.
 
 - **Organize Folder** — new page `organize-folder.html` with the interactive demo (before → preview → organize → undo,
   File type / Month / Year); teasers on Home (desktop band, one phone row), Lens and What's New; links from every
-  "More features" grid.
+  "More features" grid. Polish pass: the preview mirrors the app's clearer preview ("Files to organize", "N files
+  moving", "renamed safely", a one-line reason for each renamed file, collapsed "Already in <folder>" list,
+  expandable "Stays where it is").
 - **What's New in 0.7** (`whats-new.html`) — Screenshot Import (one switch, ⌘V, history-only option), Organize Folder,
   Clipboard to File, Text Templates, Smart Paste suggestions for the destination app, Collection icons/colors (Free),
   Hebrew.
@@ -52,3 +54,4 @@ Last updated: 2026-11-22.
 - Website: real-app screenshots or a short video for Organize Folder (the demo uses sample data), OG image refresh if
   desired; App Store links once live.
 - No IAP, price, privacy-label or entitlement change is planned for 0.7.0.
+- Later (separate task): German (Deutsch) becomes the third app language; website localization is not planned yet.

@@ -51,23 +51,38 @@
     cand.forEach(function (e) {
       var folder = resolve(logical(e)), t = taken[folder] || (taken[folder] = []), dest = e.name, n = 2, x = ext(e.name);
       while (t.indexOf(dest) >= 0) { dest = x ? base(e.name) + ' ' + n + '.' + e.name.slice(e.name.lastIndexOf('.') + 1) : e.name + ' ' + n; n += 1; }
+      var blocked = [];
+      if (dest !== e.name) { var c = e.name, k = 2; while (c !== dest) { if ((existing[folder] || []).indexOf(c) >= 0) blocked.push(c); c = x ? base(e.name) + ' ' + k + '.' + e.name.slice(e.name.lastIndexOf('.') + 1) : e.name + ' ' + k; k += 1; } }
       t.push(dest);
-      moves.push({ name: e.name, folder: folder, dest: dest, renamed: dest !== e.name });
+      moves.push({ name: e.name, folder: folder, dest: dest, renamed: dest !== e.name, blocked: blocked });
     });
     var groups = [];
     moves.forEach(function (m) {
       var g = groups.filter(function (x) { return x.folder === m.folder; })[0];
-      if (!g) { g = { folder: m.folder, isNew: !existing[m.folder], moves: [] }; groups.push(g); }
+      if (!g) { g = { folder: m.folder, isNew: !existing[m.folder], moves: [], existing: [] }; groups.push(g); }
       g.moves.push(m);
     });
     groups.sort(function (a, b) { return a.folder < b.folder ? -1 : 1; });
-    var stays = {};
-    skipped.forEach(function (s) { stays[s.reason] = (stays[s.reason] || 0) + 1; });
+    groups.forEach(function (g) {   // files already there: same-name ones first (never moved or changed)
+      var have = existing[g.folder] || [], same = [];
+      g.moves.forEach(function (m) { m.blocked.forEach(function (n) { if (same.indexOf(n) < 0) same.push(n); }); });
+      g.existing = same.concat(have.filter(function (n) { return same.indexOf(n) < 0; }).sort());
+      g.sameCount = same.length;
+    });
+    var stays = {}, stayNames = {};
+    skipped.forEach(function (s) { stays[s.reason] = (stays[s.reason] || 0) + 1; (stayNames[s.reason] = stayNames[s.reason] || []).push(s.name); });
     return {
-      moves: moves, groups: groups, skipped: skipped, stays: stays,
+      moves: moves, groups: groups, skipped: skipped, stays: stays, stayNames: stayNames,
       stats: { files: moves.length, folders: groups.length, newFolders: groups.filter(function (g) { return g.isNew; }).length,
                stay: skipped.length, renamed: moves.filter(function (m) { return m.renamed; }).length }
     };
+  }
+  function renameNote(m, folder) {
+    var b = m.blocked || [];
+    if (!b.length) return 'Renamed because another file moving here has the same name.';
+    if (b.length === 1) return 'Renamed because this name is already in ' + folder + '.';
+    if (b.length === 2) return 'Renamed because “' + b[0] + '” and “' + b[1] + '” are already in ' + folder + '.';
+    return 'Renamed because ' + b.length + ' files with similar names are already in ' + folder + '.';
   }
   function moveLabel(s) {
     if (s.folders === 1) return s.files === 1 ? 'Move 1 File' : 'Move ' + s.files + ' Files';
@@ -92,9 +107,9 @@
     { name: 'Xcode_16.2.xip.download', date: '2026-11-21' },
     { name: '.DS_Store', date: '2026-11-21' }
   ];
-  var EXISTING = { Images: ['Header mockup.png'] };   // an Images folder that already holds a file with the same name
+  var EXISTING = { Images: ['Header mockup.png', 'Header mockup 2.png', 'Logo.svg'] };   // an Images folder that already holds two of the names
 
-  var api = { plan: plan, moveLabel: moveLabel, FILES: FILES, EXISTING: EXISTING, REASON: REASON };
+  var api = { plan: plan, moveLabel: moveLabel, renameNote: renameNote, FILES: FILES, EXISTING: EXISTING, REASON: REASON };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
   if (typeof document === 'undefined') return;
   window.__cliptikaOrganize = api;
@@ -129,8 +144,8 @@
   var strategy = 'type', step = 0, runsLeft = 3, organized = false, timers = [], mode = 'idle', started = false, offscreen = false;
   var SAY = [
     'A typical Downloads folder: invoices, photos, screenshots and installers, all mixed together. In Finder, press ⌥A on the folder and choose Organize Folder….',
-    'Nothing moves yet. Pick how to sort, and see where every file goes, what’s new, what stays put and what gets a new name instead of replacing a file.',
-    'One click moves every file into its folder. Files are only moved inside this folder — never replaced, never deleted.',
+    'Nothing moves yet. Pick how to sort and see where each file goes. A name that’s already taken gets a new one, so nothing is replaced.',
+    'One click moves every file into its folder. Files are only moved inside this folder, never replaced or deleted.',
     'Changed your mind? Undo puts every file back exactly where it was.'
   ];
   var CAL = { '01': 'January', '02': 'February', '03': 'March', '04': 'April', '05': 'May', '06': 'June', '07': 'July', '08': 'August', '09': 'September', '10': 'October', '11': 'November', '12': 'December' };
@@ -212,11 +227,22 @@
     }).join('');
     var stat = function (v, l, note, warn) { return '<div class="og-stat' + (warn ? ' is-warn' : '') + '"><b>' + v + '</b><span>' + l + (note ? ' <em>' + note + '</em>' : '') + '</span></div>'; };
     var groups = p.groups.map(function (g) {
+      var n = g.moves.length;
+      var rows = g.moves.map(function (m) {
+        return '<li>' + esc(m.name) + (m.renamed ? ' <span class="og-to">→ ' + esc(m.dest) + '</span><small class="og-why">' + esc(renameNote(m, g.folder)) + '</small>' : '') + '</li>';
+      }).join('');
+      var have = g.existing.length ? '<details class="og-have"><summary>Already in ' + esc(g.folder) + ' <span class="og-c">' + g.existing.length + '</span>' +
+        (g.sameCount ? ' <span class="og-same">' + (g.sameCount === 1 ? '1 with the same name' : g.sameCount + ' with the same name') + '</span>' : '') + '</summary>' +
+        '<ul><li class="og-note">These files stay as they are.</li>' + g.existing.map(function (x, i) { return '<li>' + esc(x) + (i < g.sameCount ? ' <span class="og-same">same name</span>' : '') + '</li>'; }).join('') + '</ul></details>' : '';
       return '<details class="og-g"' + (g.moves.some(function (m) { return m.renamed; }) ? ' open' : '') + '><summary>' + fileIcon({ dir: true }) +
-        '<span class="og-n">' + folderLabel(g.folder) + '</span>' + (g.isNew ? '<span class="og-badge">new</span>' : '') + '<span class="og-c">' + g.moves.length + '</span></summary>' +
-        '<ul>' + g.moves.map(function (m) { return '<li>' + esc(m.name) + (m.renamed ? ' <span class="og-to">→ ' + esc(m.dest) + '</span>' : '') + '</li>'; }).join('') + '</ul></details>';
+        '<span class="og-n">' + folderLabel(g.folder) + '</span>' + (g.isNew ? '<span class="og-badge">new</span>' : '') +
+        '<span class="og-c">' + (n === 1 ? '1 file moving' : n + ' files moving') + '</span></summary>' +
+        '<ul>' + rows + '</ul>' + have + '</details>';
     }).join('');
-    var stays = Object.keys(p.stays).map(function (r) { return '<li><span>' + REASON[r] + '</span><span class="og-c">' + p.stays[r] + '</span></li>'; }).join('');
+    var stays = Object.keys(p.stays).map(function (r) {
+      return '<li><details><summary><span>' + REASON[r] + '</span><span class="og-c">' + p.stays[r] + '</span></summary><ul>' +
+        p.stayNames[r].map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></details></li>';
+    }).join('');
     body.innerHTML =
       '<div class="og-pv">' +
       '<div class="og-pv-h"><div class="og-where">' + fileIcon({ dir: true }) + '<span><b>Downloads</b><small>~/Downloads</small></span></div>' +
@@ -224,8 +250,8 @@
       '<div class="og-by"><span>Sort into folders by</span><div class="og-seg" role="group" aria-label="Sort into folders by">' + seg + '</div>' +
       '<span class="og-rules" title="Custom rules are part of Cliptika Pro">Custom Rules… <span class="pro">Pro</span></span></div>' +
       '<div class="og-stats">' + stat(s.files, s.files === 1 ? 'file moves' : 'files move') + stat(s.folders, 'folders', s.newFolders ? s.newFolders + ' new' : '') +
-      stat(s.stay, 'stay in place') + stat(s.renamed, 'renamed to avoid replacing', '', s.renamed > 0) + '</div>' +
-      '<div class="og-sec"><h4>Where files will go</h4>' + groups + '</div>' +
+      stat(s.stay, 'stay in place') + stat(s.renamed, 'renamed safely', '', s.renamed > 0) + '</div>' +
+      '<div class="og-sec"><h4>Files to organize</h4>' + groups + '</div>' +
       '<div class="og-sec"><h4>Stays where it is</h4><ul class="og-stays">' + stays + '</ul></div>' +
       '</div>';
     $$('[data-org-strategy]').forEach(function (b) {
@@ -247,7 +273,7 @@
     var s = current().stats, by = { type: 'file type', month: 'month', year: 'year' }[strategy];
     var t = [
       'Before: 13 files and 1 folder in Downloads.',
-      'Preview, sorted by ' + by + ': ' + s.files + ' files move into ' + s.folders + ' folders (' + s.newFolders + ' new), ' + s.stay + ' items stay in place, ' + s.renamed + ' renamed to avoid replacing. ' + (runsLeft === 1 ? '1 free run left.' : runsLeft + ' free runs left.'),
+      'Preview, sorted by ' + by + ': ' + s.files + ' files move into ' + s.folders + ' folders (' + s.newFolders + ' new), ' + s.stay + ' items stay in place, ' + s.renamed + ' renamed safely because the name is already taken. ' + (runsLeft === 1 ? '1 free run left.' : runsLeft + ' free runs left.'),
       'Organized: moved ' + s.files + ' files. ' + (runsLeft === 1 ? '1 free run left.' : runsLeft + ' free runs left.'),
       'Undone: every file is back where it was.'
     ][step];
