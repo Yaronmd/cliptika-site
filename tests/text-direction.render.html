@@ -7,8 +7,8 @@
 <title>Fix Text Direction render check</title>
 <style>
   body{font:14px/1.45 -apple-system,system-ui,sans-serif;margin:16px;color:#111;background:#fff}
-  .frames{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
-  iframe{border:1px solid #ccc;height:900px}
+  .frames{display:flex;gap:16px;align-items:flex-start;overflow-x:auto}
+  iframe{flex:none;border:1px solid #ccc;height:900px}   /* frames keep their stated widths (no squeezing) */
   #out li.f{color:#b00020;font-weight:600}
   #sum{font-weight:700}
 </style>
@@ -23,6 +23,7 @@
 <div class="frames">
   <iframe id="desk" title="Desktop width" width="1100" src="../smart-paste.html?motion=reduce#fix-text-direction"></iframe>
   <iframe id="phone" title="Phone width" width="375" src="../smart-paste.html?motion=reduce#fix-text-direction"></iframe>
+  <iframe id="home" title="Desktop homepage" width="1280" src="../index.html?motion=reduce"></iframe>
 </div>
 <script>
 (() => {
@@ -119,7 +120,33 @@
     ok(`${label}: ← returns to Fix Text`, tabs[ci].getAttribute('aria-selected') === 'true');
   }
 
-  Promise.all([check(document.getElementById('desk'), 'desktop'), check(document.getElementById('phone'), 'phone')])
+  // homepage (desktop): Organize Folder before → after, then the full demo in the same card, Preview → Organize → Undo → Close
+  async function checkHome(frame) {
+    await new Promise((r) => { if (frame.contentDocument && frame.contentDocument.readyState === 'complete' && frame.contentWindow.__cliptikaOrganize) r(); else frame.addEventListener('load', () => r(), { once: true }); });
+    await wait(600);
+    const w = frame.contentWindow, d = frame.contentDocument, O = w.__cliptikaOrganize, p = O.plan(O.FILES, O.EXISTING, 'type');
+    const folders = [...d.querySelectorAll('[data-org-after] li span')].map((s) => s.textContent);
+    ok('home: Before shows the sample Downloads files', d.querySelectorAll('[data-org-before] li').length === O.FILES.filter((f) => !f.dir && f.name[0] !== '.').length);
+    ok('home: After shows exactly the planner\'s folders', JSON.stringify(folders) === JSON.stringify(p.groups.map((g) => g.folder)));
+    const ba = d.querySelector('[data-org-ba]').getBoundingClientRect();
+    ok('home: preview visible by default, compact, no overflow', ba.height > 120 && d.getElementById('organize-folder').getBoundingClientRect().height < 520 && d.documentElement.scrollWidth <= w.innerWidth);
+    const cta = d.querySelector('[data-org-expand]'), box = d.getElementById('org-inline');
+    cta.click(); for (let i = 0; i < 40 && (box.hidden || !box.querySelector('[data-org-foot] button')); i++) await wait(100);
+    ok('home: the button opens the full demo inside the same card, without leaving the page', !box.hidden && d.querySelector('.org-show').contains(box) && w.location.pathname.endsWith('index.html') && cta.getAttribute('aria-expanded') === 'true');
+    const foot = () => box.querySelector('[data-org-foot]').textContent;
+    const go = (n) => box.querySelector('[data-org-foot] [data-org-go="' + n + '"]');
+    [...box.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Reset').click(); await wait(100);
+    go(1).click(); await wait(150);
+    ok('home: Preview → "Move 12 Files into 8 Folders"', /Move 12 Files into 8 Folders/.test(foot()));
+    go(2).click(); await wait(200);
+    ok('home: Organize → "Moved 12 files"', /Moved 12 files/.test(foot()));
+    go(3).click(); await wait(200);
+    ok('home: Undo → every file back', /Moved 12 files back/.test(foot()));
+    box.querySelector('[data-org-step]').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await wait(100);
+    ok('home: Escape closes, the preview returns, focus is back on the button', box.hidden && getComputedStyle(d.querySelector('.org-ba')).display !== 'none' && d.activeElement === cta && cta.getAttribute('aria-expanded') === 'false');
+  }
+
+  Promise.all([check(document.getElementById('desk'), 'desktop'), check(document.getElementById('phone'), 'phone'), checkHome(document.getElementById('home'))])
     .catch((e) => ok('runner error', false, String(e)))
     .finally(() => { const s = document.getElementById('sum'); s.textContent = `${pass} passed, ${fail} failed`; s.dataset.result = fail ? 'fail' : 'pass'; });
 })();

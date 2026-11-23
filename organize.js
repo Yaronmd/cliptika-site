@@ -109,7 +109,19 @@
   ];
   var EXISTING = { Images: ['Header mockup.png', 'Header mockup 2.png', 'Logo.svg'] };   // an Images folder that already holds two of the names
 
-  var api = { plan: plan, moveLabel: moveLabel, renameNote: renameNote, FILES: FILES, EXISTING: EXISTING, REASON: REASON };
+  /* ---------- file and folder glyphs (shared with the homepage preview) ---------- */
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  // file-type glyphs (colored badges, like Finder's document icons)
+  var TINT = { Images: '#3b8cf2', Screenshots: '#5aa9f6', PDFs: '#e5484d', Documents: '#3e63dd', Spreadsheets: '#2f9e5b', Text: '#8b8d98',
+               Archives: '#a07d3b', Installers: '#6e56cf', Other: '#8b8d98', Code: '#d6409f', Presentations: '#f76b15' };
+  function fileIcon(f) {
+    if (f.dir) return '<svg class="og-ic" viewBox="0 0 20 16" aria-hidden="true"><path class="og-fold" d="M1 3.2C1 2 2 1 3.2 1h4.3l1.8 1.9h7.5C18 2.9 19 3.9 19 5.1v7.7c0 1.2-1 2.2-2.2 2.2H3.2C2 15 1 14 1 12.8z"/></svg>';
+    var k = PARTIAL[ext(f.name)] ? 'Other' : kindFolder(f), c = TINT[k] || TINT.Other, x = ext(f.name).slice(0, 4).toUpperCase();
+    return '<svg class="og-ic" viewBox="0 0 16 20" aria-hidden="true"><path class="og-doc" d="M2.5 1h7.2L14 5.3V18a1 1 0 0 1-1 1H2.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z"/><path class="og-dog" d="M9.7 1v4.3H14"/>' +
+      '<rect x="1.5" y="11.2" width="12.5" height="5" rx="1" fill="' + c + '"/><text x="7.75" y="15.1" text-anchor="middle" class="og-ext">' + esc(x) + '</text></svg>';
+  }
+  var api = { plan: plan, moveLabel: moveLabel, renameNote: renameNote, FILES: FILES, EXISTING: EXISTING, REASON: REASON,
+              fileIcon: fileIcon, kindFolder: kindFolder, TINT: TINT };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
   if (typeof document === 'undefined') return;
   window.__cliptikaOrganize = api;
@@ -122,21 +134,11 @@
   var calm = function () { return forceCalm || reduce.matches || (navigator.connection && navigator.connection.saveData); };
   var $ = function (s, r) { return (r || root).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || root).querySelectorAll(s)); };
-  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var ICON = {
     pause: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9M11 3.5v9"/></svg>',
     play: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8z"/></svg>',
     replay: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7"/><path d="M2.6 2.2v2.9h2.9"/></svg>'
   };
-  // file-type glyphs (colored badges, like Finder's document icons)
-  var TINT = { Images: '#3b8cf2', Screenshots: '#5aa9f6', PDFs: '#e5484d', Documents: '#3e63dd', Spreadsheets: '#2f9e5b', Text: '#8b8d98',
-               Archives: '#a07d3b', Installers: '#6e56cf', Other: '#8b8d98', Code: '#d6409f', Presentations: '#f76b15' };
-  function fileIcon(f) {
-    if (f.dir) return '<svg class="og-ic" viewBox="0 0 20 16" aria-hidden="true"><path class="og-fold" d="M1 3.2C1 2 2 1 3.2 1h4.3l1.8 1.9h7.5C18 2.9 19 3.9 19 5.1v7.7c0 1.2-1 2.2-2.2 2.2H3.2C2 15 1 14 1 12.8z"/></svg>';
-    var k = PARTIAL[ext(f.name)] ? 'Other' : kindFolder(f), c = TINT[k] || TINT.Other, x = ext(f.name).slice(0, 4).toUpperCase();
-    return '<svg class="og-ic" viewBox="0 0 16 20" aria-hidden="true"><path class="og-doc" d="M2.5 1h7.2L14 5.3V18a1 1 0 0 1-1 1H2.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z"/><path class="og-dog" d="M9.7 1v4.3H14"/>' +
-      '<rect x="1.5" y="11.2" width="12.5" height="5" rx="1" fill="' + c + '"/><text x="7.75" y="15.1" text-anchor="middle" class="og-ext">' + esc(x) + '</text></svg>';
-  }
 
   var win = $('[data-org-win]'), title = $('[data-org-title]'), body = $('[data-org-body]'), foot = $('[data-org-foot]');
   var say = $('[data-org-caption]'), play = $('[data-org-play]'), resetBtn = $('[data-org-reset]'), live = $('[data-org-live]');

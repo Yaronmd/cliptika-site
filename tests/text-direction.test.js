@@ -62,14 +62,26 @@ ok('no developer terms or invented scenes in the Fix Text examples, note or What
 ok('no universal-compatibility promise', !/\b(every app|all apps|any app|works everywhere|always works)\b/i.test(sp + fix));
 ok("What's New: Fix Text Direction stays Free", /id="fix-text-direction"><h2>Fix Text Direction<\/h2>[\s\S]*?<p class="wn-plan"><span>Free<\/span><\/p>/.test(wn));
 
-// ---- desktop Organize Folder: opens in place, reusing the one demo and engine
-const ho = read('home-organize.js');
-ok('teaser link keeps its href (no-JS and phones) and controls an in-page region, collapsed by default', /<a class="text-link" href="organize-folder\.html" data-org-expand aria-expanded="false" aria-controls="org-inline">Try the interactive demo →<\/a>/.test(orgSec)
-   && /<div class="org-inline" id="org-inline" role="region" aria-label="Organize Folder interactive demo" hidden>/.test(orgSec) && /data-org-close>Close demo<\/button>/.test(orgSec));
-ok('no duplicate demo: markup read from organize-folder.html, run by organize.js', !/data-org-step/.test(index) && /doc\.querySelector\('\[data-org\]'\)/.test(ho) && /script\[src\^="organize\.js"\]/.test(ho) && !/function plan\(/.test(ho));
-ok('phones keep the Organize Folder page; Close and Escape collapse and return focus; no history entries', /if \(phone\.matches\) return;/.test(ho) && /close\.addEventListener\('click', collapse\)/.test(ho)
-   && /e\.key === 'Escape'/.test(ho) && /function collapse\(\) \{ setOpen\(false\); link\.focus\(\); \}/.test(ho) && !/pushState|replaceState|location\.hash\s*=/.test(ho));
-ok('loaded on the homepage and deployed; reduced motion skips the open animation', /<script src="home-organize\.js\?v=\w+" defer><\/script>/.test(index) && /home-organize\.js/.test(deployed)
+// ---- desktop Organize Folder: Before → After always visible (computed by the real planner), full demo in the same card
+const ho = read('home-organize.js'), ocss = read('organize.css'), org = require(path.join(root, 'organize.js'));
+ok('section keeps the approved headline and copy; primary button is a link to the page (no-JS / phones) controlling the in-card demo', /<h3 id="org-band-h">Messy folder\? Organized in seconds\.<\/h3>/.test(orgSec)
+   && /<p>Preview every move, organize your files in one click, and undo when you need to\.<\/p>/.test(orgSec)
+   && /<a class="org-cta" href="organize-folder\.html" data-org-expand aria-expanded="false" aria-controls="org-inline"><span data-org-cta-label>Try the interactive demo<\/span><\/a>/.test(orgSec));
+ok('Before → After figure is visible by default, with a text alternative; the demo region sits inside the same card, collapsed', /<figure class="org-ba" data-org-ba aria-labelledby="org-ba-desc">/.test(orgSec)
+   && /<em>Before<\/em>/.test(orgSec) && /<em>After<\/em>/.test(orgSec) && /<kbd>⌥A<\/kbd><\/span><span>Organize Folder<\/span>/.test(orgSec)
+   && /<\/figure>\s*<div class="org-inline" id="org-inline" role="region" aria-label="Organize Folder interactive demo" hidden>/.test(orgSec) && !/org-teaser|org-mini|data-org-close/.test(index));
+ok('preview = the real planner on the demo\'s own sample folder (no hand-drawn result)', /const p = O\.plan\(O\.FILES, O\.EXISTING, 'type'\);/.test(ho) && /O\.fileIcon\(f\)/.test(ho) && /p\.groups\.map/.test(ho)
+   && !/function plan\(/.test(ho) && /fileIcon: fileIcon, kindFolder: kindFolder, TINT: TINT/.test(read('organize.js')));
+const pl = org.plan(org.FILES, org.EXISTING, 'type');
+ok('what the preview shows is true: 12 files into 8 folders, Images already there, 3 stay, nothing replaced', pl.stats.files === 12 && pl.groups.length === 8 && pl.groups.find((g) => g.folder === 'Images').isNew === false
+   && pl.skipped.length === 3 && pl.moves.every((m) => !m.replaces) && /Nothing replaced · Undo anytime/.test(ho));
+ok('no duplicate demo: markup read from organize-folder.html, run by organize.js; same card, one close control', !/data-org-step/.test(index) && /doc\.querySelector\('\[data-org\]'\)/.test(ho)
+   && /script\[src\^="organize\.js"\]/.test(ho) && /\.org-show>\.org-inline\{grid-column:1 \/ -1/.test(ocss) && /\.org-show \.org-card\{border:0/.test(ocss));
+ok('the button toggles open/close (label + aria-expanded), Escape closes, focus returns, no history entries; phones use the page', /label\.textContent = open \? 'Close the demo' : 'Try the interactive demo'/.test(ho)
+   && /cta\.setAttribute\('aria-expanded', String\(open\)\)/.test(ho) && /e\.key === 'Escape'/.test(ho) && /cta\.focus\(\{ preventScroll: true \}\)/.test(ho)
+   && /if \(phone\.matches\) return;/.test(ho) && !/pushState|replaceState|location\.hash\s*=/.test(ho));
+ok('organize.js and home-organize.js load on the homepage and are deployed', /<script src="organize\.js\?v=[\w-]+" defer><\/script>\s*<script src="home-organize\.js\?v=[\w-]+" defer><\/script>/.test(index) && /home-organize\.js/.test(deployed) && /organize\.js/.test(deployed));
+ok('reduced motion: no settle animation and no open animation', /@media\(prefers-reduced-motion:no-preference\)\{\n  \.org-show\.is-ready/.test(ocss) && /if \(!calm\(\) && 'IntersectionObserver' in window\)/.test(ho)
    && /@media\(prefers-reduced-motion:no-preference\)\{\.org-inline:not\(\[hidden\]\)\{animation:org-in/.test(css));
 
 // ---- local preview server (stale homepage): no-cache, Clear-Site-Data on pages, both loopback addresses, never deployed

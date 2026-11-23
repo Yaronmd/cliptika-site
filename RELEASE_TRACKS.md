@@ -28,8 +28,11 @@ Last updated: 2026-11-22 (polish pass).
   = Fix Text Direction (0.7.0, D-46/D-47): "Alex, אפשר לדחות את הפגישה למחר ב-10:30?", app engine output, real browser
   bidi. Both Free. Deep links `smart-paste.html#fix-keyboard-layout` / `#fix-text-direction`. Homepage keeps every approved
   category (JSON & Developer, Case & Naming, Translate, Lines & Cleanup, Links & URLs, Images) plus Fix Text.
-- **Desktop Organize Folder** — the homepage teaser opens the interactive demo in place (collapsed by default, Close /
-  Escape), reusing organize-folder.html's markup and organize.js (`home-organize.js`); phones keep the Organize Folder page.
+- **Desktop Organize Folder** — the homepage section shows a Before → After by default (the sample Downloads folder's
+  13 loose files → 8 folders with counts, "Images" already there, 3 items that stay), computed by organize.js's planner
+  (`home-organize.js`), so it can't drift from the demo. "Try the interactive demo" swaps it for the full demo inside the
+  same card (markup from organize-folder.html, organize.js engine); the same button ("Close the demo") or Escape swaps
+  back. Phones keep the Organize Folder page. organize.js now exposes its file/folder glyph helpers (no logic change).
 - **Architecture unchanged** — desktop is the one-page homepage (nav scrolls in place); phones keep the short homepage and
   feature pages. Local preview: `python3 tools/serve-local.py` (see README). Tests: `node tests/text-direction.test.js`;
   render check `tests/text-direction.render.html`.
