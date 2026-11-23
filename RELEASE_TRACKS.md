@@ -23,10 +23,11 @@ Last updated: 2026-11-22 (polish pass).
   Clipboard to File, Text Templates, Smart Paste suggestions for the destination app, Fix Text Direction, Collection
   icons/colors (Free), Hebrew.
 - **Fix Text Direction** (Free Smart Paste action, app D-46/D-47) — a "Hebrew + English" example inside the existing Smart
-  Paste demo (homepage desktop showcase and `smart-paste.html`, deep link `#fix-text-direction`). Everyday messages only
-  (owner direction: no developer terms in marketing): "Noa, נפגשים ב-Aroma ביום שישי ב-9:30?" (default; as copied every
-  word reads out of order) and "דנה, the meeting moved to Thursday at 10." Flow: ⌥V → suggested Fix Text Direction ›
-  Auto Detect → Before/After → pasted into Messages. Text is the app engine's verbatim output shown with real browser bidi.
+  Paste demo (homepage desktop showcase and `smart-paste.html`, deep link `#fix-text-direction`). One ordinary message
+  (owner direction: no developer terms, no invented scenes): "Alex, אפשר לדחות את הפגישה למחר ב-10:30?" As copied it is
+  laid out left to right (a Hebrew reader meets "?" first and the name last); fixed it reads as written. Flow: ⌥V →
+  suggested Fix Text Direction › Auto Detect → Before/After → pasted into an empty Messages field. App engine output,
+  real browser bidi.
   Homepage Smart Paste demo trimmed to five everyday tabs in one row (Links, Hebrew + English, Lists, Translate, Images);
   JSON and Case & Naming stay on `smart-paste.html`. Desktop homepage cards link to the Smart Paste, Lens and Capture Stack
   pages. Tests: `node tests/text-direction.test.js`; render check `tests/text-direction.render.html` (local only).

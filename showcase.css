@@ -805,7 +805,7 @@
 }
 @media(max-width:359px){.xp-page .xps-viz>.mini-shot{width:62px}.xp-page .xps-viz>.mini-shot b{font-size:6.5px}.xp-page .xps-sep{gap:2px}.xp-page .xps-sep .mini-shot{width:20px}}
 /* Fix Text Direction (0.7.0): Hebrew + English prose in the preview reads in a text face, not monospace */
-.cmp p.is-prose{font:12.5px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;overflow-wrap:anywhere}
+.cmp p.is-prose{font:12.5px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;overflow-wrap:anywhere;text-align:start}  /* like a real field: each box aligns by its own direction */
 .xp-page .xp-anchor{display:block;position:relative;top:-80px;visibility:hidden}
 .xp-page .xp-dir-note{margin-top:6px}
 .xp-page .xp-dir-note strong{color:var(--text)}

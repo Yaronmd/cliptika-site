@@ -48,6 +48,18 @@
     return words.sort((a, b) => a.y - b.y || (dir === 'rtl' ? b.l - a.l : a.l - b.l)).map((w) => w.i);
   }
   const outOfOrder = (order) => order.filter((v, k) => v !== k).length;
+  // Where the name and the "?" sit on their own line, relative to that line's Hebrew letters and digits.
+  // Right to left (as written): name on the right, "?" on the left. Laid out left to right: the reverse.
+  function sides(el) {
+    const s = el.textContent, g = [];
+    for (let i = 0; i < s.length; i++) { if (/[\u200E\u200F\s]/.test(s[i])) continue; const p = charX(el, i); if (p) g.push({ i, c: s[i], x: p.x, y: p.y }); }
+    const name = g.filter((p) => p.i >= s.indexOf('Alex') && p.i < s.indexOf('Alex') + 4), q = g.find((p) => p.c === '?');
+    const body = (y) => g.filter((p) => p.y === y && /[\u05D0-\u05EA0-9]/.test(p.c)).map((p) => p.x);
+    const nb = body(name[0].y), qb = body(q.y);
+    const nameSide = Math.max(...name.map((p) => p.x)) < Math.min(...nb) ? 'left' : Math.min(...name.map((p) => p.x)) > Math.max(...nb) ? 'right' : 'mixed';
+    const qSide = q.x > Math.max(...qb) ? 'right' : q.x < Math.min(...qb) ? 'left' : 'mixed';
+    return `name ${nameSide}, ? ${qSide}`;
+  }
   // the character a reader reaches last (end of the last line, in reading direction)
   function lastRead(el, dir) {
     const s = el.textContent, pts = [];
@@ -65,16 +77,18 @@
 
     // state transitions (the demo's own deterministic trace: every scripted step, synchronously)
     const t = demo.trace(ci, 0).states;
-    const want = '\u200FNoa, נפגשים ב-Aroma ביום שישי ב-9:30?';
+    const want = '\u200FAlex, אפשר לדחות את הפגישה למחר ב-10:30?';
     ok(`${label}: source → ⌥V shows Fix Text Direction first`, t[0].stage === 'src' && !t[0].open && t[1].open && t[1].selected === 'Fix Text Direction', JSON.stringify(t[1]));
     ok(`${label}: opening it pre-selects Auto Detect with a Before/After preview`, t[2].selected === 'Fix Text Direction › Auto Detect' && /Before/.test(t[2].preview) && /After/.test(t[2].preview) && /Auto: Right to Left/.test(t[2].preview) && t[2].result === '', JSON.stringify(t[2]));
-    ok(`${label}: Return pastes exactly the app's Auto Detect output`, t[3].result === want && t[3].stage === 'res' && /Pasted · In order/.test(t[3].bar), JSON.stringify(t[3]));
+    ok(`${label}: Return pastes exactly the app's Auto Detect output`, t[3].result === want && t[3].stage === 'res' && /Pasted · As written/.test(t[3].bar), JSON.stringify(t[3]));
 
     // rendering after the trace settles on the result (desktop keeps the panel open on the action; phones close it)
     const strip = card.querySelector('.clip-t'), pasted = card.querySelector('[data-ins]');
-    const sb = outOfOrder(readOrder(strip, 'rtl')), pa = outOfOrder(readOrder(pasted, 'rtl'));
-    ok(`${label}: as copied, a Hebrew reader meets most words out of order and ends on the name`, sb >= 4 && lastRead(strip, 'rtl') !== '?', `out of order ${sb}, last ${lastRead(strip, 'rtl')}`);
-    ok(`${label}: pasted, every word is in order and the question mark comes last`, pa === 0 && lastRead(pasted, 'rtl') === '?' && pasted.matches(':dir(rtl)') && pasted.parentElement.getAttribute('dir') === 'rtl', `out of order ${pa}`);
+    // what a Hebrew reader meets first (rightmost glyph) and last (leftmost glyph on the last line)
+    ok(`${label}: as copied, laid out left to right: name on the left, "?" on the right (a Hebrew reader meets "?" first, the name last)`,
+       strip.matches(':dir(ltr)') && sides(strip) === 'name left, ? right', sides(strip));
+    ok(`${label}: pasted, right to left as written: name on the right, "?" on the left`,
+       pasted.matches(':dir(rtl)') && sides(pasted) === 'name right, ? left' && pasted.parentElement.getAttribute('dir') === 'rtl', sides(pasted));
     // phones close the panel at rest (its old markup stays, hidden, 0×0): open it the way a visitor does, then measure
     const hud = card.querySelector('[data-hud]');
     if (!hud.classList.contains('is-open')) {
@@ -84,16 +98,10 @@
     const cmp = [...card.querySelectorAll('.cmp p')];
     ok(`${label}: Before/After preview is visible`, cmp.length === 2 && cmp.every((p) => p.getBoundingClientRect().width > 40), cmp.map((p) => Math.round(p.getBoundingClientRect().width)).join(','));
     if (cmp.length === 2) {
-      const b = outOfOrder(readOrder(cmp[0], 'rtl')), a = outOfOrder(readOrder(cmp[1], 'rtl'));
-      ok(`${label}: preview Before is jumbled, After reads in order (measured)`, b >= 4 && a === 0 && lastRead(cmp[1], 'rtl') === '?', JSON.stringify({ b, a }));
+      ok(`${label}: preview Before: name left, "?" right; After: name right, "?" left (measured)`,
+         sides(cmp[0]) === 'name left, ? right' && sides(cmp[1]) === 'name right, ? left', `${sides(cmp[0])} | ${sides(cmp[1])}`);
     }
-    ok(`${label}: no developer terms and no highlighting in the demo`, !/\.NET|C\+\+|Java/.test(card.textContent) && !card.querySelector('mark'));
-
-    // sample 2: an English note to Dana — as copied the period lands mid-text and the name last; pasted it reads normally
-    const t2 = demo.trace(ci, 1).states;
-    const strip2 = card.querySelector('.clip-t'), pasted2 = card.querySelector('[data-ins]');
-    ok(`${label}: English message as copied: laid out right to left, the period is not where an English reader ends`, strip2.matches(':dir(rtl)') && lastRead(strip2, 'ltr') !== '.');
-    ok(`${label}: English message pasted: left to right, ends with the period`, pasted2.matches(':dir(ltr)') && lastRead(pasted2, 'ltr') === '.' && t2[3].result.replace(/[\u200E\u200F]/g, '') === 'דנה, the meeting moved to Thursday at 10.');
+    ok(`${label}: plain demo: no developer terms, no highlighting, no sample switch`, !/\.NET|C\+\+|Java|Aroma/.test(card.textContent) && !card.querySelector('mark') && !card.querySelector('.sample-switch'));
 
     // keyboard: arrow keys move between tabs and focus follows; Enter/1–9 run rows in the panel (engine)
     const tabs = [...card.querySelectorAll('.sc-tab')]; tabs[ci].focus();

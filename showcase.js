@@ -143,24 +143,23 @@
   const textRows = (input, lang, tr) => [caseGroup(input), translate(lang, tr)];   // Fix Keyboard Layout is not shown until it ships
   const caseRows = textRows(caseIn, 'Spanish', 'fecha de vencimiento de la factura');
 
-  /* Fix Text Direction (0.7.0, Free). Everyday messages, chosen by measuring real rendering: as copied, a reader meets the
-     words out of order (the name last, the question mark mid-line); fixed, they read in order. `out` strings are the app
-     engine's verbatim output (HaloTextDirectionFixer.fix, develop/0.7.0): the same letters plus invisible U+200F / U+200E
-     marks, never a changed or reordered letter. Shown with the browser's own bidi rendering (dir="auto"). */
-  const dirIn1 = 'Noa, נפגשים ב-Aroma ביום שישי ב-9:30?';
-  const dirIn2 = 'דנה, the meeting moved to Thursday at 10.';
+  /* Fix Text Direction (0.7.0, Free). One ordinary message. As copied, a Hebrew message that starts with an English name is
+     laid out left to right, so a Hebrew reader meets the question mark first and the name last; fixed, it reads as written.
+     `out` strings are the app engine's verbatim output (HaloTextDirectionFixer.fix, develop/0.7.0): the same characters plus
+     invisible U+200F / U+200E marks. Shown with the browser's own bidi rendering (dir="auto"). */
+  const dirIn = 'Alex, אפשר לדחות את הפגישה למחר ב-10:30?';
   const DIR = {
-    [dirIn1]: { auto: '\u200FNoa, נפגשים ב-Aroma ביום שישי ב-9:30?', rtl: '\u200FNoa, נפגשים ב-Aroma ביום שישי ב-9:30?', ltr: '\u200ENoa, נפגשים ב-Aroma ביום שישי ב-9:30?' },
-    [dirIn2]: { auto: '\u200Eדנה, the meeting moved to Thursday at 10.', rtl: '\u200Fדנה, the meeting moved to Thursday at 10.', ltr: '\u200Eדנה, the meeting moved to Thursday at 10.' }
+    auto: '\u200FAlex, אפשר לדחות את הפגישה למחר ב-10:30?',
+    rtl: '\u200FAlex, אפשר לדחות את הפגישה למחר ב-10:30?',
+    ltr: '\u200EAlex, אפשר לדחות את הפגישה למחר ב-10:30\u200F?'
   };
   // Auto Detect is the suggested row; the two fixed directions stay available, as in the app
-  const fixDirection = (input, auto) => ({
+  const fixDirection = {
     t: 'Fix Text Direction', s: 'arrow.left.arrow.right', suggested: true,
-    sub: [{ t: 'Auto Detect', s: 'arrow.left.arrow.right', out: DIR[input].auto, fix: `Auto: ${auto}`, n: 'In order', bidi: true },
-      { t: 'Right to Left', s: 'arrow.left.arrow.right', out: DIR[input].rtl, fix: 'Right to Left', n: 'Right to Left', bidi: true },
-      { t: 'Left to Right', s: 'arrow.left.arrow.right', out: DIR[input].ltr, fix: 'Left to Right', n: 'Left to Right', bidi: true }]
-  });
-  const dirRows = (input, auto, tr) => [fixDirection(input, auto), caseGroup(input), translate(/[א-ת]/.test(tr) ? 'Hebrew' : 'English', tr)];
+    sub: [{ t: 'Auto Detect', s: 'arrow.left.arrow.right', out: DIR.auto, fix: 'Auto: Right to Left', n: 'As written', bidi: true },
+      { t: 'Right to Left', s: 'arrow.left.arrow.right', out: DIR.rtl, fix: 'Right to Left', n: 'Right to Left', bidi: true },
+      { t: 'Left to Right', s: 'arrow.left.arrow.right', out: DIR.ltr, fix: 'Left to Right', n: 'Left to Right', bidi: true }]
+  };
 
   const SP = [
     { id: 'json', tab: 'JSON & Developer', pro: true, cap: 'Compact JSON becomes readable, key-sorted JSON. JSON actions are Pro.',
@@ -178,12 +177,9 @@
         { label: 'Hebrew → English', tag: 'Hebrew', input: trInHe, rtlIn: true, doc: { app: 'Team — Messages', chat: 'Any news on the review?', before: '', after: '' },
           rows: textRows(trInHe, 'English', 'The meeting moved to Thursday at 10:00.'),
           script: [['key'], ['sel', 1], ['exec'], ['wait'], ['exec']] }] },
-    { id: 'direction', tab: 'Hebrew + English', cap: 'Hebrew and English in one message, in the right order. Smart Paste suggests it when a message looks likely to paste jumbled. Free.',
-      samples: [
-        { label: 'Hebrew message', tag: 'Hebrew + English', input: dirIn1, bidiIn: true, doc: { app: 'Friday plans — Messages', chat: 'מי מצטרף ביום שישי? ☕️', before: '', after: '' },
-          rows: dirRows(dirIn1, 'Right to Left', 'Noa, shall we meet at Aroma on Friday at 9:30?'), script: [['key'], ['exec'], ['exec']] },
-        { label: 'English message', tag: 'Hebrew + English', input: dirIn2, bidiIn: true, doc: { app: 'Team — Messages', chat: 'Is the review still on Wednesday?', before: '', after: '' },
-          rows: dirRows(dirIn2, 'Left to Right', 'דנה, הפגישה עברה ליום חמישי בשעה 10.'), script: [['key'], ['exec'], ['exec']] }] },
+    { id: 'direction', tab: 'Hebrew + English', cap: 'A Hebrew message that starts with an English name can paste with the question mark first and the name last. Fix Text Direction pastes it as you wrote it. Free.',
+      samples: [{ tag: 'Hebrew + English', input: dirIn, bidiIn: true, doc: { app: 'Messages', chat: '', before: '', after: '' },
+        rows: [fixDirection, caseGroup(dirIn), translate('English', 'Alex, can we move the meeting to tomorrow at 10:30?')], script: [['key'], ['exec'], ['exec']] }] },
     { id: 'lines', tab: 'Lists', cap: 'Formatted lines from a web page: trim, sort, dedupe or paste plain.',
       samples: [{ input: lines, tag: '6 lines', mark: lineMarks, doc: { app: 'Release — Notes', before: 'Release tasks\n\n', after: '' },
         rows: [{ t: 'Trim', s: 'text.alignleft', out: lines.trim() }, { t: 'Trim Lines', s: 'scissors', out: trimLines(lines) },
@@ -340,7 +336,7 @@
     function docWin(d) {
       const chat = d.chat != null;
       return `<div class="appwin${chat ? ' is-chat' : ''}${d.term ? ' is-term' : ''}"><div class="appwin-bar"><i></i><i></i><i></i><span>${esc(d.app)}</span></div>
-        ${chat ? `<div class="chat"><p class="bubble"${isHe(d.chat) ? ' dir="rtl"' : ''}>${esc(d.chat)}</p></div><div class="compose"><span class="ins" data-ins></span><span class="caret"></span></div>`
+        ${chat ? `<div class="chat">${d.chat ? `<p class="bubble"${isHe(d.chat) ? ' dir="rtl"' : ''}>${esc(d.chat)}</p>` : ''}</div><div class="compose"><span class="ins" data-ins></span><span class="caret"></span></div>`
           : `<pre class="doc${d.mono ? ' mono' : ''}">${esc(d.before)}<span class="ins" data-ins></span><span class="caret"></span>${esc(d.after)}</pre>`}</div>`;
     }
     function finderWin() {
