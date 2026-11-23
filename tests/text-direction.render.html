@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fix Text Direction render check</title>
+<style>
+  body{font:14px/1.45 -apple-system,system-ui,sans-serif;margin:16px;color:#111;background:#fff}
+  .frames{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+  iframe{border:1px solid #ccc;height:900px}
+  #out li.f{color:#b00020;font-weight:600}
+  #sum{font-weight:700}
+</style>
+</head>
+<body>
+<!-- Local QA page (not deployed: not in the Pages file list). Serve the site folder and open /tests/text-direction.render.html.
+     It measures the browser's REAL rendering of the Fix Text Direction demo on smart-paste.html: glyph order of .NET / C++ /
+     the closing period in Before, After, the copied text and the pasted message, at desktop and phone widths. -->
+<h1>Fix Text Direction render check</h1>
+<p id="sum" data-result="running">Running…</p>
+<ol id="out"></ol>
+<div class="frames">
+  <iframe id="desk" title="Desktop width" width="1100" src="../smart-paste.html?motion=reduce#fix-text-direction"></iframe>
+  <iframe id="phone" title="Phone width" width="375" src="../smart-paste.html?motion=reduce#fix-text-direction"></iframe>
+</div>
+<script>
+(() => {
+  'use strict';
+  const out = document.getElementById('out'); let pass = 0, fail = 0;
+  const ok = (name, cond, detail) => { const li = document.createElement('li'); li.className = cond ? 'p' : 'f'; li.textContent = `${cond ? 'PASS' : 'FAIL'}  ${name}${!cond && detail ? ` — ${detail}` : ''}`; out.appendChild(li); cond ? pass++ : fail++; };
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const loaded = (f) => new Promise((r) => { if (f.contentDocument && f.contentDocument.readyState === 'complete' && f.contentWindow.__cliptikaExploreDemo) r(); else f.addEventListener('load', () => r(), { once: true }); });
+
+  // x of one character, in a node tree that may contain <mark> elements (logical offset across text nodes)
+  function charX(el, logical) {
+    const w = el.ownerDocument.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n, k = 0;
+    while ((n = w.nextNode())) { if (logical < k + n.length) { const r = el.ownerDocument.createRange(); r.setStart(n, logical - k); r.setEnd(n, logical - k + 1); const b = r.getBoundingClientRect(); return { x: b.left, y: Math.round(b.top) }; } k += n.length; }
+    return null;
+  }
+  // order facts a reader checks: dot left of N in ".NET", C left of "+" in "C++" (same line)
+  function facts(el) {
+    const s = el.textContent, d = s.indexOf('.NET'), c = s.indexOf('C++');
+    const a = charX(el, d), b = charX(el, d + 1), p = charX(el, c), q = charX(el, c + 1);
+    return { dotLeftOfN: a.y === b.y && a.x < b.x, cLeftOfPlus: p.y === q.y && p.x < q.x, dir: el.matches(':dir(rtl)') ? 'rtl' : 'ltr' };
+  }
+  // the closing period sits at the Hebrew end (leftmost glyph of its line) only in right-to-left layout
+  function periodAtHebrewEnd(el) {
+    const s = el.textContent, last = s.lastIndexOf('.'), p = charX(el, last);
+    const xs = []; for (let i = 0; i < s.length; i++) { if (/[‎‏]/.test(s[i])) continue; const g = charX(el, i); if (g && g.y === p.y) xs.push(g.x); }
+    return p.x <= Math.min(...xs) + 0.5;
+  }
+
+  async function check(frame, label) {
+    await loaded(frame); await wait(600);
+    const w = frame.contentWindow, doc = frame.contentDocument, demo = w.__cliptikaExploreDemo, card = doc.querySelector('[data-demo-explore]');
+    const ci = demo.categories.findIndex((c) => c.id === 'direction');
+    ok(`${label}: deep link opened the Hebrew + English tab`, card.querySelector('.sc-tab[aria-selected=true]').textContent === 'Hebrew + English');
+    ok(`${label}: no horizontal page scroll`, doc.documentElement.scrollWidth <= w.innerWidth);
+
+    // state transitions (the demo's own deterministic trace: every scripted step, synchronously)
+    const t = demo.trace(ci, 0).states;
+    const want = '‏בפרויקט החדש נעבוד עם ‎.NET ו-C++‎, לא עם Java.';
+    ok(`${label}: source → ⌥V shows Fix Text Direction first`, t[0].stage === 'src' && !t[0].open && t[1].open && t[1].selected === 'Fix Text Direction', JSON.stringify(t[1]));
+    ok(`${label}: opening it pre-selects Auto Detect with a Before/After preview`, t[2].selected === 'Fix Text Direction › Auto Detect' && /Before/.test(t[2].preview) && /After/.test(t[2].preview) && /Auto: Right to Left/.test(t[2].preview) && t[2].result === '', JSON.stringify(t[2]));
+    ok(`${label}: Return pastes exactly the app's Auto Detect output`, t[3].result === want && t[3].stage === 'res' && /Pasted · Direction fixed/.test(t[3].bar), JSON.stringify(t[3]));
+
+    // rendering after the trace settles on the result (desktop keeps the panel open on the action; phones close it)
+    const strip = card.querySelector('.clip-t'), pasted = card.querySelector('[data-ins]');
+    const fs = facts(strip), fp = facts(pasted);
+    ok(`${label}: copied text really renders broken (NET. and ++C)`, !fs.dotLeftOfN && !fs.cLeftOfPlus, JSON.stringify(fs));
+    ok(`${label}: pasted message renders .NET and C++ correctly, right to left`, fp.dotLeftOfN && fp.cLeftOfPlus && fp.dir === 'rtl' && pasted.parentElement.getAttribute('dir') === 'rtl', JSON.stringify(fp));
+    // phones close the panel at rest (its old markup stays, hidden, 0×0): open it the way a visitor does, then measure
+    const hud = card.querySelector('[data-hud]');
+    if (!hud.classList.contains('is-open')) {
+      card.querySelector('[data-reopen]').click(); await wait(50);
+      card.querySelector('.hud .row[data-i="0"]').click(); await wait(50);   // tap Fix Text Direction → Auto Detect preview
+    }
+    const cmp = [...card.querySelectorAll('.cmp p')];
+    ok(`${label}: Before/After preview is visible`, cmp.length === 2 && cmp.every((p) => p.getBoundingClientRect().width > 40), cmp.map((p) => Math.round(p.getBoundingClientRect().width)).join(','));
+    if (cmp.length === 2) {
+      const b = facts(cmp[0]), a = facts(cmp[1]);
+      ok(`${label}: preview Before is broken, After is fixed (measured glyph order)`, !b.dotLeftOfN && !b.cLeftOfPlus && a.dotLeftOfN && a.cLeftOfPlus, JSON.stringify({ b, a }));
+    }
+    ok(`${label}: highlighted glyphs are only .NET / C++ (no other text marked)`, [...card.querySelectorAll('mark')].every((m) => ['.NET', 'C++', '.'].includes(m.textContent)));
+
+    // sample 2: starts in English — Before is laid out left to right (period away from the Hebrew end), After right to left
+    const t2 = demo.trace(ci, 1).states;
+    const strip2 = card.querySelector('.clip-t'), pasted2 = card.querySelector('[data-ins]');
+    ok(`${label}: English-first Before is left to right with the period on the wrong end`, strip2.matches(':dir(ltr)') && !periodAtHebrewEnd(strip2));
+    ok(`${label}: English-first After is right to left with the period at the Hebrew end`, pasted2.matches(':dir(rtl)') && periodAtHebrewEnd(pasted2) && t2[3].result.replace(/[‎‏]/g, '') === 'Cliptika עובדת מצוין עם .NET ו-C++.');
+
+    // keyboard: arrow keys move between tabs and focus follows; Enter/1–9 run rows in the panel (engine)
+    const tabs = [...card.querySelectorAll('.sc-tab')]; tabs[ci].focus();
+    tabs[ci].dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    ok(`${label}: → moves to the next tab and focus follows`, tabs[ci + 1].getAttribute('aria-selected') === 'true' && doc.activeElement === tabs[ci + 1]);
+    tabs[ci + 1].dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    ok(`${label}: ← returns to Hebrew + English`, tabs[ci].getAttribute('aria-selected') === 'true');
+  }
+
+  Promise.all([check(document.getElementById('desk'), 'desktop'), check(document.getElementById('phone'), 'phone')])
+    .catch((e) => ok('runner error', false, String(e)))
+    .finally(() => { const s = document.getElementById('sum'); s.textContent = `${pass} passed, ${fail} failed`; s.dataset.result = fail ? 'fail' : 'pass'; });
+})();
+</script>
+</body>
+</html>

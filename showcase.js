@@ -79,6 +79,7 @@
     'folder.fill': '<path class="gf" d="M1.6 4.3c0-.8.6-1.4 1.4-1.4h3.2l1.5 1.6h5.3c.8 0 1.4.6 1.4 1.4v6.4c0 .8-.6 1.4-1.4 1.4H3c-.8 0-1.4-.6-1.4-1.4z"/>',
     'briefcase': '<rect x="1.8" y="4.6" width="12.4" height="9" rx="1.8"/><path d="M5.8 4.6V3.4c0-.7.5-1.2 1.2-1.2h2c.7 0 1.2.5 1.2 1.2v1.2M1.8 8.6h12.4"/>',
     'paintpalette': '<path d="M8 1.8c3.5 0 6.2 2.5 6.2 5.6 0 1.8-1.4 3-3 3h-1.4c-.8 0-1.3.7-1 1.4l.3.6c.4.9-.2 1.8-1.2 1.8-3.4 0-6.1-2.8-6.1-6.2S4.5 1.8 8 1.8z"/><circle cx="5" cy="7" r=".8" class="gf"/><circle cx="7.6" cy="4.6" r=".8" class="gf"/><circle cx="10.6" cy="5.6" r=".8" class="gf"/>',
+    'arrow.left.arrow.right': '<path d="M2.2 5.2h11.4M10.8 2.4l2.8 2.8-2.8 2.8M13.8 10.8H2.4M5.2 8l-2.8 2.8 2.8 2.8"/>',
     'checkmark.circle.fill': '<circle class="gf" cx="8" cy="8" r="6.6"/><path d="m5.2 8.2 1.9 1.9 3.8-4" stroke="#fff" stroke-width="1.6"/>'
   };
   const sym = (n, cls = 'sym') => `<svg class="${cls}" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${SYM[n] || ''}</svg>`;
@@ -142,6 +143,32 @@
   const textRows = (input, lang, tr) => [caseGroup(input), translate(lang, tr)];   // Fix Keyboard Layout is not shown until it ships
   const caseRows = textRows(caseIn, 'Spanish', 'fecha de vencimiento de la factura');
 
+  /* Fix Text Direction (0.7.0, Free). `out` strings are the app engine's verbatim output (HaloTextDirectionFixer.fix,
+     develop/0.7.0): the input plus invisible U+200F / U+200E marks, never a changed or reordered letter. The page shows them
+     with the browser's own Unicode bidi rendering (dir="auto"), so Before and After are real rendering, not pictures. */
+  const dirIn1 = 'בפרויקט החדש נעבוד עם .NET ו-C++, לא עם Java.';
+  const dirIn2 = 'Cliptika עובדת מצוין עם .NET ו-C++.';
+  const DIR = {
+    [dirIn1]: { auto: '\u200Fבפרויקט החדש נעבוד עם \u200E.NET ו-C++\u200E, לא עם Java.', rtl: '\u200Fבפרויקט החדש נעבוד עם \u200E.NET ו-C++\u200E, לא עם Java.', ltr: '\u200Eבפרויקט החדש נעבוד עם .NET ו-C++, לא עם Java.' },
+    [dirIn2]: { auto: '\u200FCliptika עובדת מצוין עם \u200E.NET ו-C++\u200E.', rtl: '\u200FCliptika עובדת מצוין עם \u200E.NET ו-C++\u200E.', ltr: '\u200ECliptika עובדת מצוין עם .NET ו-C++.' }
+  };
+  const fixDirection = (input) => ({
+    t: 'Fix Text Direction', s: 'arrow.left.arrow.right', suggested: true,
+    sub: [{ t: 'Auto Detect', s: 'arrow.left.arrow.right', out: DIR[input].auto, fix: 'Auto: Right to Left', n: 'Direction fixed', bidi: true },
+      { t: 'Right to Left', s: 'arrow.left.arrow.right', out: DIR[input].rtl, fix: 'Right to Left', n: 'Right to Left', bidi: true },
+      { t: 'Left to Right', s: 'arrow.left.arrow.right', out: DIR[input].ltr, fix: 'Left to Right', n: 'Left to Right', bidi: true }]
+  });
+  const dirRows = (input, tr) => [fixDirection(input), caseGroup(input), translate('English', tr)];
+  /* Highlights the parts a reader checks (.NET, C++, the closing period) with <mark>. An inline element without dir or
+     unicode-bidi is transparent to the Unicode bidi algorithm, so the highlight never changes where the browser puts a glyph. */
+  const HOT = ['.NET', 'C++'];
+  const hotHTML = (text, cls, endDot) => {
+    let h = esc(text);
+    HOT.forEach((t) => { h = h.split(esc(t)).join(`<mark class="${cls}">${esc(t)}</mark>`); });
+    if (endDot && /\.$/.test(h)) h = h.replace(/\.$/, `<mark class="${cls}">.</mark>`);
+    return h;
+  };
+
   const SP = [
     { id: 'json', tab: 'JSON & Developer', pro: true, cap: 'Compact JSON becomes readable, key-sorted JSON. JSON actions are Pro.',
       samples: [{ input: json, kind: 'JSON', tag: 'JSON', video: true, doc: { app: 'config.json — Editor', mono: true, before: '', after: '' },
@@ -158,6 +185,12 @@
         { label: 'Hebrew → English', tag: 'Hebrew', input: trInHe, rtlIn: true, doc: { app: 'Team — Messages', chat: 'Any news on the review?', before: '', after: '' },
           rows: textRows(trInHe, 'English', 'The meeting moved to Thursday at 10:00.'),
           script: [['key'], ['sel', 1], ['exec'], ['wait'], ['exec']] }] },
+    { id: 'direction', tab: 'Hebrew + English', cap: 'Hebrew + English, fixed: no more NET. or ++C. Smart Paste suggests it when a line looks likely to paste wrong. Free.',
+      samples: [
+        { label: 'With .NET and C++', tag: 'Hebrew + English', input: dirIn1, bidiIn: true, doc: { app: 'Dev team — Messages', chat: 'באיזה סטאק בוחרים לפרויקט?', before: '', after: '' },
+          rows: dirRows(dirIn1, 'In the new project we’ll work with .NET and C++, not Java.'), script: [['key'], ['exec'], ['exec']] },
+        { label: 'Starts in English', tag: 'Hebrew + English', input: dirIn2, bidiIn: true, hotEnd: true, doc: { app: 'Dev team — Messages', chat: 'זה עובד גם אצלכם?', before: '', after: '' },
+          rows: dirRows(dirIn2, 'Cliptika works great with .NET and C++.'), script: [['key'], ['exec'], ['exec']] }] },
     { id: 'lines', tab: 'Lines & Cleanup', cap: 'Formatted lines from a web page: trim, sort, dedupe or paste plain.',
       samples: [{ input: lines, tag: '6 lines', mark: lineMarks, doc: { app: 'Release — Notes', before: 'Release tasks\n\n', after: '' },
         rows: [{ t: 'Trim', s: 'text.alignleft', out: lines.trim() }, { t: 'Trim Lines', s: 'scissors', out: trimLines(lines) },
@@ -227,6 +260,8 @@
   const shot = (n) => `<span class="mini-shot ms${n}"><b>${['', 'Pricing', 'Checkout', 'Receipt'][n]}</b><i></i><i></i></span>`;
   const clip = (s, n = 240) => (s.length > n ? s.slice(0, n) + '…' : s);
   const isHe = (s) => /[֐-׿]/.test(s);
+  // Unicode bidi rule P2/P3 as apps that follow the text apply it: the first strong character (or direction mark) wins
+  const firstStrong = (s) => { for (const ch of s) { if (ch === '\u200F' || /[\u0590-\u08FF]/.test(ch) && /\p{L}/u.test(ch)) return 'rtl'; if (ch === '\u200E' || /\p{L}/u.test(ch)) return 'ltr'; } return 'ltr'; };
 
   /* ---------- one engine for both panels; menu levels are a path (primary → More Actions → family) ---------- */
   /* Smart Paste and Lens sit side by side, but only one of them ever animates: the one the visitor last touched.
@@ -306,8 +341,8 @@
       if (lens) return `<div class="clipstrip is-ctx"><span class="clip-l">${esc(s.ctx[0])}</span><span class="clip-t">${esc(s.ctx[1])}</span></div>`;
       if (s.images) return `<div class="clipstrip is-imgs"><span class="clip-l">Copied</span><span class="clip-imgs">${[1, 2, 3].map(shot).join('')}</span><span class="clip-t">3 screenshots, one after another</span></div>`;
       const multi = s.input.includes('\n');
-      const text = s.mark || esc(multi ? s.input : s.input.trim());
-      return `<div class="clipstrip${multi ? ' is-multi' : ''}${!multi && s.input.trim().length > 30 ? ' is-long' : ''}"><span class="clip-l">Copied</span>${s.tag ? `<span class="clip-tag">${esc(s.tag)}</span>` : ''}<span class="clip-t${s.doc && s.doc.mono ? ' mono' : ''}${multi ? ' is-lines' : ''}"${s.rtlIn ? ' dir="rtl"' : ''}>${text}</span></div>`;
+      const text = s.mark || (s.bidiIn ? hotHTML(s.input, 'bd-was', s.hotEnd) : esc(multi ? s.input : s.input.trim()));
+      return `<div class="clipstrip${multi ? ' is-multi' : ''}${!multi && s.input.trim().length > 30 ? ' is-long' : ''}"><span class="clip-l">Copied</span>${s.tag ? `<span class="clip-tag">${esc(s.tag)}</span>` : ''}<span class="clip-t${s.doc && s.doc.mono ? ' mono' : ''}${multi ? ' is-lines' : ''}"${s.bidiIn ? ' dir="auto"' : s.rtlIn ? ' dir="rtl"' : ''}>${text}</span></div>`;
     }
     function docWin(d) {
       const chat = d.chat != null;
@@ -358,8 +393,11 @@
       if (!r || r.sub || r.key || r.opens) return reserve ? placeholder : '';
       if (r.dims) return `<div class="prev"><hr><p class="prev-t">Preview</p><p class="prev-x mono">${r.dims}</p></div>`;
       if (r.fix) {
-        return `<div class="prev"><hr><p class="prev-t">Preview</p><div class="cmp"><span>Before</span><p class="dim"${isHe(s.input) ? ' dir="rtl"' : ''}>${esc(clip(s.input))}</p></div>
-          <div class="cmp is-after"><span>After</span><p${isHe(r.out) ? ' dir="rtl"' : ''}>${esc(clip(r.out))}</p></div><p class="prev-note">${r.fix}</p></div>`;
+        // Fix Text Direction: both boxes follow the text's own direction (dir="auto"), so the difference is the browser's real bidi
+        const d = (t) => (r.bidi ? ' dir="auto"' : isHe(t) ? ' dir="rtl"' : '');
+        const bh = r.bidi ? hotHTML(s.input, 'bd-was', s.hotEnd) : esc(clip(s.input)), ah = r.bidi ? hotHTML(r.out, 'bd-now', s.hotEnd) : esc(clip(r.out));
+        return `<div class="prev"><hr><p class="prev-t">Preview</p><div class="cmp"><span>Before</span><p class="dim${r.bidi ? ' is-prose' : ''}"${d(s.input)}>${bh}</p></div>
+          <div class="cmp is-after"><span>After</span><p${r.bidi ? ' class="is-prose"' : ''}${d(r.out)}>${ah}</p></div><p class="prev-note">${r.fix}</p></div>`;
       }
       if (r.tr !== undefined) {
         const st = tr[r.t];
@@ -455,14 +493,18 @@
     }
 
     /* Stage C: the result lands where the visitor's cursor was, and stays highlighted */
-    function insert(content, html) {
+    function insert(content, html, bidi) {
       if (S().finder) { const t = $('[data-toast]', body); $('[data-toast-t]', t).textContent = content; t.classList.add('is-shown'); flash(t); return; }
       const ins = $('[data-ins]', body); if (!ins) return;
-      if (html) ins.innerHTML = html; else { ins.textContent = content; ins.dir = isHe(content) ? 'rtl' : 'auto'; }
+      if (html) ins.innerHTML = html;
+      else if (bidi) { ins.innerHTML = hotHTML(content, 'bd-now', S().hotEnd); ins.dir = 'auto'; }
+      else { ins.textContent = content; ins.dir = isHe(content) ? 'rtl' : 'auto'; }
+      // a message field that follows the text: its direction comes from the first strong character (direction marks count)
+      if (bidi && ins.parentElement) ins.parentElement.dir = firstStrong(content);
       ins.classList.add('is-result'); flash(ins);
     }
     function clearResult() {
-      const ins = $('[data-ins]', body); if (ins) { ins.textContent = ''; ins.classList.remove('is-result', 'flash'); }
+      const ins = $('[data-ins]', body); if (ins) { ins.textContent = ''; ins.classList.remove('is-result', 'flash'); if (ins.parentElement) ins.parentElement.removeAttribute('dir'); }
       const t = $('[data-toast]', body); if (t) t.classList.remove('is-shown', 'flash');
       const n = $('.hud-note', body); if (n) n.classList.remove('flash');
       const sc = scene(); if (sc) sc.classList.remove('show-marks');
@@ -506,7 +548,7 @@
         insert('', r.combined ? `<span class="out-imgs is-combined">${r.img.map(shot).join('')}</span>` : `<span class="out-imgs">${r.img.map(shot).join('')}</span>${r.dims ? `<small class="out-note">${r.dims}</small>` : ''}`);
         dismiss(true); return;
       }
-      if (r.out != null) { finish(r); insert(r.out); dismiss(true); return; }
+      if (r.out != null) { finish(r); insert(r.out, null, r.bidi); dismiss(true); return; }
       note('The app shows the exact result in the preview.');
     }
     function back() { if (path.length) { const from = path.pop(); sel = (path.length ? 0 : group().length) + from; paint(true); } else dismiss(); }
@@ -661,7 +703,7 @@
     let rz = null;
     window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const h = $('[data-hud]', body); if (h && getComputedStyle(h).position === 'absolute' && !phone()) h.style.minHeight = ''; fitPanel(); if (open) paint(); }, 150); });
     phoneQ.addEventListener('change', () => { if (mode === 'idle') settle(); else { halt(); settle(); } });
-    selectTab(0);
+    selectTab(Math.max(0, data.findIndex((c) => c.id === opts.start)));
     settle();
 
     /* deterministic test hook for automated checks: runs one example's script synchronously and records every state */
@@ -674,6 +716,7 @@
         struck: scene().classList.contains('show-marks') ? $$('.clipstrip del', body).map((d) => d.textContent) : [] };
     };
     return Object.assign(self, {
+      show(id) { const i = data.findIndex((c) => c.id === id); if (i >= 0) { coordinator.activate(self); selectTab(i); if (calm()) settle(); else demoOnce(); } },
       kind, categories: data.map((c) => ({ id: c.id, tab: c.tab, samples: c.samples.map((x) => x.label || c.tab) })),
       trace(ci, si) {
         coordinator.activate(self); selectTab(ci); sample = si; reset(); syncing = true; begin();
@@ -872,8 +915,10 @@
   // Smart Paste page: a few real examples, Clean URL first
   const xCard = $('[data-demo-explore]');
   if (xCard) {
-    const pick = ['links', 'lines', 'case', 'json'];
-    window.__cliptikaExploreDemo = Demo(xCard, pick.map((id) => SP.find((c) => c.id === id)), 'smartpaste-x');
+    const pick = ['links', 'direction', 'lines', 'case', 'json'];
+    const wantsDirection = () => location.hash === '#fix-text-direction';
+    window.__cliptikaExploreDemo = Demo(xCard, pick.map((id) => SP.find((c) => c.id === id)), 'smartpaste-x', { start: wantsDirection() ? 'direction' : null });
+    window.addEventListener('hashchange', () => { if (wantsDirection()) window.__cliptikaExploreDemo.show('direction'); });
   }
   // the hero names itself by the heading that is on screen
   const heroSec = $('[data-label-m]');

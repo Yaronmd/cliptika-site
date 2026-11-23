@@ -22,11 +22,14 @@ Last updated: 2026-11-22 (polish pass).
 - **What's New in 0.7** (`whats-new.html`) — Screenshot Import (one switch, ⌘V, history-only option), Organize Folder,
   Clipboard to File, Text Templates, Smart Paste suggestions for the destination app, Fix Text Direction, Collection
   icons/colors (Free), Hebrew.
-- **Fix Text Direction** (Free Smart Paste action, app D-46/D-47) — card with an interactive Before/After demo on
-  `smart-paste.html#fix-text-direction` (examples: English-first Hebrew line, .NET and C++, an already-fine line; Auto
-  Detect / Right to Left / Left to Right; "Suggested" only where the app suggests it). After strings are the app
-  engine's verbatim output (`direction-demo.js`, added to the Pages file list); no compatibility promise. Free list line
-  on the Smart Paste page; What's New item. Test: `node tests/text-direction.test.js`.
+- **Fix Text Direction** (Free Smart Paste action, app D-46/D-47) — a "Hebrew + English" example inside the existing Smart
+  Paste demo (homepage desktop showcase and `smart-paste.html`, deep link `#fix-text-direction`): copied Hebrew message with
+  .NET / C++ / Java → ⌥V → suggested Fix Text Direction › Auto Detect (Right to Left / Left to Right as secondary rows) →
+  Before/After preview → pasted into a Messages field. Second sample starts in English. Text is the app engine's verbatim
+  output shown with the browser's real bidi (dir="auto"); .NET / C++ highlighted with transparent <mark>. One short
+  limitation note under the demo; Free list line; What's New item. Desktop homepage cards now link to the Smart Paste,
+  Lens and Capture Stack pages. Tests: `node tests/text-direction.test.js`; render check `tests/text-direction.render.html`
+  (open via the local server; not deployed).
 - **Support** — screenshot guidance (Cliptika's own ⌥⇧S Selection / ⌥⇧F Full Screen screenshots first, both Free — Screenshot Model D), language chosen in Cliptika
   Settings (English by default).
 - **Privacy** — Screenshot Import / Organize Folder / Clipboard to File folder-access wording.

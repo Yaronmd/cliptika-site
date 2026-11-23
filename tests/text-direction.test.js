@@ -1,53 +1,61 @@
-// Fix Text Direction (Cliptika 0.7.0 staging): Smart Paste page card + demo match the app (D-46/D-47).
-// Run: node tests/text-direction.test.js
+// Fix Text Direction on the 0.7.0 staging site (app D-46/D-47): navigation, demo data, accuracy and messaging.
+// Run: node tests/text-direction.test.js   (rendering is checked in a browser: open tests/text-direction.render.html)
 'use strict';
 const fs = require('fs'), path = require('path'), assert = require('assert'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 let n = 0; const ok = (name, cond) => { assert.ok(cond, name); n += 1; console.log('PASS  ' + name); };
+const index = read('index.html'), sp = read('smart-paste.html'), js = read('showcase.js'), css = read('showcase.css'), wn = read('whats-new.html');
+const between = (s, a, b) => { const i = s.indexOf(a); return i < 0 ? '' : s.slice(i, s.indexOf(b, i + a.length)); };
 
-const sp = read('smart-paste.html'), js = read('direction-demo.js'), wn = read('whats-new.html'), index = read('index.html');
-const card = (sp.match(/<article class="xps xtd" id="fix-text-direction"[\s\S]*?<\/article>/) || [''])[0];
-const lower = card.toLowerCase();
+// ---- navigation: desktop and mobile routes to the feature page and the demo
+const navD = between(index, '<nav class="nav-links"', '</nav>'), navM = between(index, 'id="mnav"', '</nav>');
+const showcase = between(index, 'id="showcase"', '</section>'), csSec = between(index, 'id="capture-stack"', '</section>');
+ok('desktop nav keeps the in-page Smart Paste anchor (design unchanged)', /href="#smart-paste">Smart Paste</.test(navD));
+ok('desktop homepage: Smart Paste demo card links to the feature page', /class="sc-card" id="smart-paste"[\s\S]*?<a class="text-link sc-more" href="smart-paste\.html">More about Smart Paste →<\/a>/.test(showcase));
+ok('desktop homepage: Lens card and Capture Stack link to their pages (consistent)', /href="lens\.html">More about Lens →/.test(showcase) && /href="capture-stack\.html">More about Capture Stack →/.test(csSec));
+ok('desktop links live in desktop-only sections (phones keep their simplified homepage)', /<section class="work showcase d-only"/.test(index) && /<section class="work cs-sec d-only"/.test(index));
+ok('mobile: menu and Features list still go to the Smart Paste page', /href="smart-paste\.html"/.test(navM) && /<li><a class="mf-row" href="smart-paste\.html">/.test(index));
+ok('feature pages: nav links to smart-paste.html', ['lens.html', 'capture-stack.html', 'organize-folder.html', 'smart-paste.html'].every((f) => /<nav class="nav-links"[^]*?href="smart-paste\.html"/.test(read(f))));
+ok("What's New and the Free list deep-link to the demo", /smart-paste\.html#fix-text-direction/.test(wn) && /<a href="#fix-text-direction">Try it<\/a>/.test(sp));
+ok('deep link: an anchor above the demo, and the page opens the Hebrew + English tab for it', /<span class="xp-anchor" id="fix-text-direction" aria-hidden="true"><\/span>\s*<article class="sc-card"[^>]*data-demo-explore/.test(sp)
+   && /location\.hash === '#fix-text-direction'/.test(js) && /\{ start: wantsDirection\(\) \? 'direction' : null \}/.test(js) && /addEventListener\('hashchange', \(\) => \{ if \(wantsDirection\(\)\)/.test(js));
+ok('discoverable without its name: a "Hebrew + English" tab in BOTH the homepage and the feature-page demo', /id: 'direction', tab: 'Hebrew \+ English'/.test(js)
+   && /Demo\(el, el\.dataset\.demo === 'lens' \? LENS : SP/.test(js) && /const pick = \['links', 'direction', 'lines', 'case', 'json'\]/.test(js));
+ok('no new homepage section and no duplicate long demo', (index.match(/<section /g) || []).length === 9 && !/Fix Text Direction/.test(index) && !/class="xps xtd"/.test(sp) && !fs.existsSync(path.join(root, 'direction-demo.js'))
+   && !/direction-demo/.test(read('.github/workflows/pages.yml')));
 
-// The demo's data, evaluated as written (no DOM needed).
-const lit = (js.match(/var EXAMPLES = (\[[\s\S]*?\n  \]);/) || [])[1];
-ok('demo data found', !!lit);
-const EXAMPLES = vm.runInNewContext('(' + lit + ')');
+// ---- demo data: the app engine's verbatim output, real characters only
+const block = between(js, '  const dirIn1 =', '  const dirRows');
+const ctx = {}; vm.runInNewContext(block.replace(/const /g, 'var ') + '\nthis.dirIn1=dirIn1;this.dirIn2=dirIn2;this.DIR=DIR;', ctx);
+const APP = {   // HaloTextDirectionFixer.fix (develop/0.7.0), U+200F = RLM, U+200E = LRM
+  'בפרויקט החדש נעבוד עם .NET ו-C++, לא עם Java.': { auto: '‏בפרויקט החדש נעבוד עם ‎.NET ו-C++‎, לא עם Java.', rtl: '‏בפרויקט החדש נעבוד עם ‎.NET ו-C++‎, לא עם Java.', ltr: '‎בפרויקט החדש נעבוד עם .NET ו-C++, לא עם Java.' },
+  'Cliptika עובדת מצוין עם .NET ו-C++.': { auto: '‏Cliptika עובדת מצוין עם ‎.NET ו-C++‎.', rtl: '‏Cliptika עובדת מצוין עם ‎.NET ו-C++‎.', ltr: '‎Cliptika עובדת מצוין עם .NET ו-C++.' } };
+ok('two realistic samples: Hebrew message with .NET, C++ and Java; one starting in English', ctx.dirIn1 in APP && ctx.dirIn2 in APP && /\.NET/.test(ctx.dirIn1) && /C\+\+/.test(ctx.dirIn1) && /^Cliptika/.test(ctx.dirIn2));
+ok('every After string (Auto Detect / Right to Left / Left to Right) equals the app engine output exactly', Object.keys(APP).every((k) => ['auto', 'rtl', 'ltr'].every((m) => ctx.DIR[k][m] === APP[k][m])));
+ok('no fake reversal: After = Before + only U+200E/U+200F; Before has no invisible characters', Object.keys(APP).every((k) => ['auto', 'rtl', 'ltr'].every((m) => ctx.DIR[k][m].replace(/[‎‏]/g, '') === k) && !/[​-‏‪-‮⁦-⁩]/.test(k)));
+ok('highlights are <mark> only (no dir, no unicode-bidi), so they cannot move a glyph', /<mark class="\$\{cls\}">/.test(js) && !/mark\.bd-[a-z]+\{[^}]*(unicode-bidi|direction)/.test(css));
+ok('preview and pasted text use real bidi (dir="auto"), the message field follows the first strong character', /r\.bidi \? ' dir="auto"'/.test(js) && /ins\.dir = 'auto'/.test(js) && /ins\.parentElement\.dir = firstStrong\(content\)/.test(js) && /s\.bidiIn \? ' dir="auto"'/.test(js));
 
-// Verbatim output of the app engine (HaloTextDirectionFixer.fix, develop/0.7.0 f276835) for the three samples.
-const APP = [
-  { input: 'Cliptika היא אפליקציה.', suggested: true,
-    out: { auto: '‏Cliptika היא אפליקציה.', rtl: '‏Cliptika היא אפליקציה.', ltr: '‎Cliptika היא אפליקציה.' } },
-  { input: 'אני עובד עם .NET וגם עם C++ בגרסה 8.0', suggested: true,
-    out: { auto: '‏אני עובד עם ‎.NET וגם עם C++‎ בגרסה 8.0', rtl: '‏אני עובד עם ‎.NET וגם עם C++‎ בגרסה 8.0', ltr: '‎אני עובד עם .NET וגם עם C++ בגרסה 8.0' } },
-  { input: 'נפגשים ב-Zoom מחר בשעה 10:00.', suggested: false,
-    out: { auto: '‏נפגשים ב-Zoom מחר בשעה 10:00.', rtl: '‏נפגשים ב-Zoom מחר בשעה 10:00.', ltr: '‎נפגשים ב-Zoom מחר בשעה 10:00.' } }
-];
-ok('three examples, each with Auto Detect / Right to Left / Left to Right', EXAMPLES.length === 3 && EXAMPLES.every((e) => ['auto', 'rtl', 'ltr'].every((m) => typeof e.out[m] === 'string')));
-EXAMPLES.forEach((e, i) => {
-  ok(`example ${i + 1}: input and every mode's After equal the app's output exactly`, e.input === APP[i].input && ['auto', 'rtl', 'ltr'].every((m) => e.out[m] === APP[i].out[m]));
-  ok(`example ${i + 1}: "Suggested" exactly where the app suggests it`, e.suggested === APP[i].suggested);
-  ok(`example ${i + 1}: After only adds U+200E/U+200F (letters never changed)`, ['auto', 'rtl', 'ltr'].every((m) => e.out[m].replace(/[‎‏]/g, '') === e.input));
-  ok(`example ${i + 1}: Before has no invisible marks`, !/[‎-‏‪-‮⁦-⁩]/.test(e.input));
-});
-ok('realistic samples use Hebrew, English, .NET and C++', EXAMPLES.some((e) => /\.NET/.test(e.input) && /C\+\+/.test(e.input) && /[א-ת]/.test(e.input)));
-ok('one example is not suggested (no suggestion for every Hebrew line)', EXAMPLES.some((e) => !e.suggested));
+// ---- interaction: one obvious action, Auto Detect default, modes secondary
+ok('one suggested action first: Fix Text Direction › Auto Detect, then Right to Left / Left to Right', /t: 'Fix Text Direction', s: 'arrow\.left\.arrow\.right', suggested: true,\s*sub: \[\{ t: 'Auto Detect'[\s\S]*?\{ t: 'Right to Left'[\s\S]*?\{ t: 'Left to Right'/.test(js)
+   && /const dirRows = \(input, tr\) => \[fixDirection\(input\)/.test(js));
+ok('script: ⌥V → open Fix Text Direction → paste Auto Detect (explicit steps, nothing automatic)', (js.match(/rows: dirRows\([^)]*\), script: \[\['key'\], \['exec'\], \['exec'\]\]/g) || []).length === 2);
+ok('keyboard: tabs are buttons with arrow-key handling; panel rows are buttons; 1–9 / ↩ / esc', /<button class="sc-tab" role="tab"/.test(js) && /ArrowRight: 1, ArrowLeft: -1, Home: -99, End: 99/.test(js) && /<button type="button" class="row/.test(js) && /e\.key === 'Enter'\) execute\(\)/.test(js));
 
-ok('card on the Smart Paste page, linked from the Free list', !!card && /<li><strong>Text direction\.<\/strong> Fix Text Direction[^<]*<a href="#fix-text-direction">/.test(sp));
-ok('card: Before/After boxes follow the text direction (real browser bidi)', (card.match(/class="xtd-text" dir="auto" lang="he"/g) || []).length === 2);
-ok('card: no-JS default state is example 1, Auto Detect', card.includes('data-xtd-after>&#x200F;Cliptika היא אפליקציה.</p>') && /data-xtd-mode="auto" aria-pressed="true"/.test(card));
-ok('card: the three mode buttons, toggle semantics', /data-xtd-mode="auto"[^>]*>Auto Detect/.test(card) && /data-xtd-mode="rtl"[^>]*>Right to Left/.test(card) && /data-xtd-mode="ltr"[^>]*>Left to Right/.test(card)
-   && (card.match(/aria-pressed=/g) || []).length === 6 && /role="group" aria-label="Direction"/.test(card) && /role="group" aria-label="Example"/.test(card));
-ok('card: caption is a polite live region', /data-xtd-cap aria-live="polite"/.test(card));
-ok('card: states it is Free and never Pro', /Free\./.test(card) && !/class="pro"|pro\b/i.test(card.replace(/apps that set/gi, '')));
-ok('card: explains Smart Paste suggests it, and manual choice', /Smart Paste suggests it when a line looks likely to display wrongly/.test(card) && /pick it yourself/.test(card));
-ok('card: no universal-compatibility promise; names the limit', !/\b(every app|all apps|any app|always works|works everywhere|anywhere)\b/.test(lower) && /may still need their own setting/.test(card));
-ok('card: honest about method (invisible marks, never changes the letters; code and links untouched)', /invisible Unicode direction marks/.test(card) && /never changes the letters/.test(card) && /Code and links are left exactly as they are/.test(card));
-ok('demo never touches the clipboard', !/clipboard|execCommand|navigator\.permissions/i.test(js.replace(/never reads or writes the clipboard/, '')));
-ok('demo script loaded on the Smart Paste page and deployed by Pages', /<script src="direction-demo\.js\?v=\w+"><\/script>/.test(sp) && /direction-demo\.js/.test(read('.github/workflows/pages.yml')));
-ok("What's New: Fix Text Direction item, Free, links to the demo", /id="fix-text-direction"><h2>Fix Text Direction<\/h2>/.test(wn) && /smart-paste\.html#fix-text-direction/.test(wn) && /<p class="wn-plan"><span>Free<\/span><\/p><\/article>\s*<article class="wn-item" id="collections">/.test(wn));
-ok('landing page left uncluttered (no new homepage section)', !/Fix Text Direction/i.test(index));
-ok('mobile layout rules present (stacked Before/After, 3-column modes)', /@media\(max-width:640px\)\{[\s\S]*?\.xtd-compare\{grid-template-columns:1fr/.test(read('showcase.css')) && /\.xtd-modes\{display:grid;grid-template-columns:repeat\(3/.test(read('showcase.css')));
-ok('reduced motion respected', /prefers-reduced-motion:reduce\)\{\.xp-page \.xtd-chip/.test(read('showcase.css')));
+// ---- copy and messaging
+const cap = (js.match(/id: 'direction', tab: 'Hebrew \+ English', cap: '([^']*)'/) || [])[1] || '';
+const note = between(sp, '<p class="m-note xp-note xp-dir-note">', '</p>');
+ok('caption: value first, mentions the suggestion, Free; short', /Hebrew \+ English, fixed/.test(cap) && /Smart Paste suggests it/.test(cap) && /Free\.$/.test(cap) && cap.length < 140);
+ok('no Unicode-mark explanation in the demo copy; limitation in one short note', !/unicode|marks?\b|U\+/i.test(cap) && /never changes a letter/.test(note) && /may still need it/.test(note) && note.length < 240);
+ok('no universal-compatibility promise anywhere on the page or in the demo', !/\b(every app|all apps|any app|works everywhere|always works)\b/i.test(sp + cap));
+ok('Free/Pro: Fix Text Direction rows carry no Pro flag; Free list names it; Translate stays Pro', !/t: 'Fix Text Direction'[^\n]*pro: true/.test(js) && !/t: '(Auto Detect|Right to Left|Left to Right)'[^\n]*pro: true/.test(js)
+   && /<div class="xp-group"><h3>Free<\/h3>[\s\S]*?<strong>Text direction\.<\/strong> Fix Text Direction/.test(sp) && /const translate = \(lang, out\) => [^\n]*pro: true/.test(js));
+ok("What's New item stays Free", /id="fix-text-direction"><h2>Fix Text Direction<\/h2>[\s\S]*?<p class="wn-plan"><span>Free<\/span><\/p>/.test(wn));
+
+// ---- presentation
+ok('prose preview face, readable Before, highlight colours, reduced motion inherited from the demo', /\.cmp p\.is-prose\{font:/.test(css) && /\.cmp p\.dim\.is-prose\{color:/.test(css) && /mark\.bd-was\{/.test(css) && /mark\.bd-now\{/.test(css)
+   && /prefers-reduced-motion:reduce/.test(css));
+ok('shared CSS/JS cache keys identical on every page that loads them', new Set(fs.readdirSync(root).filter((f) => f.endsWith('.html')).map((f) => (read(f).match(/showcase\.js\?v=[\w-]+/) || [''])[0]).filter(Boolean)).size === 1);
+ok('render check page exists, is noindex, and is never deployed (Pages copies an explicit file list)', /<meta name="robots" content="noindex">/.test(read('tests/text-direction.render.html')) && !/tests\//.test(read('.github/workflows/pages.yml').split('cp ')[1].split('\n')[0]));
 console.log(`=== Fix Text Direction (site): ${n} passed ===`);
