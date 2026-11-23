@@ -11,7 +11,7 @@
   <link rel="icon" href="favicon.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="assets/icons/cliptika-app-icon-180.png">
   <link rel="stylesheet" href="style.css?v=preview-19"><link rel="stylesheet" href="site.css?v=s13">
-  <link rel="stylesheet" href="showcase.css?v=sc-78-xps">
+  <link rel="stylesheet" href="showcase.css?v=sc-79-xtd">
 <script defer src="analytics-config.js"></script><script defer src="analytics.js"></script></head>
 <body class="xp-page">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -69,6 +69,30 @@
           </ul>
           <p class="xps-fine"><span class="sc-tag">Illustration</span> Pasting recent images is Free. Resizing and converting are <span class="pro">Pro</span>, with 3 free uses in all.</p>
         </article>
+        <article class="xps xtd" id="fix-text-direction" aria-labelledby="xtd-title" data-xtd>
+          <div class="xps-h">
+            <h3 id="xtd-title">Hebrew and English in one line? Fix Text Direction.</h3>
+            <p>Mixed lines can paste with the period on the wrong side, or show <span dir="ltr">.NET</span> and <span dir="ltr">C++</span> as <span dir="ltr">NET.</span> and <span dir="ltr">++C</span>. Fix Text Direction sets the direction first and never changes the letters.</p>
+          </div>
+          <div class="xtd-controls">
+            <div class="xtd-group" role="group" aria-label="Example">
+              <button type="button" class="xtd-chip" data-xtd-ex="0" aria-pressed="true">English first</button>
+              <button type="button" class="xtd-chip" data-xtd-ex="1" aria-pressed="false"><span dir="ltr">.NET</span> and <span dir="ltr">C++</span></button>
+              <button type="button" class="xtd-chip" data-xtd-ex="2" aria-pressed="false">Already fine</button>
+            </div>
+            <div class="xtd-group xtd-modes" role="group" aria-label="Direction">
+              <button type="button" class="xtd-mode" data-xtd-mode="auto" aria-pressed="true">Auto Detect<span class="xtd-sug" data-xtd-sug>Suggested</span></button>
+              <button type="button" class="xtd-mode" data-xtd-mode="rtl" aria-pressed="false">Right to Left</button>
+              <button type="button" class="xtd-mode" data-xtd-mode="ltr" aria-pressed="false">Left to Right</button>
+            </div>
+          </div>
+          <div class="xtd-compare">
+            <figure class="xtd-box"><figcaption>Before</figcaption><p class="xtd-text" dir="auto" lang="he" data-xtd-before>Cliptika היא אפליקציה.</p></figure>
+            <figure class="xtd-box is-after"><figcaption>After</figcaption><p class="xtd-text" dir="auto" lang="he" data-xtd-after>&#x200F;Cliptika היא אפליקציה.</p></figure>
+          </div>
+          <p class="xtd-cap" data-xtd-cap aria-live="polite">It starts with an English word, so many apps lay it out left to right. Auto Detect sets it right to left.</p>
+          <p class="xps-fine"><span class="sc-tag">Interactive Demo</span> Free. Smart Paste suggests it when a line looks likely to display wrongly; you can always pick it yourself. It adds invisible Unicode direction marks that most browsers, chat apps and Mac text fields follow. Apps with their own paragraph direction may still need their own setting. Code and links are left exactly as they are.</p>
+        </article>
       </div>
     </section>
 
@@ -81,6 +105,7 @@
             <li><strong>Lines.</strong> Trim, Trim Lines, Sort Lines, Dedupe Lines and Paste Plain.</li>
             <li><strong>Case &amp; naming.</strong> UPPERCASE, lowercase, Title Case, camelCase, snake_case and kebab-case.</li>
             <li><strong>Recent images.</strong> Paste the latest screenshot, or up to 3 combined or separately.</li>
+            <li><strong>Text direction.</strong> Fix Text Direction for mixed Hebrew and English: Auto Detect, Right to Left or Left to Right. <a href="#fix-text-direction">Try it</a>.</li>
             <li><strong>Suggestions for the app you paste into.</strong> Up to two fitting actions move to the top — Clean URL in chat, camelCase in a code editor. No new permission.</li>
           </ul></div>
           <div class="xp-group xp-pro"><h3>Cliptika Pro</h3><ul>
@@ -107,5 +132,6 @@
   <footer class="site-footer"><div class="container footer-inner"><a class="footer-brand" href="index.html">Cliptika</a><nav class="footer-links" aria-label="Footer navigation"><a href="privacy.html">Privacy</a><a href="whats-new.html">New in 0.7</a><a href="support.html">Support</a></nav><small class="copyright">© 2026 Yaron Mordechai / YBMG Studio</small></div></footer>
   <script src="showcase.js?v=sc-78-rr"></script>
   <script src="site.js?v=s12"></script>
+  <script src="direction-demo.js?v=d1"></script>
 </body>
 </html>

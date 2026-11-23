@@ -20,8 +20,13 @@ Last updated: 2026-11-22 (polish pass).
   moving", "renamed safely", a one-line reason for each renamed file, collapsed "Already in <folder>" list,
   expandable "Stays where it is").
 - **What's New in 0.7** (`whats-new.html`) — Screenshot Import (one switch, ⌘V, history-only option), Organize Folder,
-  Clipboard to File, Text Templates, Smart Paste suggestions for the destination app, Collection icons/colors (Free),
-  Hebrew.
+  Clipboard to File, Text Templates, Smart Paste suggestions for the destination app, Fix Text Direction, Collection
+  icons/colors (Free), Hebrew.
+- **Fix Text Direction** (Free Smart Paste action, app D-46/D-47) — card with an interactive Before/After demo on
+  `smart-paste.html#fix-text-direction` (examples: English-first Hebrew line, .NET and C++, an already-fine line; Auto
+  Detect / Right to Left / Left to Right; "Suggested" only where the app suggests it). After strings are the app
+  engine's verbatim output (`direction-demo.js`, added to the Pages file list); no compatibility promise. Free list line
+  on the Smart Paste page; What's New item. Test: `node tests/text-direction.test.js`.
 - **Support** — screenshot guidance (Cliptika's own ⌥⇧S Selection / ⌥⇧F Full Screen screenshots first, both Free — Screenshot Model D), language chosen in Cliptika
   Settings (English by default).
 - **Privacy** — Screenshot Import / Organize Folder / Clipboard to File folder-access wording.
