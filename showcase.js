@@ -143,31 +143,24 @@
   const textRows = (input, lang, tr) => [caseGroup(input), translate(lang, tr)];   // Fix Keyboard Layout is not shown until it ships
   const caseRows = textRows(caseIn, 'Spanish', 'fecha de vencimiento de la factura');
 
-  /* Fix Text Direction (0.7.0, Free). `out` strings are the app engine's verbatim output (HaloTextDirectionFixer.fix,
-     develop/0.7.0): the input plus invisible U+200F / U+200E marks, never a changed or reordered letter. The page shows them
-     with the browser's own Unicode bidi rendering (dir="auto"), so Before and After are real rendering, not pictures. */
-  const dirIn1 = 'בפרויקט החדש נעבוד עם .NET ו-C++, לא עם Java.';
-  const dirIn2 = 'Cliptika עובדת מצוין עם .NET ו-C++.';
+  /* Fix Text Direction (0.7.0, Free). Everyday messages, chosen by measuring real rendering: as copied, a reader meets the
+     words out of order (the name last, the question mark mid-line); fixed, they read in order. `out` strings are the app
+     engine's verbatim output (HaloTextDirectionFixer.fix, develop/0.7.0): the same letters plus invisible U+200F / U+200E
+     marks, never a changed or reordered letter. Shown with the browser's own bidi rendering (dir="auto"). */
+  const dirIn1 = 'Noa, נפגשים ב-Aroma ביום שישי ב-9:30?';
+  const dirIn2 = 'דנה, the meeting moved to Thursday at 10.';
   const DIR = {
-    [dirIn1]: { auto: '\u200Fבפרויקט החדש נעבוד עם \u200E.NET ו-C++\u200E, לא עם Java.', rtl: '\u200Fבפרויקט החדש נעבוד עם \u200E.NET ו-C++\u200E, לא עם Java.', ltr: '\u200Eבפרויקט החדש נעבוד עם .NET ו-C++, לא עם Java.' },
-    [dirIn2]: { auto: '\u200FCliptika עובדת מצוין עם \u200E.NET ו-C++\u200E.', rtl: '\u200FCliptika עובדת מצוין עם \u200E.NET ו-C++\u200E.', ltr: '\u200ECliptika עובדת מצוין עם .NET ו-C++.' }
+    [dirIn1]: { auto: '\u200FNoa, נפגשים ב-Aroma ביום שישי ב-9:30?', rtl: '\u200FNoa, נפגשים ב-Aroma ביום שישי ב-9:30?', ltr: '\u200ENoa, נפגשים ב-Aroma ביום שישי ב-9:30?' },
+    [dirIn2]: { auto: '\u200Eדנה, the meeting moved to Thursday at 10.', rtl: '\u200Fדנה, the meeting moved to Thursday at 10.', ltr: '\u200Eדנה, the meeting moved to Thursday at 10.' }
   };
-  const fixDirection = (input) => ({
+  // Auto Detect is the suggested row; the two fixed directions stay available, as in the app
+  const fixDirection = (input, auto) => ({
     t: 'Fix Text Direction', s: 'arrow.left.arrow.right', suggested: true,
-    sub: [{ t: 'Auto Detect', s: 'arrow.left.arrow.right', out: DIR[input].auto, fix: 'Auto: Right to Left', n: 'Direction fixed', bidi: true },
+    sub: [{ t: 'Auto Detect', s: 'arrow.left.arrow.right', out: DIR[input].auto, fix: `Auto: ${auto}`, n: 'In order', bidi: true },
       { t: 'Right to Left', s: 'arrow.left.arrow.right', out: DIR[input].rtl, fix: 'Right to Left', n: 'Right to Left', bidi: true },
       { t: 'Left to Right', s: 'arrow.left.arrow.right', out: DIR[input].ltr, fix: 'Left to Right', n: 'Left to Right', bidi: true }]
   });
-  const dirRows = (input, tr) => [fixDirection(input), caseGroup(input), translate('English', tr)];
-  /* Highlights the parts a reader checks (.NET, C++, the closing period) with <mark>. An inline element without dir or
-     unicode-bidi is transparent to the Unicode bidi algorithm, so the highlight never changes where the browser puts a glyph. */
-  const HOT = ['.NET', 'C++'];
-  const hotHTML = (text, cls, endDot) => {
-    let h = esc(text);
-    HOT.forEach((t) => { h = h.split(esc(t)).join(`<mark class="${cls}">${esc(t)}</mark>`); });
-    if (endDot && /\.$/.test(h)) h = h.replace(/\.$/, `<mark class="${cls}">.</mark>`);
-    return h;
-  };
+  const dirRows = (input, auto, tr) => [fixDirection(input, auto), caseGroup(input), translate(/[א-ת]/.test(tr) ? 'Hebrew' : 'English', tr)];
 
   const SP = [
     { id: 'json', tab: 'JSON & Developer', pro: true, cap: 'Compact JSON becomes readable, key-sorted JSON. JSON actions are Pro.',
@@ -185,19 +178,19 @@
         { label: 'Hebrew → English', tag: 'Hebrew', input: trInHe, rtlIn: true, doc: { app: 'Team — Messages', chat: 'Any news on the review?', before: '', after: '' },
           rows: textRows(trInHe, 'English', 'The meeting moved to Thursday at 10:00.'),
           script: [['key'], ['sel', 1], ['exec'], ['wait'], ['exec']] }] },
-    { id: 'direction', tab: 'Hebrew + English', cap: 'Hebrew + English, fixed: no more NET. or ++C. Smart Paste suggests it when a line looks likely to paste wrong. Free.',
+    { id: 'direction', tab: 'Hebrew + English', cap: 'Hebrew and English in one message, in the right order. Smart Paste suggests it when a message looks likely to paste jumbled. Free.',
       samples: [
-        { label: 'With .NET and C++', tag: 'Hebrew + English', input: dirIn1, bidiIn: true, doc: { app: 'Dev team — Messages', chat: 'באיזה סטאק בוחרים לפרויקט?', before: '', after: '' },
-          rows: dirRows(dirIn1, 'In the new project we’ll work with .NET and C++, not Java.'), script: [['key'], ['exec'], ['exec']] },
-        { label: 'Starts in English', tag: 'Hebrew + English', input: dirIn2, bidiIn: true, hotEnd: true, doc: { app: 'Dev team — Messages', chat: 'זה עובד גם אצלכם?', before: '', after: '' },
-          rows: dirRows(dirIn2, 'Cliptika works great with .NET and C++.'), script: [['key'], ['exec'], ['exec']] }] },
-    { id: 'lines', tab: 'Lines & Cleanup', cap: 'Formatted lines from a web page: trim, sort, dedupe or paste plain.',
+        { label: 'Hebrew message', tag: 'Hebrew + English', input: dirIn1, bidiIn: true, doc: { app: 'Friday plans — Messages', chat: 'מי מצטרף ביום שישי? ☕️', before: '', after: '' },
+          rows: dirRows(dirIn1, 'Right to Left', 'Noa, shall we meet at Aroma on Friday at 9:30?'), script: [['key'], ['exec'], ['exec']] },
+        { label: 'English message', tag: 'Hebrew + English', input: dirIn2, bidiIn: true, doc: { app: 'Team — Messages', chat: 'Is the review still on Wednesday?', before: '', after: '' },
+          rows: dirRows(dirIn2, 'Left to Right', 'דנה, הפגישה עברה ליום חמישי בשעה 10.'), script: [['key'], ['exec'], ['exec']] }] },
+    { id: 'lines', tab: 'Lists', cap: 'Formatted lines from a web page: trim, sort, dedupe or paste plain.',
       samples: [{ input: lines, tag: '6 lines', mark: lineMarks, doc: { app: 'Release — Notes', before: 'Release tasks\n\n', after: '' },
         rows: [{ t: 'Trim', s: 'text.alignleft', out: lines.trim() }, { t: 'Trim Lines', s: 'scissors', out: trimLines(lines) },
           { t: 'Sort Lines', s: 'arrow.up.arrow.down', out: T.sort(lines) }, { t: 'Dedupe Lines', s: 'line.3.horizontal.decrease', out: T.dedupe(lines), n: 'Cleaned list', marks: true },
           { t: 'Paste Plain', s: 'doc.plaintext', out: lines }, caseGroup(lines), translate('Spanish')],
         script: [['key'], ['sel', 3], ['exec']] }] },
-    { id: 'links', tab: 'Links & URLs', cap: 'Remove tracking, make a Markdown link, or generate a GET request in five formats.',
+    { id: 'links', tab: 'Links', cap: 'Remove tracking, make a Markdown link, or generate a GET request in five formats.',
       samples: [{ input: url, kind: 'URL', tag: 'URL', mark: `${esc(urlBase)}<del>${esc(urlTrack)}</del>`, doc: { app: 'Sam — Messages', chat: 'Which Mac mini did you mean?', before: '', after: '' },
         rows: [
           { t: 'Clean URL', s: 'link.badge.plus', out: urlBase, n: 'Clean URL', marks: true },
@@ -341,7 +334,7 @@
       if (lens) return `<div class="clipstrip is-ctx"><span class="clip-l">${esc(s.ctx[0])}</span><span class="clip-t">${esc(s.ctx[1])}</span></div>`;
       if (s.images) return `<div class="clipstrip is-imgs"><span class="clip-l">Copied</span><span class="clip-imgs">${[1, 2, 3].map(shot).join('')}</span><span class="clip-t">3 screenshots, one after another</span></div>`;
       const multi = s.input.includes('\n');
-      const text = s.mark || (s.bidiIn ? hotHTML(s.input, 'bd-was', s.hotEnd) : esc(multi ? s.input : s.input.trim()));
+      const text = s.mark || esc(multi ? s.input : s.input.trim());
       return `<div class="clipstrip${multi ? ' is-multi' : ''}${!multi && s.input.trim().length > 30 ? ' is-long' : ''}"><span class="clip-l">Copied</span>${s.tag ? `<span class="clip-tag">${esc(s.tag)}</span>` : ''}<span class="clip-t${s.doc && s.doc.mono ? ' mono' : ''}${multi ? ' is-lines' : ''}"${s.bidiIn ? ' dir="auto"' : s.rtlIn ? ' dir="rtl"' : ''}>${text}</span></div>`;
     }
     function docWin(d) {
@@ -395,7 +388,7 @@
       if (r.fix) {
         // Fix Text Direction: both boxes follow the text's own direction (dir="auto"), so the difference is the browser's real bidi
         const d = (t) => (r.bidi ? ' dir="auto"' : isHe(t) ? ' dir="rtl"' : '');
-        const bh = r.bidi ? hotHTML(s.input, 'bd-was', s.hotEnd) : esc(clip(s.input)), ah = r.bidi ? hotHTML(r.out, 'bd-now', s.hotEnd) : esc(clip(r.out));
+        const bh = esc(clip(s.input)), ah = esc(clip(r.out));
         return `<div class="prev"><hr><p class="prev-t">Preview</p><div class="cmp"><span>Before</span><p class="dim${r.bidi ? ' is-prose' : ''}"${d(s.input)}>${bh}</p></div>
           <div class="cmp is-after"><span>After</span><p${r.bidi ? ' class="is-prose"' : ''}${d(r.out)}>${ah}</p></div><p class="prev-note">${r.fix}</p></div>`;
       }
@@ -497,7 +490,7 @@
       if (S().finder) { const t = $('[data-toast]', body); $('[data-toast-t]', t).textContent = content; t.classList.add('is-shown'); flash(t); return; }
       const ins = $('[data-ins]', body); if (!ins) return;
       if (html) ins.innerHTML = html;
-      else if (bidi) { ins.innerHTML = hotHTML(content, 'bd-now', S().hotEnd); ins.dir = 'auto'; }
+      else if (bidi) { ins.textContent = content; ins.dir = 'auto'; }
       else { ins.textContent = content; ins.dir = isHe(content) ? 'rtl' : 'auto'; }
       // a message field that follows the text: its direction comes from the first strong character (direction marks count)
       if (bidi && ins.parentElement) ins.parentElement.dir = firstStrong(content);
@@ -896,7 +889,9 @@
   $$('[data-mark]').forEach((el) => { el.innerHTML = MARK; });
   hero();
   captureStack();
-  window.__cliptikaDemos = $$('[data-demo]').map((el) => Demo(el, el.dataset.demo === 'lens' ? LENS : SP, el.dataset.demo));   // read by automated checks
+  // homepage: five everyday examples in one row; JSON and Case & Naming live on the Smart Paste page (linked from the card)
+  const HOME_SP = ['links', 'direction', 'lines', 'translate', 'images'].map((id) => SP.find((c) => c.id === id));
+  window.__cliptikaDemos = $$('[data-demo]').map((el) => Demo(el, el.dataset.demo === 'lens' ? LENS : HOME_SP, el.dataset.demo));   // read by automated checks
 
   /* ---------- phones (max-width 760px): one Smart Paste example in a short product story ----------
      The desktop showcase, the menu bar hero and Capture Stack are display:none on phones, so their viewport-triggered

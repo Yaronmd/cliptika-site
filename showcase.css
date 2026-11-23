@@ -810,7 +810,4 @@
 .xp-page .xp-dir-note{margin-top:6px}
 .xp-page .xp-dir-note strong{color:var(--text)}
 .sc-more{display:inline;min-height:0;white-space:nowrap;font-weight:600}
-mark.bd-was,mark.bd-now{padding:0 1px;border-radius:3px;color:inherit;font-weight:650}
-mark.bd-was{background:color-mix(in srgb,#e8590c 22%,transparent);box-shadow:inset 0 -1.5px 0 color-mix(in srgb,#e8590c 70%,transparent)}
-mark.bd-now{background:color-mix(in srgb,#2f9e44 20%,transparent);box-shadow:inset 0 -1.5px 0 color-mix(in srgb,#2f9e44 70%,transparent)}
 .cmp p.dim.is-prose{color:color-mix(in srgb,var(--m-1) 78%,transparent)}  /* Before is the evidence here: readable, still a step below After */

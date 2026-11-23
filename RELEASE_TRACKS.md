@@ -23,13 +23,13 @@ Last updated: 2026-11-22 (polish pass).
   Clipboard to File, Text Templates, Smart Paste suggestions for the destination app, Fix Text Direction, Collection
   icons/colors (Free), Hebrew.
 - **Fix Text Direction** (Free Smart Paste action, app D-46/D-47) — a "Hebrew + English" example inside the existing Smart
-  Paste demo (homepage desktop showcase and `smart-paste.html`, deep link `#fix-text-direction`): copied Hebrew message with
-  .NET / C++ / Java → ⌥V → suggested Fix Text Direction › Auto Detect (Right to Left / Left to Right as secondary rows) →
-  Before/After preview → pasted into a Messages field. Second sample starts in English. Text is the app engine's verbatim
-  output shown with the browser's real bidi (dir="auto"); .NET / C++ highlighted with transparent <mark>. One short
-  limitation note under the demo; Free list line; What's New item. Desktop homepage cards now link to the Smart Paste,
-  Lens and Capture Stack pages. Tests: `node tests/text-direction.test.js`; render check `tests/text-direction.render.html`
-  (open via the local server; not deployed).
+  Paste demo (homepage desktop showcase and `smart-paste.html`, deep link `#fix-text-direction`). Everyday messages only
+  (owner direction: no developer terms in marketing): "Noa, נפגשים ב-Aroma ביום שישי ב-9:30?" (default; as copied every
+  word reads out of order) and "דנה, the meeting moved to Thursday at 10." Flow: ⌥V → suggested Fix Text Direction ›
+  Auto Detect → Before/After → pasted into Messages. Text is the app engine's verbatim output shown with real browser bidi.
+  Homepage Smart Paste demo trimmed to five everyday tabs in one row (Links, Hebrew + English, Lists, Translate, Images);
+  JSON and Case & Naming stay on `smart-paste.html`. Desktop homepage cards link to the Smart Paste, Lens and Capture Stack
+  pages. Tests: `node tests/text-direction.test.js`; render check `tests/text-direction.render.html` (local only).
 - **Support** — screenshot guidance (Cliptika's own ⌥⇧S Selection / ⌥⇧F Full Screen screenshots first, both Free — Screenshot Model D), language chosen in Cliptika
   Settings (English by default).
 - **Privacy** — Screenshot Import / Organize Folder / Clipboard to File folder-access wording.

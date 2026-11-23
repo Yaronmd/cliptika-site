@@ -38,17 +38,22 @@
     while ((n = w.nextNode())) { if (logical < k + n.length) { const r = el.ownerDocument.createRange(); r.setStart(n, logical - k); r.setEnd(n, logical - k + 1); const b = r.getBoundingClientRect(); return { x: b.left, y: Math.round(b.top) }; } k += n.length; }
     return null;
   }
-  // order facts a reader checks: dot left of N in ".NET", C left of "+" in "C++" (same line)
-  function facts(el) {
-    const s = el.textContent, d = s.indexOf('.NET'), c = s.indexOf('C++');
-    const a = charX(el, d), b = charX(el, d + 1), p = charX(el, c), q = charX(el, c + 1);
-    return { dotLeftOfN: a.y === b.y && a.x < b.x, cLeftOfPlus: p.y === q.y && p.x < q.x, dir: el.matches(':dir(rtl)') ? 'rtl' : 'ltr' };
+  // how a reader meets the words: read each line in the message's own direction and list the words in that order
+  function readOrder(el, dir) {
+    const s = el.textContent, words = []; const re = /\S+/g; let m;
+    while ((m = re.exec(s))) {
+      const xs = []; for (let i = m.index; i < m.index + m[0].length; i++) { if (/[\u200E\u200F]/.test(s[i])) continue; const g = charX(el, i); if (g) xs.push(g); }
+      if (xs.length) words.push({ i: words.length, l: Math.min(...xs.map((g) => g.x)), y: xs[0].y });
+    }
+    return words.sort((a, b) => a.y - b.y || (dir === 'rtl' ? b.l - a.l : a.l - b.l)).map((w) => w.i);
   }
-  // the closing period sits at the Hebrew end (leftmost glyph of its line) only in right-to-left layout
-  function periodAtHebrewEnd(el) {
-    const s = el.textContent, last = s.lastIndexOf('.'), p = charX(el, last);
-    const xs = []; for (let i = 0; i < s.length; i++) { if (/[‎‏]/.test(s[i])) continue; const g = charX(el, i); if (g && g.y === p.y) xs.push(g.x); }
-    return p.x <= Math.min(...xs) + 0.5;
+  const outOfOrder = (order) => order.filter((v, k) => v !== k).length;
+  // the character a reader reaches last (end of the last line, in reading direction)
+  function lastRead(el, dir) {
+    const s = el.textContent, pts = [];
+    for (let i = 0; i < s.length; i++) { if (/[\u200E\u200F\s]/.test(s[i])) continue; const g = charX(el, i); if (g) pts.push({ c: s[i], x: g.x, y: g.y }); }
+    const y = Math.max(...pts.map((p) => p.y));
+    return pts.filter((p) => p.y === y).sort((a, b) => (dir === 'rtl' ? a.x - b.x : b.x - a.x))[0].c;
   }
 
   async function check(frame, label) {
@@ -60,16 +65,16 @@
 
     // state transitions (the demo's own deterministic trace: every scripted step, synchronously)
     const t = demo.trace(ci, 0).states;
-    const want = '‏בפרויקט החדש נעבוד עם ‎.NET ו-C++‎, לא עם Java.';
+    const want = '\u200FNoa, נפגשים ב-Aroma ביום שישי ב-9:30?';
     ok(`${label}: source → ⌥V shows Fix Text Direction first`, t[0].stage === 'src' && !t[0].open && t[1].open && t[1].selected === 'Fix Text Direction', JSON.stringify(t[1]));
     ok(`${label}: opening it pre-selects Auto Detect with a Before/After preview`, t[2].selected === 'Fix Text Direction › Auto Detect' && /Before/.test(t[2].preview) && /After/.test(t[2].preview) && /Auto: Right to Left/.test(t[2].preview) && t[2].result === '', JSON.stringify(t[2]));
-    ok(`${label}: Return pastes exactly the app's Auto Detect output`, t[3].result === want && t[3].stage === 'res' && /Pasted · Direction fixed/.test(t[3].bar), JSON.stringify(t[3]));
+    ok(`${label}: Return pastes exactly the app's Auto Detect output`, t[3].result === want && t[3].stage === 'res' && /Pasted · In order/.test(t[3].bar), JSON.stringify(t[3]));
 
     // rendering after the trace settles on the result (desktop keeps the panel open on the action; phones close it)
     const strip = card.querySelector('.clip-t'), pasted = card.querySelector('[data-ins]');
-    const fs = facts(strip), fp = facts(pasted);
-    ok(`${label}: copied text really renders broken (NET. and ++C)`, !fs.dotLeftOfN && !fs.cLeftOfPlus, JSON.stringify(fs));
-    ok(`${label}: pasted message renders .NET and C++ correctly, right to left`, fp.dotLeftOfN && fp.cLeftOfPlus && fp.dir === 'rtl' && pasted.parentElement.getAttribute('dir') === 'rtl', JSON.stringify(fp));
+    const sb = outOfOrder(readOrder(strip, 'rtl')), pa = outOfOrder(readOrder(pasted, 'rtl'));
+    ok(`${label}: as copied, a Hebrew reader meets most words out of order and ends on the name`, sb >= 4 && lastRead(strip, 'rtl') !== '?', `out of order ${sb}, last ${lastRead(strip, 'rtl')}`);
+    ok(`${label}: pasted, every word is in order and the question mark comes last`, pa === 0 && lastRead(pasted, 'rtl') === '?' && pasted.matches(':dir(rtl)') && pasted.parentElement.getAttribute('dir') === 'rtl', `out of order ${pa}`);
     // phones close the panel at rest (its old markup stays, hidden, 0×0): open it the way a visitor does, then measure
     const hud = card.querySelector('[data-hud]');
     if (!hud.classList.contains('is-open')) {
@@ -79,16 +84,16 @@
     const cmp = [...card.querySelectorAll('.cmp p')];
     ok(`${label}: Before/After preview is visible`, cmp.length === 2 && cmp.every((p) => p.getBoundingClientRect().width > 40), cmp.map((p) => Math.round(p.getBoundingClientRect().width)).join(','));
     if (cmp.length === 2) {
-      const b = facts(cmp[0]), a = facts(cmp[1]);
-      ok(`${label}: preview Before is broken, After is fixed (measured glyph order)`, !b.dotLeftOfN && !b.cLeftOfPlus && a.dotLeftOfN && a.cLeftOfPlus, JSON.stringify({ b, a }));
+      const b = outOfOrder(readOrder(cmp[0], 'rtl')), a = outOfOrder(readOrder(cmp[1], 'rtl'));
+      ok(`${label}: preview Before is jumbled, After reads in order (measured)`, b >= 4 && a === 0 && lastRead(cmp[1], 'rtl') === '?', JSON.stringify({ b, a }));
     }
-    ok(`${label}: highlighted glyphs are only .NET / C++ (no other text marked)`, [...card.querySelectorAll('mark')].every((m) => ['.NET', 'C++', '.'].includes(m.textContent)));
+    ok(`${label}: no developer terms and no highlighting in the demo`, !/\.NET|C\+\+|Java/.test(card.textContent) && !card.querySelector('mark'));
 
-    // sample 2: starts in English — Before is laid out left to right (period away from the Hebrew end), After right to left
+    // sample 2: an English note to Dana — as copied the period lands mid-text and the name last; pasted it reads normally
     const t2 = demo.trace(ci, 1).states;
     const strip2 = card.querySelector('.clip-t'), pasted2 = card.querySelector('[data-ins]');
-    ok(`${label}: English-first Before is left to right with the period on the wrong end`, strip2.matches(':dir(ltr)') && !periodAtHebrewEnd(strip2));
-    ok(`${label}: English-first After is right to left with the period at the Hebrew end`, pasted2.matches(':dir(rtl)') && periodAtHebrewEnd(pasted2) && t2[3].result.replace(/[‎‏]/g, '') === 'Cliptika עובדת מצוין עם .NET ו-C++.');
+    ok(`${label}: English message as copied: laid out right to left, the period is not where an English reader ends`, strip2.matches(':dir(rtl)') && lastRead(strip2, 'ltr') !== '.');
+    ok(`${label}: English message pasted: left to right, ends with the period`, pasted2.matches(':dir(ltr)') && lastRead(pasted2, 'ltr') === '.' && t2[3].result.replace(/[\u200E\u200F]/g, '') === 'דנה, the meeting moved to Thursday at 10.');
 
     // keyboard: arrow keys move between tabs and focus follows; Enter/1–9 run rows in the panel (engine)
     const tabs = [...card.querySelectorAll('.sc-tab')]; tabs[ci].focus();

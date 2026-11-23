@@ -21,7 +21,10 @@ ok("What's New and the Free list deep-link to the demo", /smart-paste\.html#fix-
 ok('deep link: an anchor above the demo, and the page opens the Hebrew + English tab for it', /<span class="xp-anchor" id="fix-text-direction" aria-hidden="true"><\/span>\s*<article class="sc-card"[^>]*data-demo-explore/.test(sp)
    && /location\.hash === '#fix-text-direction'/.test(js) && /\{ start: wantsDirection\(\) \? 'direction' : null \}/.test(js) && /addEventListener\('hashchange', \(\) => \{ if \(wantsDirection\(\)\)/.test(js));
 ok('discoverable without its name: a "Hebrew + English" tab in BOTH the homepage and the feature-page demo', /id: 'direction', tab: 'Hebrew \+ English'/.test(js)
-   && /Demo\(el, el\.dataset\.demo === 'lens' \? LENS : SP/.test(js) && /const pick = \['links', 'direction', 'lines', 'case', 'json'\]/.test(js));
+   && /const HOME_SP = \['links', 'direction', 'lines', 'translate', 'images'\]/.test(js) && /Demo\(el, el\.dataset\.demo === 'lens' \? LENS : HOME_SP/.test(js)
+   && /const pick = \['links', 'direction', 'lines', 'case', 'json'\]/.test(js));
+ok('homepage demo is five everyday tabs (JSON and Case & Naming stay on the Smart Paste page)', /tab: 'Links'/.test(js) && /tab: 'Lists'/.test(js)
+   && !/HOME_SP = \[[^\]]*'(json|case)'/.test(js));
 ok('no new homepage section and no duplicate long demo', (index.match(/<section /g) || []).length === 9 && !/Fix Text Direction/.test(index) && !/class="xps xtd"/.test(sp) && !fs.existsSync(path.join(root, 'direction-demo.js'))
    && !/direction-demo/.test(read('.github/workflows/pages.yml')));
 
@@ -29,33 +32,37 @@ ok('no new homepage section and no duplicate long demo', (index.match(/<section 
 const block = between(js, '  const dirIn1 =', '  const dirRows');
 const ctx = {}; vm.runInNewContext(block.replace(/const /g, 'var ') + '\nthis.dirIn1=dirIn1;this.dirIn2=dirIn2;this.DIR=DIR;', ctx);
 const APP = {   // HaloTextDirectionFixer.fix (develop/0.7.0), U+200F = RLM, U+200E = LRM
-  'בפרויקט החדש נעבוד עם .NET ו-C++, לא עם Java.': { auto: '‏בפרויקט החדש נעבוד עם ‎.NET ו-C++‎, לא עם Java.', rtl: '‏בפרויקט החדש נעבוד עם ‎.NET ו-C++‎, לא עם Java.', ltr: '‎בפרויקט החדש נעבוד עם .NET ו-C++, לא עם Java.' },
-  'Cliptika עובדת מצוין עם .NET ו-C++.': { auto: '‏Cliptika עובדת מצוין עם ‎.NET ו-C++‎.', rtl: '‏Cliptika עובדת מצוין עם ‎.NET ו-C++‎.', ltr: '‎Cliptika עובדת מצוין עם .NET ו-C++.' } };
-ok('two realistic samples: Hebrew message with .NET, C++ and Java; one starting in English', ctx.dirIn1 in APP && ctx.dirIn2 in APP && /\.NET/.test(ctx.dirIn1) && /C\+\+/.test(ctx.dirIn1) && /^Cliptika/.test(ctx.dirIn2));
+  'Noa, נפגשים ב-Aroma ביום שישי ב-9:30?': { auto: '\u200FNoa, נפגשים ב-Aroma ביום שישי ב-9:30?', rtl: '\u200FNoa, נפגשים ב-Aroma ביום שישי ב-9:30?', ltr: '\u200ENoa, נפגשים ב-Aroma ביום שישי ב-9:30?' },
+  'דנה, the meeting moved to Thursday at 10.': { auto: '\u200Eדנה, the meeting moved to Thursday at 10.', rtl: '\u200Fדנה, the meeting moved to Thursday at 10.', ltr: '\u200Eדנה, the meeting moved to Thursday at 10.' } };
+ok('two everyday messages: a Hebrew plan with a friend and an English work note to a Hebrew-named colleague', ctx.dirIn1 in APP && ctx.dirIn2 in APP && /^Noa, /.test(ctx.dirIn1) && /^דנה, /.test(ctx.dirIn2));
 ok('every After string (Auto Detect / Right to Left / Left to Right) equals the app engine output exactly', Object.keys(APP).every((k) => ['auto', 'rtl', 'ltr'].every((m) => ctx.DIR[k][m] === APP[k][m])));
 ok('no fake reversal: After = Before + only U+200E/U+200F; Before has no invisible characters', Object.keys(APP).every((k) => ['auto', 'rtl', 'ltr'].every((m) => ctx.DIR[k][m].replace(/[‎‏]/g, '') === k) && !/[​-‏‪-‮⁦-⁩]/.test(k)));
-ok('highlights are <mark> only (no dir, no unicode-bidi), so they cannot move a glyph', /<mark class="\$\{cls\}">/.test(js) && !/mark\.bd-[a-z]+\{[^}]*(unicode-bidi|direction)/.test(css));
+const dirBlock = between(js, '/* Fix Text Direction (0.7.0, Free).', '  const SP = [') + between(js, "{ id: 'direction', tab:", "{ id: 'lines', tab:");
+const DEV = /\.NET|C\+\+|\bJava\b|JavaScript|Python|\bSwift\b|\bJSON\b|\bcode\b|developer|programming|\bstack\b|סטאק/i;
+ok('marketing demo has zero developer terms (data, chat, captions, labels, note, What\'s New)', !DEV.test(dirBlock.replace(/HaloTextDirectionFixer\.fix \(develop\/0\.7\.0\)/, ''))
+   && !DEV.test(between(sp, '<p class="m-note xp-note xp-dir-note">', '</p>')) && !DEV.test(between(wn, 'id="fix-text-direction"', '</article>')));
+ok('no token highlighting in the demo', !/hotHTML|bd-was|bd-now/.test(js + css));
 ok('preview and pasted text use real bidi (dir="auto"), the message field follows the first strong character', /r\.bidi \? ' dir="auto"'/.test(js) && /ins\.dir = 'auto'/.test(js) && /ins\.parentElement\.dir = firstStrong\(content\)/.test(js) && /s\.bidiIn \? ' dir="auto"'/.test(js));
 
 // ---- interaction: one obvious action, Auto Detect default, modes secondary
 ok('one suggested action first: Fix Text Direction › Auto Detect, then Right to Left / Left to Right', /t: 'Fix Text Direction', s: 'arrow\.left\.arrow\.right', suggested: true,\s*sub: \[\{ t: 'Auto Detect'[\s\S]*?\{ t: 'Right to Left'[\s\S]*?\{ t: 'Left to Right'/.test(js)
-   && /const dirRows = \(input, tr\) => \[fixDirection\(input\)/.test(js));
+   && /const dirRows = \(input, auto, tr\) => \[fixDirection\(input, auto\)/.test(js));
 ok('script: ⌥V → open Fix Text Direction → paste Auto Detect (explicit steps, nothing automatic)', (js.match(/rows: dirRows\([^)]*\), script: \[\['key'\], \['exec'\], \['exec'\]\]/g) || []).length === 2);
 ok('keyboard: tabs are buttons with arrow-key handling; panel rows are buttons; 1–9 / ↩ / esc', /<button class="sc-tab" role="tab"/.test(js) && /ArrowRight: 1, ArrowLeft: -1, Home: -99, End: 99/.test(js) && /<button type="button" class="row/.test(js) && /e\.key === 'Enter'\) execute\(\)/.test(js));
 
 // ---- copy and messaging
 const cap = (js.match(/id: 'direction', tab: 'Hebrew \+ English', cap: '([^']*)'/) || [])[1] || '';
 const note = between(sp, '<p class="m-note xp-note xp-dir-note">', '</p>');
-ok('caption: value first, mentions the suggestion, Free; short', /Hebrew \+ English, fixed/.test(cap) && /Smart Paste suggests it/.test(cap) && /Free\.$/.test(cap) && cap.length < 140);
-ok('no Unicode-mark explanation in the demo copy; limitation in one short note', !/unicode|marks?\b|U\+/i.test(cap) && /never changes a letter/.test(note) && /may still need it/.test(note) && note.length < 240);
+ok('caption: value first, mentions the suggestion, Free; short; no RTL/LTR jargon', /^Hebrew and English in one message, in the right order\./.test(cap) && /Smart Paste suggests it/.test(cap) && /Free\.$/.test(cap)
+   && cap.length < 140 && !/RTL|LTR|right to left|left to right|bidi/i.test(cap));
+ok('no Unicode-mark explanation in the demo copy; limitation in one short note', !/unicode|marks?\b|U\+/i.test(cap + note) && /never changes a word you wrote/.test(note) && /may still need it/.test(note) && note.length < 200);
 ok('no universal-compatibility promise anywhere on the page or in the demo', !/\b(every app|all apps|any app|works everywhere|always works)\b/i.test(sp + cap));
 ok('Free/Pro: Fix Text Direction rows carry no Pro flag; Free list names it; Translate stays Pro', !/t: 'Fix Text Direction'[^\n]*pro: true/.test(js) && !/t: '(Auto Detect|Right to Left|Left to Right)'[^\n]*pro: true/.test(js)
    && /<div class="xp-group"><h3>Free<\/h3>[\s\S]*?<strong>Text direction\.<\/strong> Fix Text Direction/.test(sp) && /const translate = \(lang, out\) => [^\n]*pro: true/.test(js));
 ok("What's New item stays Free", /id="fix-text-direction"><h2>Fix Text Direction<\/h2>[\s\S]*?<p class="wn-plan"><span>Free<\/span><\/p>/.test(wn));
 
 // ---- presentation
-ok('prose preview face, readable Before, highlight colours, reduced motion inherited from the demo', /\.cmp p\.is-prose\{font:/.test(css) && /\.cmp p\.dim\.is-prose\{color:/.test(css) && /mark\.bd-was\{/.test(css) && /mark\.bd-now\{/.test(css)
-   && /prefers-reduced-motion:reduce/.test(css));
+ok('prose preview face, readable Before, reduced motion inherited from the demo', /\.cmp p\.is-prose\{font:/.test(css) && /\.cmp p\.dim\.is-prose\{color:/.test(css) && /prefers-reduced-motion:reduce/.test(css));
 ok('shared CSS/JS cache keys identical on every page that loads them', new Set(fs.readdirSync(root).filter((f) => f.endsWith('.html')).map((f) => (read(f).match(/showcase\.js\?v=[\w-]+/) || [''])[0]).filter(Boolean)).size === 1);
 ok('render check page exists, is noindex, and is never deployed (Pages copies an explicit file list)', /<meta name="robots" content="noindex">/.test(read('tests/text-direction.render.html')) && !/tests\//.test(read('.github/workflows/pages.yml').split('cp ')[1].split('\n')[0]));
 console.log(`=== Fix Text Direction (site): ${n} passed ===`);
