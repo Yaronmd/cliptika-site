@@ -140,7 +140,7 @@
   const lines = '  Ship release notes\nUpdate screenshots\nArchive old builds\nUpdate screenshots\nReview pricing copy\nArchive old builds';
   const lineMarks = lines.split('\n').map((l, i, all) => (all.indexOf(l) < i ? `<del>${esc(l)}</del>` : esc(l))).join('\n');
   const trimLines = (s) => s.split('\n').map((l) => l.trim()).join('\n');
-  const textRows = (input, lang, tr) => [caseGroup(input), translate(lang, tr)];   // Fix Keyboard Layout is not shown until it ships
+  const textRows = (input, lang, tr) => [caseGroup(input), translate(lang, tr)];
   const caseRows = textRows(caseIn, 'Spanish', 'fecha de vencimiento de la factura');
 
   /* Fix Text Direction (0.7.0, Free). One ordinary message. As copied, a Hebrew message that starts with an English name is
@@ -177,16 +177,23 @@
         { label: 'Hebrew → English', tag: 'Hebrew', input: trInHe, rtlIn: true, doc: { app: 'Team — Messages', chat: 'Any news on the review?', before: '', after: '' },
           rows: textRows(trInHe, 'English', 'The meeting moved to Thursday at 10:00.'),
           script: [['key'], ['sel', 1], ['exec'], ['wait'], ['exec']] }] },
-    { id: 'direction', tab: 'Hebrew + English', cap: 'A Hebrew message that starts with an English name can paste with the question mark first and the name last. Fix Text Direction pastes it as you wrote it. Free.',
-      samples: [{ tag: 'Hebrew + English', input: dirIn, bidiIn: true, doc: { app: 'Messages', chat: '', before: '', after: '' },
-        rows: [fixDirection, caseGroup(dirIn), translate('English', 'Alex, can we move the meeting to tomorrow at 10:30?')], script: [['key'], ['exec'], ['exec']] }] },
-    { id: 'lines', tab: 'Lists', cap: 'Formatted lines from a web page: trim, sort, dedupe or paste plain.',
+    // Two different fixes, one place to find them: wrong keyboard layout (letters typed on the wrong layout are converted)
+    // and text direction (correct letters, wrong display order). Both Free.
+    { id: 'fixtext', tab: 'Fix Text', cap: 'Two fixes for text that comes out wrong. Both Free.',
+      samples: [
+        { label: 'Wrong keyboard', tag: 'English keys', input: fixIn1, doc: { app: 'Messages', chat: '', before: '', after: '' },
+          cap: 'Typed Hebrew with the English keyboard on? Fix Keyboard Layout turns “akuo nv bang” into “שלום מה נשמע”. Free.',
+          rows: [caseGroup(fixIn1), fixLayout(fixIn1, 'he', true), translate('Spanish')], start: 1, script: [['key'], ['exec'], ['exec']] },
+        { label: 'Hebrew + English', tag: 'Hebrew + English', input: dirIn, bidiIn: true, doc: { app: 'Messages', chat: '', before: '', after: '' },
+          cap: 'A Hebrew message that starts with an English name can paste with the question mark first and the name last. Fix Text Direction pastes it as you wrote it. Free.',
+          rows: [fixDirection, caseGroup(dirIn), translate('English', 'Alex, can we move the meeting to tomorrow at 10:30?')], script: [['key'], ['exec'], ['exec']] }] },
+    { id: 'lines', tab: 'Lines & Cleanup', cap: 'Formatted lines from a web page: trim, sort, dedupe or paste plain.',
       samples: [{ input: lines, tag: '6 lines', mark: lineMarks, doc: { app: 'Release — Notes', before: 'Release tasks\n\n', after: '' },
         rows: [{ t: 'Trim', s: 'text.alignleft', out: lines.trim() }, { t: 'Trim Lines', s: 'scissors', out: trimLines(lines) },
           { t: 'Sort Lines', s: 'arrow.up.arrow.down', out: T.sort(lines) }, { t: 'Dedupe Lines', s: 'line.3.horizontal.decrease', out: T.dedupe(lines), n: 'Cleaned list', marks: true },
           { t: 'Paste Plain', s: 'doc.plaintext', out: lines }, caseGroup(lines), translate('Spanish')],
         script: [['key'], ['sel', 3], ['exec']] }] },
-    { id: 'links', tab: 'Links', cap: 'Remove tracking, make a Markdown link, or generate a GET request in five formats.',
+    { id: 'links', tab: 'Links & URLs', cap: 'Remove tracking, make a Markdown link, or generate a GET request in five formats.',
       samples: [{ input: url, kind: 'URL', tag: 'URL', mark: `${esc(urlBase)}<del>${esc(urlTrack)}</del>`, doc: { app: 'Sam — Messages', chat: 'Which Mac mini did you mean?', before: '', after: '' },
         rows: [
           { t: 'Clean URL', s: 'link.badge.plus', out: urlBase, n: 'Clean URL', marks: true },
@@ -313,7 +320,7 @@
           </div>
         </div>
         <div class="sp-real" data-real-slot hidden></div>`;
-      capEl.textContent = c.cap;
+      capEl.textContent = s.cap || c.cap;
       extra.innerHTML = s.video ? '<button class="real-rec" type="button" data-real aria-expanded="false">Real recording</button>' : '';
       $$('[data-sample]', body).forEach((b) => b.addEventListener('click', () => { stop(); sample = +b.dataset.sample; reset(); if (calm()) settle(); else demoOnce(); }));
       const real = $('[data-real]', extra); if (real) real.addEventListener('click', () => toggleReal(real));
@@ -693,6 +700,7 @@
     window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const h = $('[data-hud]', body); if (h && getComputedStyle(h).position === 'absolute' && !phone()) h.style.minHeight = ''; fitPanel(); if (open) paint(); }, 150); });
     phoneQ.addEventListener('change', () => { if (mode === 'idle') settle(); else { halt(); settle(); } });
     selectTab(Math.max(0, data.findIndex((c) => c.id === opts.start)));
+    if (opts.sample) { sample = opts.sample; reset(); }
     settle();
 
     /* deterministic test hook for automated checks: runs one example's script synchronously and records every state */
@@ -705,7 +713,7 @@
         struck: scene().classList.contains('show-marks') ? $$('.clipstrip del', body).map((d) => d.textContent) : [] };
     };
     return Object.assign(self, {
-      show(id) { const i = data.findIndex((c) => c.id === id); if (i >= 0) { coordinator.activate(self); selectTab(i); if (calm()) settle(); else demoOnce(); } },
+      show(id, si = 0) { const i = data.findIndex((c) => c.id === id); if (i >= 0) { coordinator.activate(self); selectTab(i); if (si) { sample = si; reset(); } if (calm()) settle(); else demoOnce(); } },
       kind, categories: data.map((c) => ({ id: c.id, tab: c.tab, samples: c.samples.map((x) => x.label || c.tab) })),
       trace(ci, si) {
         coordinator.activate(self); selectTab(ci); sample = si; reset(); syncing = true; begin();
@@ -885,9 +893,8 @@
   $$('[data-mark]').forEach((el) => { el.innerHTML = MARK; });
   hero();
   captureStack();
-  // homepage: five everyday examples in one row; JSON and Case & Naming live on the Smart Paste page (linked from the card)
-  const HOME_SP = ['links', 'direction', 'lines', 'translate', 'images'].map((id) => SP.find((c) => c.id === id));
-  window.__cliptikaDemos = $$('[data-demo]').map((el) => Demo(el, el.dataset.demo === 'lens' ? LENS : HOME_SP, el.dataset.demo));   // read by automated checks
+  // homepage (desktop): every approved Smart Paste category, plus Fix Text
+  window.__cliptikaDemos = $$('[data-demo]').map((el) => Demo(el, el.dataset.demo === 'lens' ? LENS : SP, el.dataset.demo));   // read by automated checks
 
   /* ---------- phones (max-width 760px): one Smart Paste example in a short product story ----------
      The desktop showcase, the menu bar hero and Capture Stack are display:none on phones, so their viewport-triggered
@@ -906,10 +913,12 @@
   // Smart Paste page: a few real examples, Clean URL first
   const xCard = $('[data-demo-explore]');
   if (xCard) {
-    const pick = ['links', 'direction', 'lines', 'case', 'json'];
-    const wantsDirection = () => location.hash === '#fix-text-direction';
-    window.__cliptikaExploreDemo = Demo(xCard, pick.map((id) => SP.find((c) => c.id === id)), 'smartpaste-x', { start: wantsDirection() ? 'direction' : null });
-    window.addEventListener('hashchange', () => { if (wantsDirection()) window.__cliptikaExploreDemo.show('direction'); });
+    const pick = ['links', 'fixtext', 'lines', 'case', 'json'];
+    const FIX = { '#fix-keyboard-layout': 0, '#fix-text-direction': 1 };
+    const wanted = () => FIX[location.hash];
+    window.__cliptikaExploreDemo = Demo(xCard, pick.map((id) => SP.find((c) => c.id === id)), 'smartpaste-x',
+      wanted() != null ? { start: 'fixtext', sample: wanted() } : {});
+    window.addEventListener('hashchange', () => { if (wanted() != null) window.__cliptikaExploreDemo.show('fixtext', wanted()); });
   }
   // the hero names itself by the heading that is on screen
   const heroSec = $('[data-label-m]');

@@ -22,17 +22,17 @@ Last updated: 2026-11-22 (polish pass).
 - **What's New in 0.7** (`whats-new.html`) — Screenshot Import (one switch, ⌘V, history-only option), Organize Folder,
   Clipboard to File, Text Templates, Smart Paste suggestions for the destination app, Fix Text Direction, Collection
   icons/colors (Free), Hebrew.
-- **Fix Text Direction** (Free Smart Paste action, app D-46/D-47) — a "Hebrew + English" example inside the existing Smart
-  Paste demo (homepage desktop showcase and `smart-paste.html`, deep link `#fix-text-direction`). One ordinary message
-  (owner direction: no developer terms, no invented scenes): "Alex, אפשר לדחות את הפגישה למחר ב-10:30?" As copied it is
-  laid out left to right (a Hebrew reader meets "?" first and the name last); fixed it reads as written. Flow: ⌥V →
-  suggested Fix Text Direction › Auto Detect → Before/After → pasted into an empty Messages field. App engine output,
-  real browser bidi.
-  Homepage Smart Paste demo trimmed to five everyday tabs in one row (Links, Hebrew + English, Lists, Translate, Images);
-  JSON and Case & Naming stay on `smart-paste.html`. Architecture unchanged: desktop is the one-page homepage (nav scrolls
-  in place, no feature-page links added); phones keep the short homepage + feature pages. Local preview:
-  `python3 tools/serve-local.py` (sends Cache-Control: no-cache; plain `http.server` let browsers keep a stale homepage
-  that loaded the old demo). Tests: `node tests/text-direction.test.js`; render check `tests/text-direction.render.html`.
+- **Smart Paste text fixes** — a "Fix Text" category in the shared Smart Paste demo (desktop homepage and
+  `smart-paste.html`) with two examples: "Wrong keyboard" = Fix Keyboard Layout (0.6.0; its demo existed in the first site
+  version and was removed on 2026-11-11 "until it ships"; restored: `akuo nv bang` → `שלום מה נשמע`) and "Hebrew + English"
+  = Fix Text Direction (0.7.0, D-46/D-47): "Alex, אפשר לדחות את הפגישה למחר ב-10:30?", app engine output, real browser
+  bidi. Both Free. Deep links `smart-paste.html#fix-keyboard-layout` / `#fix-text-direction`. Homepage keeps every approved
+  category (JSON & Developer, Case & Naming, Translate, Lines & Cleanup, Links & URLs, Images) plus Fix Text.
+- **Desktop Organize Folder** — the homepage teaser opens the interactive demo in place (collapsed by default, Close /
+  Escape), reusing organize-folder.html's markup and organize.js (`home-organize.js`); phones keep the Organize Folder page.
+- **Architecture unchanged** — desktop is the one-page homepage (nav scrolls in place); phones keep the short homepage and
+  feature pages. Local preview: `python3 tools/serve-local.py` (see README). Tests: `node tests/text-direction.test.js`;
+  render check `tests/text-direction.render.html`.
 - **Support** — screenshot guidance (Cliptika's own ⌥⇧S Selection / ⌥⇧F Full Screen screenshots first, both Free — Screenshot Model D), language chosen in Cliptika
   Settings (English by default).
 - **Privacy** — Screenshot Import / Organize Folder / Clipboard to File folder-access wording.

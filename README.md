@@ -30,5 +30,7 @@ Run `python3 tests/check_analytics.py` and `node tests/analytics-loader.test.js`
 
 ## Local preview
 
-Run `python3 tools/serve-local.py` and open http://127.0.0.1:4872/. It sends `Cache-Control: no-cache`; plain
-`python3 -m http.server` does not, so a browser can keep showing an old homepage (and its old demo script) after edits.
+Run `python3 tools/serve-local.py` and open http://localhost:4872/. It sends `Cache-Control: no-cache`, adds
+`Clear-Site-Data: "cache"` to pages and listens on both 127.0.0.1 and ::1. Plain `python3 -m http.server` sends no cache
+rule, so a browser keeps reusing a stored homepage (and its old demo script) on Enter, links, Back and Forward without
+asking the server; with this server, the first page request that reaches it (one reload) clears those stored copies.

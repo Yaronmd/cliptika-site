@@ -71,12 +71,13 @@
   async function check(frame, label) {
     await loaded(frame); await wait(600);
     const w = frame.contentWindow, doc = frame.contentDocument, demo = w.__cliptikaExploreDemo, card = doc.querySelector('[data-demo-explore]');
-    const ci = demo.categories.findIndex((c) => c.id === 'direction');
-    ok(`${label}: deep link opened the Hebrew + English tab`, card.querySelector('.sc-tab[aria-selected=true]').textContent === 'Hebrew + English');
+    const ci = demo.categories.findIndex((c) => c.id === 'fixtext');
+    ok(`${label}: #fix-text-direction opened Fix Text › Hebrew + English`, card.querySelector('.sc-tab[aria-selected=true]').textContent === 'Fix Text'
+       && (card.querySelector('[data-sample][aria-pressed=true]') || {}).textContent === 'Hebrew + English');
     ok(`${label}: no horizontal page scroll`, doc.documentElement.scrollWidth <= w.innerWidth);
 
     // state transitions (the demo's own deterministic trace: every scripted step, synchronously)
-    const t = demo.trace(ci, 0).states;
+    const t = demo.trace(ci, 1).states;
     const want = '\u200FAlex, אפשר לדחות את הפגישה למחר ב-10:30?';
     ok(`${label}: source → ⌥V shows Fix Text Direction first`, t[0].stage === 'src' && !t[0].open && t[1].open && t[1].selected === 'Fix Text Direction', JSON.stringify(t[1]));
     ok(`${label}: opening it pre-selects Auto Detect with a Before/After preview`, t[2].selected === 'Fix Text Direction › Auto Detect' && /Before/.test(t[2].preview) && /After/.test(t[2].preview) && /Auto: Right to Left/.test(t[2].preview) && t[2].result === '', JSON.stringify(t[2]));
@@ -101,14 +102,21 @@
       ok(`${label}: preview Before: name left, "?" right; After: name right, "?" left (measured)`,
          sides(cmp[0]) === 'name left, ? right' && sides(cmp[1]) === 'name right, ? left', `${sides(cmp[0])} | ${sides(cmp[1])}`);
     }
-    ok(`${label}: plain demo: no developer terms, no highlighting, no sample switch`, !/\.NET|C\+\+|Java|Aroma/.test(card.textContent) && !card.querySelector('mark') && !card.querySelector('.sample-switch'));
+    ok(`${label}: plain demo: no developer terms, no highlighting; switch offers Wrong keyboard and Hebrew + English`, !/\.NET|C\+\+|Java|Aroma/.test(card.textContent) && !card.querySelector('mark')
+       && [...card.querySelectorAll('[data-sample]')].map((b) => b.textContent).join('|') === 'Wrong keyboard|Hebrew + English');
+
+    // Fix Keyboard Layout: Hebrew typed on English keys, converted with the Apple Hebrew map
+    const k = demo.trace(ci, 0).states;
+    const kp = card.querySelector('[data-ins]');
+    ok(`${label}: Fix Keyboard Layout › To Hebrew turns 'akuo nv bang' into 'שלום מה נשמע', laid out right to left`, k[0].result === '' && k[1].selected === 'Fix Keyboard Layout'
+       && k[2].selected === 'Fix Keyboard Layout › To Hebrew' && /English → Hebrew/.test(k[2].preview) && k[3].result === 'שלום מה נשמע' && kp.matches(':dir(rtl)'), JSON.stringify(k[3]));
 
     // keyboard: arrow keys move between tabs and focus follows; Enter/1–9 run rows in the panel (engine)
     const tabs = [...card.querySelectorAll('.sc-tab')]; tabs[ci].focus();
     tabs[ci].dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     ok(`${label}: → moves to the next tab and focus follows`, tabs[ci + 1].getAttribute('aria-selected') === 'true' && doc.activeElement === tabs[ci + 1]);
     tabs[ci + 1].dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
-    ok(`${label}: ← returns to Hebrew + English`, tabs[ci].getAttribute('aria-selected') === 'true');
+    ok(`${label}: ← returns to Fix Text`, tabs[ci].getAttribute('aria-selected') === 'true');
   }
 
   Promise.all([check(document.getElementById('desk'), 'desktop'), check(document.getElementById('phone'), 'phone')])

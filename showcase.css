@@ -804,6 +804,14 @@
   .xp-page .xps-opts small{font-size:.72rem}
 }
 @media(max-width:359px){.xp-page .xps-viz>.mini-shot{width:62px}.xp-page .xps-viz>.mini-shot b{font-size:6.5px}.xp-page .xps-sep{gap:2px}.xp-page .xps-sep .mini-shot{width:20px}}
+/* Homepage (desktop): Organize Folder demo opened in place under its teaser */
+.org-inline{margin-top:16px}
+.org-inline[hidden]{display:none}
+.org-inline-bar{display:flex;justify-content:flex-end;margin:0 0 8px}
+.org-close{min-height:32px;padding:6px 14px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text2);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.org-close:hover{border-color:var(--border-strong);color:var(--text)}
+.org-close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.org-inline:not([hidden]){animation:org-in .28s ease-out}@keyframes org-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}}
 /* Fix Text Direction (0.7.0): Hebrew + English prose in the preview reads in a text face, not monospace */
 .cmp p.is-prose{font:12.5px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;overflow-wrap:anywhere;text-align:start}  /* like a real field: each box aligns by its own direction */
 .xp-page .xp-anchor{display:block;position:relative;top:-80px;visibility:hidden}
