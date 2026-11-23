@@ -836,3 +836,4 @@
 }
 @media(prefers-reduced-motion:reduce){.xp-page .xtd-chip,.xp-page .xtd-mode{transition:none}}
 @media(max-width:359px){.xp-page .xtd-text{min-height:4.5em}}
+.xp-page .xtd{scroll-margin-top:80px}  /* #fix-text-direction lands below the sticky header */
