@@ -29,8 +29,10 @@ Last updated: 2026-11-22 (polish pass).
   suggested Fix Text Direction › Auto Detect → Before/After → pasted into an empty Messages field. App engine output,
   real browser bidi.
   Homepage Smart Paste demo trimmed to five everyday tabs in one row (Links, Hebrew + English, Lists, Translate, Images);
-  JSON and Case & Naming stay on `smart-paste.html`. Desktop homepage cards link to the Smart Paste, Lens and Capture Stack
-  pages. Tests: `node tests/text-direction.test.js`; render check `tests/text-direction.render.html` (local only).
+  JSON and Case & Naming stay on `smart-paste.html`. Architecture unchanged: desktop is the one-page homepage (nav scrolls
+  in place, no feature-page links added); phones keep the short homepage + feature pages. Local preview:
+  `python3 tools/serve-local.py` (sends Cache-Control: no-cache; plain `http.server` let browsers keep a stale homepage
+  that loaded the old demo). Tests: `node tests/text-direction.test.js`; render check `tests/text-direction.render.html`.
 - **Support** — screenshot guidance (Cliptika's own ⌥⇧S Selection / ⌥⇧F Full Screen screenshots first, both Free — Screenshot Model D), language chosen in Cliptika
   Settings (English by default).
 - **Privacy** — Screenshot Import / Organize Folder / Clipboard to File folder-access wording.

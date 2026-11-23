@@ -27,3 +27,8 @@ For the requested conversion measure, define a website visitor session as an Uma
 ## Validation
 
 Run `python3 tests/check_analytics.py` and `node tests/analytics-loader.test.js`. Validate page views independently before the App Store launch. Once official CTAs exist, use a test Umami website and an authorized preview hostname (temporarily adjusted in a local test copy, never production config) to confirm one event with the expected placement for every CTA. Verify the official direct destinations, mobile layout, privacy wording and absence of duplicate tracking before owner-approved deployment.
+
+## Local preview
+
+Run `python3 tools/serve-local.py` and open http://127.0.0.1:4872/. It sends `Cache-Control: no-cache`; plain
+`python3 -m http.server` does not, so a browser can keep showing an old homepage (and its old demo script) after edits.

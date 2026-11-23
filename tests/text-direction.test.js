@@ -11,10 +11,14 @@ const between = (s, a, b) => { const i = s.indexOf(a); return i < 0 ? '' : s.sli
 // ---- navigation: desktop and mobile routes to the feature page and the demo
 const navD = between(index, '<nav class="nav-links"', '</nav>'), navM = between(index, 'id="mnav"', '</nav>');
 const showcase = between(index, 'id="showcase"', '</section>'), csSec = between(index, 'id="capture-stack"', '</section>');
-ok('desktop nav keeps the in-page Smart Paste anchor (design unchanged)', /href="#smart-paste">Smart Paste</.test(navD));
-ok('desktop homepage: Smart Paste demo card links to the feature page', /class="sc-card" id="smart-paste"[\s\S]*?<a class="text-link sc-more" href="smart-paste\.html">More about Smart Paste →<\/a>/.test(showcase));
-ok('desktop homepage: Lens card and Capture Stack link to their pages (consistent)', /href="lens\.html">More about Lens →/.test(showcase) && /href="capture-stack\.html">More about Capture Stack →/.test(csSec));
-ok('desktop links live in desktop-only sections (phones keep their simplified homepage)', /<section class="work showcase d-only"/.test(index) && /<section class="work cs-sec d-only"/.test(index));
+// Approved architecture: desktop = one long page whose nav scrolls in place; phones = short homepage + feature pages.
+ok('desktop nav scrolls within the homepage (Smart Paste, Lens, Capture Stack, Free & Pro)', /href="#smart-paste">Smart Paste</.test(navD) && /href="#lens">Lens</.test(navD)
+   && /href="#capture-stack">Capture Stack</.test(navD) && /href="#free-pro"/.test(navD) && !/smart-paste\.html|lens\.html|capture-stack\.html/.test(navD));
+ok('desktop showcase and Capture Stack sections stay as approved: no links out to feature pages', !/href="(smart-paste|lens|capture-stack)\.html"/.test(showcase + csSec) && !/sc-more/.test(index + css));
+ok('the desktop Smart Paste demo is in its homepage section (desktop-only) and offers Hebrew + English', /<section class="work showcase d-only" id="showcase"/.test(index)
+   && /<article class="sc-card" id="smart-paste"[^>]*data-demo="smartpaste"/.test(index) && /const HOME_SP = \['links', 'direction'/.test(js));
+ok('local preview server sends Cache-Control: no-cache (stale homepage fix) and is never deployed', /send_header\('Cache-Control', 'no-cache'\)/.test(read('tools/serve-local.py'))
+   && !/tools\//.test(read('.github/workflows/pages.yml')));
 ok('mobile: menu and Features list still go to the Smart Paste page', /href="smart-paste\.html"/.test(navM) && /<li><a class="mf-row" href="smart-paste\.html">/.test(index));
 ok('feature pages: nav links to smart-paste.html', ['lens.html', 'capture-stack.html', 'organize-folder.html', 'smart-paste.html'].every((f) => /<nav class="nav-links"[^]*?href="smart-paste\.html"/.test(read(f))));
 ok("What's New and the Free list deep-link to the demo", /smart-paste\.html#fix-text-direction/.test(wn) && /<a href="#fix-text-direction">Try it<\/a>/.test(sp));
