@@ -5,6 +5,10 @@
    replacing, and what stays where it is (folders, hidden files, downloads in progress). */
 (function () {
   'use strict';
+  // UI strings in the page language (i18n.js); in Node (tests) and on English pages the English text
+  var L = (typeof window !== 'undefined' && window.CLIPTIKA_L) || function (t) { var a = arguments; return String(t).replace(/\{(\d+)\}/g, function (m, i) { return a[+i + 1] !== undefined ? String(a[+i + 1]) : m; }); };
+  // folder names as the app shows them in the page language (the planner keeps the English kind names as keys)
+  var FN = function (name) { return L(name); };
 
   /* ---------- the planner (pure; exported for tests/organize.test.js) ---------- */
   var KINDS = [
@@ -18,7 +22,7 @@
   var KIND = {};
   KINDS.forEach(function (k) { k[1].split(' ').forEach(function (e) { KIND[e] = k[0]; }); });
   var PARTIAL = { crdownload: 1, download: 1, part: 1, partial: 1, opdownload: 1 };
-  var REASON = { directory: 'Folders (their contents aren’t touched)', hidden: 'Hidden files', partialDownload: 'Still downloading' };
+  var REASON = { directory: L('Folders (their contents aren’t touched)'), hidden: L('Hidden files'), partialDownload: L('Still downloading') };
   function ext(n) { var i = n.lastIndexOf('.'); return i > 0 ? n.slice(i + 1).toLowerCase() : ''; }
   function base(n) { var i = n.lastIndexOf('.'); return i > 0 ? n.slice(0, i) : n; }
   function kindFolder(f) { var k = KIND[ext(f.name)] || 'Other'; return k === 'Images' && f.shot ? 'Screenshots' : k; }
@@ -79,14 +83,14 @@
   }
   function renameNote(m, folder) {
     var b = m.blocked || [];
-    if (!b.length) return 'Renamed because another file moving here has the same name.';
-    if (b.length === 1) return 'Renamed because this name is already in ' + folder + '.';
-    if (b.length === 2) return 'Renamed because “' + b[0] + '” and “' + b[1] + '” are already in ' + folder + '.';
-    return 'Renamed because ' + b.length + ' files with similar names are already in ' + folder + '.';
+    if (!b.length) return L('Renamed because another file moving here has the same name.');
+    if (b.length === 1) return L('Renamed because this name is already in {0}.', FN(folder));
+    if (b.length === 2) return L('Renamed because “{0}” and “{1}” are already in {2}.', b[0], b[1], FN(folder));
+    return L('Renamed because {0} files with similar names are already in {1}.', b.length, FN(folder));
   }
   function moveLabel(s) {
-    if (s.folders === 1) return s.files === 1 ? 'Move 1 File' : 'Move ' + s.files + ' Files';
-    return 'Move ' + s.files + ' Files into ' + s.folders + ' Folders';
+    if (s.folders === 1) return s.files === 1 ? L('Move 1 File') : L('Move {0} Files', s.files);
+    return L('Move {0} Files into {1} Folders', s.files, s.folders);
   }
 
   /* ---------- sample Downloads folder ---------- */
@@ -121,7 +125,7 @@
       '<rect x="1.5" y="11.2" width="12.5" height="5" rx="1" fill="' + c + '"/><text x="7.75" y="15.1" text-anchor="middle" class="og-ext">' + esc(x) + '</text></svg>';
   }
   var api = { plan: plan, moveLabel: moveLabel, renameNote: renameNote, FILES: FILES, EXISTING: EXISTING, REASON: REASON,
-              fileIcon: fileIcon, kindFolder: kindFolder, TINT: TINT };
+              fileIcon: fileIcon, kindFolder: kindFolder, TINT: TINT, folderName: FN };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
   if (typeof document === 'undefined') return;
   window.__cliptikaOrganize = api;
@@ -145,13 +149,13 @@
   var steps = $$('[data-org-step]');
   var strategy = 'type', step = 0, runsLeft = 3, organized = false, timers = [], mode = 'idle', started = false, offscreen = false;
   var SAY = [
-    'A typical Downloads folder: invoices, photos, screenshots and installers, all mixed together. In Finder, press ⌥A on the folder and choose Organize Folder….',
-    'Nothing moves yet. Pick how to sort and see where each file goes. A name that’s already taken gets a new one, so nothing is replaced.',
-    'One click moves every file into its folder. Files are only moved inside this folder, never replaced or deleted.',
-    'Changed your mind? Undo puts every file back exactly where it was.'
+    L('A typical Downloads folder: invoices, photos, screenshots and installers, all mixed together. In Finder, press ⌥A on the folder and choose Organize Folder….'),
+    L('Nothing moves yet. Pick how to sort and see where each file goes. A name that’s already taken gets a new one, so nothing is replaced.'),
+    L('One click moves every file into its folder. Files are only moved inside this folder, never replaced or deleted.'),
+    L('Changed your mind? Undo puts every file back exactly where it was.')
   ];
-  var CAL = { '01': 'January', '02': 'February', '03': 'March', '04': 'April', '05': 'May', '06': 'June', '07': 'July', '08': 'August', '09': 'September', '10': 'October', '11': 'November', '12': 'December' };
-  function folderLabel(path) { var p = path.split('/'); return p.length === 2 ? esc(p[0]) + ' <span class="og-sl">›</span> ' + esc(p[1]) + ' <span class="og-mo">' + CAL[p[1]] + '</span>' : esc(path); }
+  var CAL = { '01': L('January'), '02': L('February'), '03': L('March'), '04': L('April'), '05': L('May'), '06': L('June'), '07': L('July'), '08': L('August'), '09': L('September'), '10': L('October'), '11': L('November'), '12': L('December') };
+  function folderLabel(path) { var p = path.split('/'); return p.length === 2 ? esc(p[0]) + ' <span class="og-sl">›</span> ' + esc(p[1]) + ' <span class="og-mo">' + CAL[p[1]] + '</span>' : esc(FN(path)); }
   function current() { return plan(FILES, EXISTING, strategy); }
 
   /* Finder list rows. Flat (before / after Undo) or grouped (after Organize). Keyed, so FLIP can glide each row. */
@@ -172,7 +176,7 @@
     items.forEach(function (it) {
       if (it.file) { rows.push({ key: 'f:' + it.file.name, f: it.file, label: it.file.name, depth: 0 }); return; }
       var top = it.folder, existed = !!EXISTING[top];
-      rows.push({ key: existed ? 'f:' + top : 'd:' + top, f: { name: top, dir: true }, label: top, depth: 0, open: true, isNew: !existed });
+      rows.push({ key: existed ? 'f:' + top : 'd:' + top, f: { name: top, dir: true }, label: FN(top), depth: 0, open: true, isNew: !existed });
       var subs = p.groups.filter(function (g) { return g.folder.split('/')[0] === top; });
       (EXISTING[top] || []).forEach(function (n) { rows.push({ key: 'x:' + top + '/' + n, f: { name: n }, label: n, depth: 1, old: true }); });
       subs.forEach(function (g) {
@@ -191,11 +195,11 @@
   function rowHTML(r) {
     return '<span class="og-tw">' + (r.f.dir ? (r.open ? '▾' : '▸') : '') + '</span>' + fileIcon(r.f) +
       '<span class="og-n">' + esc(r.label) + '</span>' +
-      (r.isNew ? '<span class="og-badge">new</span>' : '') + (r.renamed ? '<span class="og-badge og-warn">renamed</span>' : '');
+      (r.isNew ? '<span class="og-badge">' + L('new') + '</span>' : '') + (r.renamed ? '<span class="og-badge og-warn">' + L('renamed') + '</span>' : '');
   }
   function renderFinder(grouped, animate) {
     var list = $('[data-org-list]');
-    if (!list) { body.innerHTML = '<div class="og-cols" aria-hidden="true"><span>Name</span></div><div class="og-list" data-org-list role="list"></div>'; list = $('[data-org-list]'); rowEls = {}; }
+    if (!list) { body.innerHTML = '<div class="og-cols" aria-hidden="true"><span>' + L('Name') + '</span></div><div class="og-list" data-org-list role="list"></div>'; list = $('[data-org-list]'); rowEls = {}; }
     var rows = finderRows(grouped), before = {};
     var glide = animate && !calm() && !document.hidden;   // a hidden tab pauses animation frames: just show the result
     if (glide) Object.keys(rowEls).forEach(function (k) { if (rowEls[k].isConnected) before[k] = rowEls[k].getBoundingClientRect(); });
@@ -224,7 +228,7 @@
   function renderPreview() {
     var p = current(), s = p.stats;
     var seg = ['type', 'month', 'year'].map(function (k) {
-      var w = { type: 'File type', month: 'Month', year: 'Year' }[k];
+      var w = { type: L('File type'), month: L('Month'), year: L('Year') }[k];
       return '<button type="button" data-org-strategy="' + k + '" aria-pressed="' + (k === strategy) + '">' + w + '</button>';
     }).join('');
     var stat = function (v, l, note, warn) { return '<div class="og-stat' + (warn ? ' is-warn' : '') + '"><b>' + v + '</b><span>' + l + (note ? ' <em>' + note + '</em>' : '') + '</span></div>'; };
@@ -233,12 +237,12 @@
       var rows = g.moves.map(function (m) {
         return '<li>' + esc(m.name) + (m.renamed ? ' <span class="og-to">→ ' + esc(m.dest) + '</span><small class="og-why">' + esc(renameNote(m, g.folder)) + '</small>' : '') + '</li>';
       }).join('');
-      var have = g.existing.length ? '<details class="og-have"><summary>Already in ' + esc(g.folder) + ' <span class="og-c">' + g.existing.length + '</span>' +
-        (g.sameCount ? ' <span class="og-same">' + (g.sameCount === 1 ? '1 with the same name' : g.sameCount + ' with the same name') + '</span>' : '') + '</summary>' +
-        '<ul><li class="og-note">These files stay as they are.</li>' + g.existing.map(function (x, i) { return '<li>' + esc(x) + (i < g.sameCount ? ' <span class="og-same">same name</span>' : '') + '</li>'; }).join('') + '</ul></details>' : '';
+      var have = g.existing.length ? '<details class="og-have"><summary>' + esc(L('Already in {0}', FN(g.folder))) + ' <span class="og-c">' + g.existing.length + '</span>' +
+        (g.sameCount ? ' <span class="og-same">' + (g.sameCount === 1 ? L('1 with the same name') : L('{0} with the same name', g.sameCount)) + '</span>' : '') + '</summary>' +
+        '<ul><li class="og-note">' + L('These files stay as they are.') + '</li>' + g.existing.map(function (x, i) { return '<li>' + esc(x) + (i < g.sameCount ? ' <span class="og-same">' + L('same name') + '</span>' : '') + '</li>'; }).join('') + '</ul></details>' : '';
       return '<details class="og-g"' + (g.moves.some(function (m) { return m.renamed; }) ? ' open' : '') + '><summary>' + fileIcon({ dir: true }) +
-        '<span class="og-n">' + folderLabel(g.folder) + '</span>' + (g.isNew ? '<span class="og-badge">new</span>' : '') +
-        '<span class="og-c">' + (n === 1 ? '1 file moving' : n + ' files moving') + '</span></summary>' +
+        '<span class="og-n">' + folderLabel(g.folder) + '</span>' + (g.isNew ? '<span class="og-badge">' + L('new') + '</span>' : '') +
+        '<span class="og-c">' + (n === 1 ? L('1 file moving') : L('{0} files moving', n)) + '</span></summary>' +
         '<ul>' + rows + '</ul>' + have + '</details>';
     }).join('');
     var stays = Object.keys(p.stays).map(function (r) {
@@ -247,14 +251,14 @@
     }).join('');
     body.innerHTML =
       '<div class="og-pv">' +
-      '<div class="og-pv-h"><div class="og-where">' + fileIcon({ dir: true }) + '<span><b>Downloads</b><small>~/Downloads</small></span></div>' +
-      '<span class="og-runs">' + (runsLeft === 1 ? '1 free run left' : runsLeft + ' free runs left') + '</span></div>' +
-      '<div class="og-by"><span>Sort into folders by</span><div class="og-seg" role="group" aria-label="Sort into folders by">' + seg + '</div>' +
-      '<span class="og-rules" title="Custom rules are part of Cliptika Pro">Custom Rules… <span class="pro">Pro</span></span></div>' +
-      '<div class="og-stats">' + stat(s.files, s.files === 1 ? 'file moves' : 'files move') + stat(s.folders, 'folders', s.newFolders ? s.newFolders + ' new' : '') +
-      stat(s.stay, 'stay in place') + stat(s.renamed, 'renamed safely', '', s.renamed > 0) + '</div>' +
-      '<div class="og-sec"><h4>Files to organize</h4>' + groups + '</div>' +
-      '<div class="og-sec"><h4>Stays where it is</h4><ul class="og-stays">' + stays + '</ul></div>' +
+      '<div class="og-pv-h"><div class="og-where">' + fileIcon({ dir: true }) + '<span><b>' + L('Downloads') + '</b><small>~/Downloads</small></span></div>' +
+      '<span class="og-runs">' + (runsLeft === 1 ? L('1 free run left') : L('{0} free runs left', runsLeft)) + '</span></div>' +
+      '<div class="og-by"><span>' + L('Sort into folders by') + '</span><div class="og-seg" role="group" aria-label="' + L('Sort into folders by') + '">' + seg + '</div>' +
+      '<span class="og-rules" title="' + L('Custom rules are part of Cliptika Pro') + '">' + L('Custom Rules…') + ' <span class="pro">Pro</span></span></div>' +
+      '<div class="og-stats">' + stat(s.files, s.files === 1 ? L('file moves') : L('files move')) + stat(s.folders, L('folders'), s.newFolders ? L('{0} new', s.newFolders) : '') +
+      stat(s.stay, L('stay in place')) + stat(s.renamed, L('renamed safely'), '', s.renamed > 0) + '</div>' +
+      '<div class="og-sec"><h4>' + L('Files to organize') + '</h4>' + groups + '</div>' +
+      '<div class="og-sec"><h4>' + L('Stays where it is') + '</h4><ul class="og-stays">' + stays + '</ul></div>' +
       '</div>';
     $$('[data-org-strategy]').forEach(function (b) {
       b.addEventListener('click', function () { stopAuto(); started = true; strategy = b.dataset.orgStrategy; renderPreview(); setFoot(); announce(); $('[data-org-strategy="' + strategy + '"]').focus(); });
@@ -263,21 +267,22 @@
 
   function setFoot() {
     var s = current().stats;
-    if (step === 0) foot.innerHTML = '<span class="og-hint"><kbd>⌥A</kbd> on the folder → Organize Folder…</span><span class="og-sp"></span><button type="button" class="og-btn og-def" data-org-go="1">Organize Folder…</button>';
-    if (step === 1 && proLimit) { foot.innerHTML = '<span class="og-hint">No free runs left · <span class="pro">Pro</span> organizes without limits</span><span class="og-sp"></span><button type="button" class="og-btn og-def" data-org-reset-runs>Reset Demo</button>'; $('[data-org-reset-runs]', foot).addEventListener('click', function () { resetBtn.click(); }); return; }
-    if (step === 1) foot.innerHTML = '<span class="og-hint">Previews are free and unlimited.</span><span class="og-sp"></span><button type="button" class="og-btn" data-org-go="0">Cancel</button><button type="button" class="og-btn og-def" data-org-go="2">' + moveLabel(s) + '</button>';
-    if (step === 2) foot.innerHTML = '<span class="og-done"><b>Moved ' + s.files + ' files</b> Changed your mind? Undo puts every file back.</span><span class="og-sp"></span><button type="button" class="og-btn og-def" data-org-go="3">Undo</button>';
-    if (step === 3) foot.innerHTML = '<span class="og-done"><b>Moved ' + s.files + ' files back</b> The folder is back the way it was.</span><span class="og-sp"></span><button type="button" class="og-btn" data-org-go="1">Preview Again</button>';
+    if (step === 0) foot.innerHTML = '<span class="og-hint">' + L('<kbd>⌥A</kbd> on the folder → Organize Folder…') + '</span><span class="og-sp"></span><button type="button" class="og-btn og-def" data-org-go="1">' + L('Organize Folder…') + '</button>';
+    if (step === 1 && proLimit) { foot.innerHTML = '<span class="og-hint">' + L('No free runs left · <span class="pro">Pro</span> organizes without limits') + '</span><span class="og-sp"></span><button type="button" class="og-btn og-def" data-org-reset-runs>' + L('Reset Demo') + '</button>'; $('[data-org-reset-runs]', foot).addEventListener('click', function () { resetBtn.click(); }); return; }
+    if (step === 1) foot.innerHTML = '<span class="og-hint">' + L('Previews are free and unlimited.') + '</span><span class="og-sp"></span><button type="button" class="og-btn" data-org-go="0">' + L('Cancel') + '</button><button type="button" class="og-btn og-def" data-org-go="2">' + moveLabel(s) + '</button>';
+    if (step === 2) foot.innerHTML = '<span class="og-done"><b>' + L('Moved {0} files', s.files) + '</b> ' + L('Changed your mind? Undo puts every file back.') + '</span><span class="og-sp"></span><button type="button" class="og-btn og-def" data-org-go="3">' + L('Undo') + '</button>';
+    if (step === 3) foot.innerHTML = '<span class="og-done"><b>' + L('Moved {0} files back', s.files) + '</b> ' + L('The folder is back the way it was.') + '</span><span class="og-sp"></span><button type="button" class="og-btn" data-org-go="1">' + L('Preview Again') + '</button>';
     $$('[data-org-go]', foot).forEach(function (b) { b.addEventListener('click', function () { stopAuto(); started = true; go(+b.dataset.orgGo, true); }); });
   }
 
   function announce() {
-    var s = current().stats, by = { type: 'file type', month: 'month', year: 'year' }[strategy];
+    var s = current().stats, by = { type: L('file type'), month: L('month'), year: L('year') }[strategy];
+    var left = runsLeft === 1 ? L('1 free run left.') : L('{0} free runs left.', runsLeft);
     var t = [
-      'Before: 13 files and 1 folder in Downloads.',
-      'Preview, sorted by ' + by + ': ' + s.files + ' files move into ' + s.folders + ' folders (' + s.newFolders + ' new), ' + s.stay + ' items stay in place, ' + s.renamed + ' renamed safely because the name is already taken. ' + (runsLeft === 1 ? '1 free run left.' : runsLeft + ' free runs left.'),
-      'Organized: moved ' + s.files + ' files. ' + (runsLeft === 1 ? '1 free run left.' : runsLeft + ' free runs left.'),
-      'Undone: every file is back where it was.'
+      L('Before: 13 files and 1 folder in Downloads.'),
+      L('Preview, sorted by {0}: {1} files move into {2} folders ({3} new), {4} items stay in place, {5} renamed safely because the name is already taken.', by, s.files, s.folders, s.newFolders, s.stay, s.renamed) + ' ' + left,
+      L('Organized: moved {0} files.', s.files) + ' ' + left,
+      L('Undone: every file is back where it was.')
     ][step];
     live.textContent = t;
   }
@@ -293,7 +298,7 @@
     step = k;
     root.dataset.step = k;
     win.dataset.view = k === 1 ? 'preview' : 'finder';
-    title.textContent = k === 1 ? 'Organize “Downloads”' : 'Downloads';
+    title.textContent = k === 1 ? L('Organize “{0}”', L('Downloads')) : L('Downloads');
     if (k === 1) { renderPreview(); shown = null; body.scrollTop = 0; }
     else {
       var want = k === 2 ? 'grouped' : 'flat';
@@ -306,15 +311,16 @@
       }
     }
     setFoot();
-    say.textContent = proLimit ? 'All 3 free organizing runs are used. Previews stay free; Cliptika Pro organizes without limits.' : SAY[k];
+    say.textContent = proLimit ? L('All 3 free organizing runs are used. Previews stay free; Cliptika Pro organizes without limits.') : SAY[k];
     steps.forEach(function (b, i) { b.setAttribute('aria-selected', String(i === k)); b.tabIndex = i === k ? 0 : -1; });
     announce();
     if (focusFoot) { var d = $('.og-def', foot) || $('.og-btn', foot); if (d) d.focus(); }
   }
 
   function bar() {
-    var m = mode === 'playing' ? 'pause' : mode === 'paused' ? 'play' : 'replay', w = { pause: 'Pause', play: 'Resume', replay: 'Replay' }[m];
-    play.innerHTML = ICON[m] + '<span>' + w + '</span>'; play.setAttribute('aria-label', w + ' the Organize Folder demo');
+    var m = mode === 'playing' ? 'pause' : mode === 'paused' ? 'play' : 'replay', w = { pause: L('Pause'), play: L('Resume'), replay: L('Replay') }[m];
+    play.innerHTML = ICON[m] + '<span>' + w + '</span>';
+    play.setAttribute('aria-label', m === 'pause' ? L('Pause the {0} demo', L('Organize Folder')) : m === 'play' ? L('Resume the {0} demo', L('Organize Folder')) : L('Replay the {0} demo', L('Organize Folder')));
   }
   function clear() { timers.forEach(clearTimeout); timers = []; }
   var SCRIPT = [[0, 0], [3400, 1], [5200, 'press'], [700, 2], [3600, 'pressUndo'], [700, 3], [3200, 'end']];

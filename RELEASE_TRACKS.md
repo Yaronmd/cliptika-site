@@ -68,4 +68,5 @@ Last updated: 2026-11-22 (polish pass).
 - Website: real-app screenshots or a short video for Organize Folder (the demo uses sample data), OG image refresh if
   desired; App Store links once live.
 - No IAP, price, privacy-label or entitlement change is planned for 0.7.0.
-- Later (separate task): German (Deutsch) becomes the third app language; website localization is not planned yet.
+- Website localization (2026-11-24): English (default), `/de/` and `/he/` generated from the English pages (see README › Localization).
+  0.7.0 app languages: English, German, Hebrew (D-48). Minimum macOS 15 (D-61).

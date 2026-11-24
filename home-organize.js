@@ -17,6 +17,7 @@
   const calm = () => reduce.matches || /[?&]motion=reduce\b/.test(location.search);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const $ = (s) => show.querySelector(s);
+  const L = window.CLIPTIKA_L || ((t) => t), FN = O.folderName || L;   // i18n.js; folder names as the app shows them
 
   /* ---------- the preview, from the real planner ---------- */
   const p = O.plan(O.FILES, O.EXISTING, 'type');
@@ -26,13 +27,13 @@
     `<li style="--i:${i}">${O.fileIcon(f)}<span title="${esc(f.name)}">${esc(f.name)}</span></li>`).join('');
   $('[data-org-after]').innerHTML = p.groups.map((g, i) => {
     const kind = g.folder, n = g.moves.length;
-    return `<li style="--i:${i};--tint:${O.TINT[kind] || O.TINT.Other}">${FOLDER}<span>${esc(kind)}</span><b>${n}</b>${g.isNew ? '' : '<small>already there</small>'}</li>`;
+    return `<li style="--i:${i};--tint:${O.TINT[kind] || O.TINT.Other}">${FOLDER}<span>${esc(FN(kind))}</span><b>${n}</b>${g.isNew ? '' : `<small>${esc(L('already there'))}</small>`}</li>`;
   }).join('');
   const s = p.stats, staysTotal = p.skipped.length;
-  $('[data-org-stay]').textContent = `${staysTotal} stay where they are: a folder, a hidden file, a download in progress`;
-  $('[data-org-facts]').textContent = `${s.files} files into ${s.folders} folders · Nothing replaced · Undo anytime`;
-  $('[data-org-ba-desc]').textContent = `Before: ${loose.length} files loose in Downloads. After Organize Folder: ${p.groups.map((g) => `${g.folder} (${g.moves.length})`).join(', ')}`
-    + `; ${staysTotal} items stay where they are.`;
+  $('[data-org-stay]').textContent = L('{0} stay where they are: a folder, a hidden file, a download in progress', staysTotal);
+  $('[data-org-facts]').textContent = L('{0} files into {1} folders · Nothing replaced · Undo anytime', s.files, s.folders);
+  $('[data-org-ba-desc]').textContent = L('Before: {0} files loose in Downloads. After Organize Folder: {1}; {2} items stay where they are.',
+    loose.length, p.groups.map((g) => `${FN(g.folder)} (${g.moves.length})`).join(', '), staysTotal);
 
   // the After side settles in once, when the section comes into view
   if (!calm() && 'IntersectionObserver' in window) {
@@ -51,7 +52,7 @@
       .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); })
       .then((html) => {
         const doc = new DOMParser().parseFromString(html, 'text/html');
-        const demo = doc.querySelector('[data-org]'), src = doc.querySelector('script[src^="organize.js"]');
+        const demo = doc.querySelector('[data-org]'), src = doc.querySelector('script[src^="organize.js"], script[src^="../organize.js"]');   // /de/ and /he/ load it from the site root
         if (!demo || !src) throw new Error('demo markup not found');
         slot.appendChild(document.importNode(demo, true));
         return new Promise((resolve, reject) => {   // organize.js binds to the first [data-org] when it runs
@@ -66,7 +67,7 @@
     show.classList.toggle('is-open', open);
     box.hidden = !open;
     cta.setAttribute('aria-expanded', String(open));
-    label.textContent = open ? 'Close the demo' : 'Try the interactive demo';
+    label.textContent = open ? L('Close the demo') : L('Try the interactive demo');
   }
   function collapse() {
     setOpen(false);

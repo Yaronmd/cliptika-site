@@ -1,0 +1,88 @@
+{
+  "site": "https://cliptika.app",
+  "default": "en",
+  "languages": [
+    {
+      "code": "en",
+      "hreflang": "en",
+      "name": "English",
+      "dir": "ltr",
+      "path": "",
+      "ogLocale": "en_US"
+    },
+    {
+      "code": "de",
+      "hreflang": "de",
+      "name": "Deutsch",
+      "dir": "ltr",
+      "path": "de/",
+      "ogLocale": "de_DE"
+    },
+    {
+      "code": "he",
+      "hreflang": "he",
+      "name": "עברית",
+      "dir": "rtl",
+      "path": "he/",
+      "ogLocale": "he_IL"
+    }
+  ],
+  "pages": [
+    "index.html",
+    "smart-paste.html",
+    "lens.html",
+    "capture-stack.html",
+    "organize-folder.html",
+    "whats-new.html",
+    "privacy.html",
+    "support.html"
+  ],
+  "scripts": [
+    "script.js",
+    "showcase.js",
+    "organize.js",
+    "home-organize.js",
+    "whats-new.js",
+    "site.js",
+    "i18n.js"
+  ],
+  "scriptKeys": {
+    "_note": "Strings the scripts translate through a variable (L(name)), so the build cannot find them as L('…') literals.",
+    "languages": [
+      "Spanish",
+      "English",
+      "Hebrew",
+      "Russian"
+    ],
+    "case": [
+      "UPPERCASE",
+      "lowercase",
+      "Title Case",
+      "camelCase",
+      "snake_case",
+      "kebab-case"
+    ],
+    "quickActions": [
+      "Selection",
+      "New File",
+      "Full Path",
+      "Terminal"
+    ],
+    "folders": [
+      "Images",
+      "Screenshots",
+      "PDFs",
+      "Documents",
+      "Spreadsheets",
+      "Presentations",
+      "Text",
+      "Code",
+      "Archives",
+      "Installers",
+      "Audio",
+      "Video",
+      "Fonts",
+      "Other"
+    ]
+  }
+}

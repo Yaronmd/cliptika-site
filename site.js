@@ -1,10 +1,11 @@
 /* Cliptika site: compact section menu for phones. Closes on selection, Escape or a tap outside. */
 (() => {
+  const L = window.CLIPTIKA_L || ((t) => t);   // i18n.js
   const btn = document.querySelector('[data-menu]'), nav = btn && document.getElementById(btn.getAttribute('aria-controls'));
   if (!btn || !nav) return;
   const set = (open, focusBtn) => {
     btn.setAttribute('aria-expanded', String(open)); nav.hidden = !open;
-    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    btn.setAttribute('aria-label', open ? L('Close menu') : L('Open menu'));
     if (!open && focusBtn) btn.focus();
   };
   btn.addEventListener('click', () => set(nav.hidden));

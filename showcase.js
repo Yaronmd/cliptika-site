@@ -4,6 +4,7 @@
    each example offers. */
 (() => {
   'use strict';
+  const L = window.CLIPTIKA_L || ((s) => s);   // i18n.js: the page language's UI strings
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const forceCalm = /[?&]motion=reduce\b/.test(location.search);
   const phoneQ = window.matchMedia('(max-width: 760px)');
@@ -108,20 +109,20 @@
 
   /* ---------- row builders (titles are the app's short labels) ---------- */
   const caseGroup = (input) => ({
-    t: 'Change Case & Naming', s: 'textformat',
+    t: L('Change Case & Naming'), s: 'textformat',
     sub: [['UPPERCASE', 'textformat.size.larger', T.upper], ['lowercase', 'textformat.size.smaller', T.lower], ['Title Case', 'textformat', T.title],
       ['camelCase', 'textformat.abc', T.camel], ['snake_case', 'textformat.abc.dottedunderline', T.snake], ['kebab-case', 'textformat', T.kebab]]
       .filter(([, , f]) => f(input) !== input)                                 // no-op rows are never offered
-      .map(([t, s, f]) => ({ t, s, out: f(input), n: t }))
+      .map(([t, s, f]) => ({ t: L(t), s, out: f(input), n: L(t) }))
   });
   const fixLayout = (input, dir, suggested) => ({
-    t: 'Fix Keyboard Layout', s: 'keyboard', suggested,
+    t: L('Fix Keyboard Layout'), s: 'keyboard', suggested,
     // one "To <layout>" row per enabled target layout; the preview subtitle names the direction
-    sub: [dir === 'he' ? { t: 'To Hebrew', s: 'keyboard', out: toHe(input), fix: 'English → Hebrew', n: 'Hebrew' }
-      : dir === 'ru' ? { t: 'To Russian', s: 'keyboard', out: toRu(input), fix: 'English → Russian', n: 'Russian' }
-      : { t: 'To English', s: 'keyboard', out: toEn(input), fix: 'Hebrew → English', n: 'English' }]
+    sub: [dir === 'he' ? { t: L('To Hebrew'), s: 'keyboard', out: toHe(input), fix: L('English → Hebrew'), n: L('Hebrew') }
+      : dir === 'ru' ? { t: L('To Russian'), s: 'keyboard', out: toRu(input), fix: L('English → Russian'), n: L('Russian') }
+      : { t: L('To English'), s: 'keyboard', out: toEn(input), fix: L('Hebrew → English'), n: L('English') }]
   });
-  const translate = (lang, out) => ({ t: `Translate to ${lang}`, s: 'character.bubble', pro: true, tr: out, n: lang });
+  const translate = (lang, out) => ({ t: L('Translate to {0}', L(lang)), s: 'character.bubble', pro: true, tr: out, n: L(lang) });
 
   /* ---------- Smart Paste examples (order and grouping follow the app) ---------- */
   /* Each example tells one story: what was copied (input, tag) → the menu path the app offers (rows, script) → the pasted result.
@@ -155,105 +156,105 @@
   };
   // Auto Detect is the suggested row; the two fixed directions stay available, as in the app
   const fixDirection = {
-    t: 'Fix Text Direction', s: 'arrow.left.arrow.right', suggested: true,
-    sub: [{ t: 'Auto Detect', s: 'arrow.left.arrow.right', out: DIR.auto, fix: 'Auto: Right to Left', n: 'As written', bidi: true },
-      { t: 'Right to Left', s: 'arrow.left.arrow.right', out: DIR.rtl, fix: 'Right to Left', n: 'Right to Left', bidi: true },
-      { t: 'Left to Right', s: 'arrow.left.arrow.right', out: DIR.ltr, fix: 'Left to Right', n: 'Left to Right', bidi: true }]
+    t: L('Fix Text Direction'), s: 'arrow.left.arrow.right', suggested: true,
+    sub: [{ t: L('Auto Detect'), s: 'arrow.left.arrow.right', out: DIR.auto, fix: L('Auto: Right to Left'), n: L('As written'), bidi: true },
+      { t: L('Right to Left'), s: 'arrow.left.arrow.right', out: DIR.rtl, fix: L('Right to Left'), n: L('Right to Left'), bidi: true },
+      { t: L('Left to Right'), s: 'arrow.left.arrow.right', out: DIR.ltr, fix: L('Left to Right'), n: L('Left to Right'), bidi: true }]
   };
 
   const SP = [
-    { id: 'json', tab: 'JSON & Developer', pro: true, cap: 'Compact JSON becomes readable, key-sorted JSON. JSON actions are Pro.',
-      samples: [{ input: json, kind: 'JSON', tag: 'JSON', video: true, doc: { app: 'config.json — Editor', mono: true, before: '', after: '' },
-        rows: [{ t: 'JSON Pretty', s: 'curlybraces', pro: true, out: jsonPretty, n: 'Pretty JSON' }, { t: 'JSON Minify', s: 'curlybraces.square', pro: true, out: jsonMin }],
+    { id: 'json', tab: L('JSON & Developer'), pro: true, cap: L('Compact JSON becomes readable, key-sorted JSON. JSON actions are Pro.'),
+      samples: [{ input: json, kind: L('JSON'), tag: L('JSON'), video: true, doc: { app: L('config.json — Editor'), mono: true, before: '', after: '' },
+        rows: [{ t: L('JSON Pretty'), s: 'curlybraces', pro: true, out: jsonPretty, n: L('Pretty JSON') }, { t: L('JSON Minify'), s: 'curlybraces.square', pro: true, out: jsonMin }],
         script: [['key'], ['exec']] }] },
-    { id: 'case', tab: 'Case & Naming', cap: 'Pick a shape for code, files or headings. Changes that would do nothing are never offered.',
-      samples: [{ input: caseIn, doc: { app: 'invoices.ts — Editor', mono: true, before: 'let ', after: ' = parseDate(row.due)' },
+    { id: 'case', tab: L('Case & Naming'), cap: L('Pick a shape for code, files or headings. Changes that would do nothing are never offered.'),
+      samples: [{ input: caseIn, doc: { app: L('invoices.ts — Editor'), mono: true, before: L('let '), after: L(' = parseDate(row.due)') },
         rows: caseRows, script: [['key'], ['exec'], ['sel', 2], ['exec']] }] },
-    { id: 'translate', tab: 'Translate', pro: true, cap: 'Translates into the language set in Settings and previews it first. macOS 15 or later; Pro.',
+    { id: 'translate', tab: L('Translate'), pro: true, cap: L('Translates into the language set in Settings and previews it first. macOS 15 or later; Pro.'),
       samples: [
-        { label: 'English → Spanish', tag: 'English', input: trIn, doc: { app: 'Re: Draft — Mail', before: 'Hola Lucía,\n\n', after: '\n\nSaludos,\nDana' },
+        { label: L('English → Spanish'), tag: L('English'), input: trIn, doc: { app: L('Re: Draft — Mail'), before: L('Hola Lucía,\n\n'), after: L('\n\nSaludos,\nDana') },
           rows: textRows(trIn, 'Spanish', 'Gracias por la actualización. Revisaré el borrador esta noche y enviaré comentarios mañana.'),
           script: [['key'], ['sel', 1], ['exec'], ['wait'], ['exec']] },
-        { label: 'Hebrew → English', tag: 'Hebrew', input: trInHe, rtlIn: true, doc: { app: 'Team — Messages', chat: 'Any news on the review?', before: '', after: '' },
+        { label: L('Hebrew → English'), tag: L('Hebrew'), input: trInHe, rtlIn: true, doc: { app: L('Team — Messages'), chat: L('Any news on the review?'), before: '', after: '' },
           rows: textRows(trInHe, 'English', 'The meeting moved to Thursday at 10:00.'),
           script: [['key'], ['sel', 1], ['exec'], ['wait'], ['exec']] }] },
     // Two different fixes, one place to find them: wrong keyboard layout (letters typed on the wrong layout are converted)
     // and text direction (correct letters, wrong display order). Both Free.
-    { id: 'fixtext', tab: 'Fix Text', cap: 'Two fixes for text that comes out wrong. Both Free.',
+    { id: 'fixtext', tab: L('Fix Text'), cap: L('Two fixes for text that comes out wrong. Both Free.'),
       samples: [
-        { label: 'Wrong keyboard', tag: 'English keys', input: fixIn1, doc: { app: 'Messages', chat: '', before: '', after: '' },
-          cap: 'Typed Hebrew with the English keyboard on? Fix Keyboard Layout turns “akuo nv bang” into “שלום מה נשמע”. Free.',
+        { label: L('Wrong keyboard'), tag: L('English keys'), input: fixIn1, doc: { app: L('Messages'), chat: '', before: '', after: '' },
+          cap: L('Typed Hebrew with the English keyboard on? Fix Keyboard Layout turns “akuo nv bang” into “שלום מה נשמע”. Free.'),
           rows: [caseGroup(fixIn1), fixLayout(fixIn1, 'he', true), translate('Spanish')], start: 1, script: [['key'], ['exec'], ['exec']] },
-        { label: 'Hebrew + English', tag: 'Hebrew + English', input: dirIn, bidiIn: true, doc: { app: 'Messages', chat: '', before: '', after: '' },
-          cap: 'A Hebrew message that starts with an English name can paste with the question mark first and the name last. Fix Text Direction pastes it as you wrote it. Free.',
+        { label: L('Hebrew + English'), tag: L('Hebrew + English'), input: dirIn, bidiIn: true, doc: { app: L('Messages'), chat: '', before: '', after: '' },
+          cap: L('A Hebrew message that starts with an English name can paste with the question mark first and the name last. Fix Text Direction pastes it as you wrote it. Free.'),
           rows: [fixDirection, caseGroup(dirIn), translate('English', 'Alex, can we move the meeting to tomorrow at 10:30?')], script: [['key'], ['exec'], ['exec']] }] },
-    { id: 'lines', tab: 'Lines & Cleanup', cap: 'Formatted lines from a web page: trim, sort, dedupe or paste plain.',
-      samples: [{ input: lines, tag: '6 lines', mark: lineMarks, doc: { app: 'Release — Notes', before: 'Release tasks\n\n', after: '' },
-        rows: [{ t: 'Trim', s: 'text.alignleft', out: lines.trim() }, { t: 'Trim Lines', s: 'scissors', out: trimLines(lines) },
-          { t: 'Sort Lines', s: 'arrow.up.arrow.down', out: T.sort(lines) }, { t: 'Dedupe Lines', s: 'line.3.horizontal.decrease', out: T.dedupe(lines), n: 'Cleaned list', marks: true },
-          { t: 'Paste Plain', s: 'doc.plaintext', out: lines }, caseGroup(lines), translate('Spanish')],
+    { id: 'lines', tab: L('Lines & Cleanup'), cap: L('Formatted lines from a web page: trim, sort, dedupe or paste plain.'),
+      samples: [{ input: lines, tag: L('6 lines'), mark: lineMarks, doc: { app: L('Release — Notes'), before: L('Release tasks\n\n'), after: '' },
+        rows: [{ t: L('Trim'), s: 'text.alignleft', out: lines.trim() }, { t: L('Trim Lines'), s: 'scissors', out: trimLines(lines) },
+          { t: L('Sort Lines'), s: 'arrow.up.arrow.down', out: T.sort(lines) }, { t: L('Dedupe Lines'), s: 'line.3.horizontal.decrease', out: T.dedupe(lines), n: L('Cleaned list'), marks: true },
+          { t: L('Paste Plain'), s: 'doc.plaintext', out: lines }, caseGroup(lines), translate('Spanish')],
         script: [['key'], ['sel', 3], ['exec']] }] },
-    { id: 'links', tab: 'Links & URLs', cap: 'Remove tracking, make a Markdown link, or generate a GET request in five formats.',
-      samples: [{ input: url, kind: 'URL', tag: 'URL', mark: `${esc(urlBase)}<del>${esc(urlTrack)}</del>`, doc: { app: 'Sam — Messages', chat: 'Which Mac mini did you mean?', before: '', after: '' },
+    { id: 'links', tab: L('Links & URLs'), cap: L('Remove tracking, make a Markdown link, or generate a GET request in five formats.'),
+      samples: [{ input: url, kind: L('URL'), tag: L('URL'), mark: `${esc(urlBase)}<del>${esc(urlTrack)}</del>`, doc: { app: L('Sam — Messages'), chat: L('Which Mac mini did you mean?'), before: '', after: '' },
         rows: [
-          { t: 'Clean URL', s: 'link.badge.plus', out: urlBase, n: 'Clean URL', marks: true },
-          { t: 'Markdown Link', s: 'link', out: `[shop.example.com](${url})` },
-          { t: 'Generate GET', s: 'network', sub: [
-            { t: 'cURL', s: 'terminal', out: `curl --request GET "${url}"` },
-            { t: 'fetch', s: 'curlybraces', out: `const response = await fetch("${url}");\nconst data = await response.json();` },
-            { t: 'Python', s: 'chevron.left.slash.chevron.right', out: `import requests\n\nresponse = requests.get("${url}")\ndata = response.json()` },
-            { t: 'Swift', s: 'swift', out: `let url = URL(string: "${url}")!\nlet (data, response) = try await URLSession.shared.data(from: url)` },
-            { t: 'Raw HTTP', s: 'network', out: `GET /search?q=mac%20mini${urlTrack} HTTP/1.1\nHost: shop.example.com` }] },
-          { t: 'URL Encode', s: 'percent', out: url },
-          { t: 'URL Decode', s: 'percent', out: url.replace('%20', ' ') },
-          { t: 'Open URL', s: 'arrow.up.right.square', opens: 'Opens shop.example.com in your browser.' }],
+          { t: L('Clean URL'), s: 'link.badge.plus', out: urlBase, n: L('Clean URL'), marks: true },
+          { t: L('Markdown Link'), s: 'link', out: `[shop.example.com](${url})` },
+          { t: L('Generate GET'), s: 'network', sub: [
+            { t: L('cURL'), s: 'terminal', out: `curl --request GET "${url}"` },
+            { t: L('fetch'), s: 'curlybraces', out: `const response = await fetch("${url}");\nconst data = await response.json();` },
+            { t: L('Python'), s: 'chevron.left.slash.chevron.right', out: `import requests\n\nresponse = requests.get("${url}")\ndata = response.json()` },
+            { t: L('Swift'), s: 'swift', out: `let url = URL(string: "${url}")!\nlet (data, response) = try await URLSession.shared.data(from: url)` },
+            { t: L('Raw HTTP'), s: 'network', out: `GET /search?q=mac%20mini${urlTrack} HTTP/1.1\nHost: shop.example.com` }] },
+          { t: L('URL Encode'), s: 'percent', out: url },
+          { t: L('URL Decode'), s: 'percent', out: url.replace('%20', ' ') },
+          { t: L('Open URL'), s: 'arrow.up.right.square', opens: L('Opens shop.example.com in your browser.') }],
         script: [['key'], ['exec']] }] },
-    { id: 'images', tab: 'Images', cap: 'Copied screenshots in a row? Paste the latest, combined or separately, free for up to 3 images. Resizing and converting are Pro.',
-      samples: [{ images: true, kind: 'Image · 1440 × 900', doc: { app: 'Design — Messages', chat: 'Can you send the checkout flow?', before: '', after: '' },
-        group: { title: 'Recent Images', count: '3 images', rows: [
-          { t: 'Paste Latest', s: 'photo', key: 'L', img: [3] },
-          { t: 'Paste Combined', s: 'rectangle.stack', key: 'A', detail: 'one image', img: [1, 2, 3], combined: true, n: 'Combined' },
-          { t: 'Paste Separately', s: 'square.on.square', key: 'S', detail: '3 images', img: [1, 2, 3] },
-          { t: 'Choose Images…', s: 'checklist', key: 'C', opens: 'Lets you pick which recent images to paste.' },
-          { t: 'Review & Edit…', s: 'slider.horizontal.3', key: 'R', opens: 'Opens the images in a Capture Stack to reorder them.' },
-          { t: 'Export Latest…', s: 'square.and.arrow.up', key: 'E', opens: 'Saves the newest image with the Save panel.' },
-          { t: 'Export Originals…', s: 'folder', key: 'O', opens: 'Saves the original images to a folder.' }] },
-        rows: [{ t: 'Resize 50%', s: 'arrow.down.right.and.arrow.up.left', pro: true, dims: '720 × 450', img: [3] },
-          { t: 'Max 1024px', s: 'arrow.down.right.and.arrow.up.left', pro: true, dims: '1024 × 640', img: [3] },
-          { t: 'Max 512px', s: 'arrow.down.right.and.arrow.up.left', pro: true, dims: '512 × 320', img: [3] },
-          { t: 'As JPEG', s: 'photo', pro: true, opens: 'Copies a JPEG file you can attach or upload.' },
-          { t: 'As PNG', s: 'photo', pro: true, opens: 'Copies a PNG file you can attach or upload.' }],
+    { id: 'images', tab: L('Images'), cap: L('Copied screenshots in a row? Paste the latest, combined or separately, free for up to 3 images. Resizing and converting are Pro.'),
+      samples: [{ images: true, kind: L('Image · 1440 × 900'), doc: { app: L('Design — Messages'), chat: L('Can you send the checkout flow?'), before: '', after: '' },
+        group: { title: L('Recent Images'), count: L('3 images'), rows: [
+          { t: L('Paste Latest'), s: 'photo', key: 'L', img: [3] },
+          { t: L('Paste Combined'), s: 'rectangle.stack', key: 'A', detail: L('one image'), img: [1, 2, 3], combined: true, n: L('Combined') },
+          { t: L('Paste Separately'), s: 'square.on.square', key: 'S', detail: L('3 images'), img: [1, 2, 3] },
+          { t: L('Choose Images…'), s: 'checklist', key: 'C', opens: L('Lets you pick which recent images to paste.') },
+          { t: L('Review & Edit…'), s: 'slider.horizontal.3', key: 'R', opens: L('Opens the images in a Capture Stack to reorder them.') },
+          { t: L('Export Latest…'), s: 'square.and.arrow.up', key: 'E', opens: L('Saves the newest image with the Save panel.') },
+          { t: L('Export Originals…'), s: 'folder', key: 'O', opens: L('Saves the original images to a folder.') }] },
+        rows: [{ t: L('Resize 50%'), s: 'arrow.down.right.and.arrow.up.left', pro: true, dims: '720 × 450', img: [3] },
+          { t: L('Max 1024px'), s: 'arrow.down.right.and.arrow.up.left', pro: true, dims: '1024 × 640', img: [3] },
+          { t: L('Max 512px'), s: 'arrow.down.right.and.arrow.up.left', pro: true, dims: '512 × 320', img: [3] },
+          { t: L('As JPEG'), s: 'photo', pro: true, opens: L('Copies a JPEG file you can attach or upload.') },
+          { t: L('As PNG'), s: 'photo', pro: true, opens: L('Copies a PNG file you can attach or upload.') }],
         start: 1, script: [['key'], ['exec']] }] }
   ];
 
   /* ---------- Lens examples ---------- */
-  const qiRoot = (dt, rc, dev) => [{ t: 'Date & Time', s: 'calendar', sub: dt || [] }, { t: 'Recent Clipboard', s: 'doc.on.clipboard', sub: rc || [] }, { t: 'Developer', s: 'hammer', sub: dev || [] }];
-  const DT = [{ t: 'Insert Date', s: 'calendar', out: 'Nov 9, 2026' }, { t: 'Insert Time', s: 'clock', out: '9:41 AM' },
-    { t: 'Insert Date & Time', s: 'calendar.badge.clock', out: 'Nov 9, 2026 at 9:41 AM' }, { t: 'ISO Timestamp', s: 'number', out: '2026-11-09T07:41:00Z' }];
+  const qiRoot = (dt, rc, dev) => [{ t: L('Date & Time'), s: 'calendar', sub: dt || [] }, { t: L('Recent Clipboard'), s: 'doc.on.clipboard', sub: rc || [] }, { t: L('Developer'), s: 'hammer', sub: dev || [] }];
+  const DT = [{ t: L('Insert Date'), s: 'calendar', out: L('Nov 9, 2026') }, { t: L('Insert Time'), s: 'clock', out: L('9:41 AM') },
+    { t: L('Insert Date & Time'), s: 'calendar.badge.clock', out: L('Nov 9, 2026 at 9:41 AM') }, { t: L('ISO Timestamp'), s: 'number', out: '2026-11-09T07:41:00Z' }];
   const RC = [{ t: '#48213 shipped today — tracking 1Z 999 AA1…', s: 'doc.on.clipboard', out: '#48213 shipped today — tracking 1Z 999 AA1 01 2345 6784' },
     { t: 'https://ci.example.com/run/4821', s: 'doc.on.clipboard', out: 'https://ci.example.com/run/4821' },
     { t: 'Kickoff: Tuesday 10:00 · Room 4', s: 'doc.on.clipboard', out: 'Kickoff: Tuesday 10:00 · Room 4' }];
-  const DEV = [{ t: 'UUID', s: 'number', out: '9F2C6B1E-4A7D-4E21-B8C3-5D0E7A1F3B92' }, { t: 'Unix Timestamp', s: 'clock.arrow.circlepath', pro: true, out: '1794217260' }];
+  const DEV = [{ t: L('UUID'), s: 'number', out: '9F2C6B1E-4A7D-4E21-B8C3-5D0E7A1F3B92' }, { t: L('Unix Timestamp'), s: 'clock.arrow.circlepath', pro: true, out: '1794217260' }];
   // Lens actions that do not type text report what they did (website presentation), never a fake paste
   const LENS = [
-    { id: 'qi', tab: 'Quick Insert', cap: 'Cursor in any text field, ⌥A, Date & Time. Formats follow your Mac’s language and region.',
-      samples: [{ ctx: ['Context', 'Cursor in a Mail reply'], doc: { app: 'Signed contract — Mail', before: 'Hi Dana,\n\nThe signed copy arrived on ', after: '. I’ll file it today.' },
+    { id: 'qi', tab: L('Quick Insert'), cap: L('Cursor in any text field, ⌥A, Date & Time. Formats follow your Mac’s language and region.'),
+      samples: [{ ctx: [L('Context'), L('Cursor in a Mail reply')], doc: { app: L('Signed contract — Mail'), before: L('Hi Dana,\n\nThe signed copy arrived on '), after: L('. I’ll file it today.') },
         rows: qiRoot(DT, RC, DEV), script: [['key'], ['exec'], ['exec']] }] },
-    { id: 'recent', tab: 'Recent Clipboard', cap: 'Your recent text clips, right at the cursor.',
-      samples: [{ ctx: ['Context', 'Cursor in a support reply'], doc: { app: 'Order #48213 — Support', before: 'Thanks for your patience. Your order ', after: '' },
+    { id: 'recent', tab: L('Recent Clipboard'), cap: L('Your recent text clips, right at the cursor.'),
+      samples: [{ ctx: [L('Context'), L('Cursor in a support reply')], doc: { app: L('Order #48213 — Support'), before: L('Thanks for your patience. Your order '), after: '' },
         rows: qiRoot(DT, RC, DEV), start: 1, script: [['key'], ['exec'], ['exec']] }] },
-    { id: 'files', tab: 'Files & Folders', cap: 'Copy a file in Finder (⌘C), then press ⌥A: its path, Reveal, or act on its folder.',
-      samples: [{ ctx: ['Copied', 'Q4-report.pdf in Finder'], finder: true, label2: 'Copied File · Q4-report.pdf', groups: [['Copied File', 2], ['This Folder', 3]],
-        rows: [{ t: 'Copy Path', s: 'doc.on.clipboard', toast: 'Clipboard now holds /Users/you/Documents/Reports/Q4-report.pdf', res: 'Copied · Path' }, { t: 'Reveal File', s: 'folder', toast: 'Finder reveals Q4-report.pdf', res: 'Shown in Finder' },
-          { t: 'New File', s: 'doc.badge.plus', toast: 'A new file is created in Reports', res: 'File created' }, { t: 'Copy Folder Path', s: 'doc.on.clipboard', toast: 'Clipboard now holds /Users/you/Documents/Reports', res: 'Copied · Folder path' },
-          { t: 'Open Terminal Here', s: 'terminal', toast: 'Terminal opens in ~/Documents/Reports', res: 'Terminal opened' }],
+    { id: 'files', tab: L('Files & Folders'), cap: L('Copy a file in Finder (⌘C), then press ⌥A: its path, Reveal, or act on its folder.'),
+      samples: [{ ctx: [L('Copied'), L('Q4-report.pdf in Finder')], finder: true, label2: L('Copied File · Q4-report.pdf'), groups: [[L('Copied File'), 2], [L('This Folder'), 3]],
+        rows: [{ t: L('Copy Path'), s: 'doc.on.clipboard', toast: L('Clipboard now holds /Users/you/Documents/Reports/Q4-report.pdf'), res: L('Copied · Path') }, { t: L('Reveal File'), s: 'folder', toast: L('Finder reveals Q4-report.pdf'), res: L('Shown in Finder') },
+          { t: L('New File'), s: 'doc.badge.plus', toast: L('A new file is created in Reports'), res: L('File created') }, { t: L('Copy Folder Path'), s: 'doc.on.clipboard', toast: L('Clipboard now holds /Users/you/Documents/Reports'), res: L('Copied · Folder path') },
+          { t: L('Open Terminal Here'), s: 'terminal', toast: L('Terminal opens in ~/Documents/Reports'), res: L('Terminal opened') }],
         script: [['key'], ['exec']] }] },
-    { id: 'dev', tab: 'Developer', cap: 'A fresh UUID or the current Unix timestamp at the cursor. Unix Timestamp is Pro.',
-      samples: [{ ctx: ['Context', 'Cursor in fixtures.ts'], doc: { app: 'fixtures.ts — Editor', mono: true, before: 'const order = {\n  id: "', after: '",\n  status: "open",\n};' },
+    { id: 'dev', tab: L('Developer'), cap: L('A fresh UUID or the current Unix timestamp at the cursor. Unix Timestamp is Pro.'),
+      samples: [{ ctx: [L('Context'), L('Cursor in fixtures.ts')], doc: { app: L('fixtures.ts — Editor'), mono: true, before: L('const order = {\n  id: "'), after: L('",\n  status: "open",\n};') },
         rows: qiRoot(DT, RC, DEV), start: 2, script: [['key'], ['exec'], ['exec']] }] }
   ];
 
-  const shot = (n) => `<span class="mini-shot ms${n}"><b>${['', 'Pricing', 'Checkout', 'Receipt'][n]}</b><i></i><i></i></span>`;
+  const shot = (n) => `<span class="mini-shot ms${n}"><b>${['', L('Pricing'), L('Checkout'), L('Receipt')][n]}</b><i></i><i></i></span>`;
   const clip = (s, n = 240) => (s.length > n ? s.slice(0, n) + '…' : s);
   const isHe = (s) => /[֐-׿]/.test(s);
   // Unicode bidi rule P2/P3 as apps that follow the text apply it: the first strong character (or direction mark) wins
@@ -279,7 +280,7 @@
 
   function Demo(root, data, kind, opts = {}) {
     const lens = kind === 'lens' || kind === 'lens-x';
-    const TITLE = lens ? 'Cliptika Lens' : 'Smart Paste', KEY = lens ? 'A' : 'V';
+    const TITLE = lens ? L('Cliptika Lens') : 'Smart Paste', KEY = lens ? 'A' : 'V';
     const tabsEl = $('[data-demo-tabs]', root), body = $('[data-demo-body]', root), capEl = $('[data-demo-cap]', root), extra = $('[data-demo-extra]', root);
     let cat = 0, sample = 0, open = true, path = [], sel = 0, tr = {}, played = false;
     // playback: mode idle | playing | paused; steps = [[delay, op, fn]]; stage src | act | res (the three-step story bar)
@@ -303,15 +304,15 @@
       const c = data[cat], s = S();
       body.innerHTML = `
         <div class="dscene${lens ? ' dscene-lens' : ''}${c.samples.length > 1 ? ' has-switch' : ''}" data-scene data-stage="${stage}">
-          ${c.samples.length > 1 ? `<div class="sample-switch" role="group" aria-label="Examples">${c.samples.map((x, i) => `<button type="button" data-sample="${i}" aria-pressed="${i === sample}">${esc(x.label)}</button>`).join('')}</div>` : ''}
+          ${c.samples.length > 1 ? `<div class="sample-switch" role="group" aria-label="${L('Examples')}">${c.samples.map((x, i) => `<button type="button" data-sample="${i}" aria-pressed="${i === sample}">${esc(x.label)}</button>`).join('')}</div>` : ''}
           ${sourceStrip(s)}
           ${s.finder ? finderWin() : docWin(s.doc)}
-          <div class="hud${lens ? ' hud-lens' : ''}" data-hud role="dialog" aria-label="${TITLE} (interactive demo)" tabindex="-1"></div>
+          <div class="hud${lens ? ' hud-lens' : ''}" data-hud role="dialog" aria-label="${L('{0} (interactive demo)', TITLE)}" tabindex="-1"></div>
           <div class="vkeys vkeys--bc" data-keys aria-hidden="true"><span class="vk">⌥</span><span class="vk">${KEY}</span><span class="vk-label">${TITLE}</span></div>
           <button class="reopen" type="button" data-reopen hidden><kbd>⌥${KEY}</kbd> ${TITLE}</button>
           <div class="story" data-story>
-            <ol class="demo-steps" aria-label="Demo steps (website presentation)">
-              <li data-st="src"><b>1</b><span>${esc(lens ? s.ctx[0] : 'Copied')}</span></li>
+            <ol class="demo-steps" aria-label="${L('Demo steps (website presentation)')}">
+              <li data-st="src"><b>1</b><span>${esc(lens ? s.ctx[0] : L('Copied'))}</span></li>
               <li data-st="act"><b>2</b><span data-act></span></li>
               <li data-st="res"><b>3</b><span data-res></span></li>
             </ol>
@@ -321,7 +322,7 @@
         </div>
         <div class="sp-real" data-real-slot hidden></div>`;
       capEl.textContent = s.cap || c.cap;
-      extra.innerHTML = s.video ? '<button class="real-rec" type="button" data-real aria-expanded="false">Real recording</button>' : '';
+      extra.innerHTML = s.video ? `<button class="real-rec" type="button" data-real aria-expanded="false">${L('Real recording')}</button>` : '';
       $$('[data-sample]', body).forEach((b) => b.addEventListener('click', () => { stop(); sample = +b.dataset.sample; reset(); if (calm()) settle(); else demoOnce(); }));
       const real = $('[data-real]', extra); if (real) real.addEventListener('click', () => toggleReal(real));
       $('[data-reopen]', body).addEventListener('click', () => { stop(); reopen(); });
@@ -335,7 +336,7 @@
        that removed them is on screen (Clean URL, Dedupe Lines). */
     function sourceStrip(s) {
       if (lens) return `<div class="clipstrip is-ctx"><span class="clip-l">${esc(s.ctx[0])}</span><span class="clip-t">${esc(s.ctx[1])}</span></div>`;
-      if (s.images) return `<div class="clipstrip is-imgs"><span class="clip-l">Copied</span><span class="clip-imgs">${[1, 2, 3].map(shot).join('')}</span><span class="clip-t">3 screenshots, one after another</span></div>`;
+      if (s.images) return `<div class="clipstrip is-imgs"><span class="clip-l">${L('Copied')}</span><span class="clip-imgs">${[1, 2, 3].map(shot).join('')}</span><span class="clip-t">${L('3 screenshots, one after another')}</span></div>`;
       const multi = s.input.includes('\n');
       const text = s.mark || esc(multi ? s.input : s.input.trim());
       return `<div class="clipstrip${multi ? ' is-multi' : ''}${!multi && s.input.trim().length > 30 ? ' is-long' : ''}"><span class="clip-l">Copied</span>${s.tag ? `<span class="clip-tag">${esc(s.tag)}</span>` : ''}<span class="clip-t${s.doc && s.doc.mono ? ' mono' : ''}${multi ? ' is-lines' : ''}"${s.bidiIn ? ' dir="auto"' : s.rtlIn ? ' dir="rtl"' : ''}>${text}</span></div>`;
@@ -344,12 +345,12 @@
       const chat = d.chat != null;
       return `<div class="appwin${chat ? ' is-chat' : ''}${d.term ? ' is-term' : ''}"><div class="appwin-bar"><i></i><i></i><i></i><span>${esc(d.app)}</span></div>
         ${chat ? `<div class="chat">${d.chat ? `<p class="bubble"${isHe(d.chat) ? ' dir="rtl"' : ''}>${esc(d.chat)}</p>` : ''}</div><div class="compose"><span class="ins" data-ins></span><span class="caret"></span></div>`
-          : `<pre class="doc${d.mono ? ' mono' : ''}">${esc(d.before)}<span class="ins" data-ins></span><span class="caret"></span>${esc(d.after)}</pre>`}</div>`;
+          : `<pre class="doc${d.mono ? ' mono' : ''}"${!d.mono && isHe(d.before + d.after) ? ' dir="rtl"' : ''}>${esc(d.before)}<span class="ins" data-ins></span><span class="caret"></span>${esc(d.after)}</pre>`}</div>`;
     }
     function finderWin() {
       return `<div class="appwin is-finder"><div class="appwin-bar"><i></i><i></i><i></i><span>Reports</span></div><div class="files">
         <div class="f"><span class="fi pdf"></span>Q3-report.pdf</div><div class="f is-sel"><span class="fi pdf"></span>Q4-report.pdf</div><div class="f"><span class="fi xls"></span>forecast.numbers</div><div class="f"><span class="fi dir"></span>Archive</div></div>
-        <div class="res-callout" data-toast aria-live="polite"><span class="clip-l">Result</span><span data-toast-t></span></div></div>`;
+        <div class="res-callout" data-toast aria-live="polite"><span class="clip-l">${L('Result')}</span><span data-toast-t></span></div></div>`;
     }
 
     /* panel markup, mirroring the SwiftUI view tree */
@@ -376,7 +377,7 @@
       if (lens && !path.length && s.groups) {
         let i = 0; s.groups.forEach(([name, n]) => { h += `<p class="sec-h">${esc(name)}</p>${a.slice(i, i + n).map((r, j) => row(r, i + j, i + j + 1)).join('')}`; i += n; });
       } else if (!a.length) {
-        h += '<p class="empty">Nothing to insert yet</p>';
+        h += `<p class="empty">${L('Nothing to insert yet')}</p>`;
       } else {
         h += a.map((r, j) => row(r, g.length + j, j + 1)).join('');
       }
@@ -385,36 +386,36 @@
     function previewHTML() {
       if (lens) return '';
       const s = S(), r = cur(), reserve = !!s.images && !path.length;
-      const placeholder = '<div class="prev"><hr><p class="prev-t">Preview</p><p class="prev-x mono ph">No preview for this action</p></div>';
+      const placeholder = `<div class="prev"><hr><p class="prev-t">${L('Preview')}</p><p class="prev-x mono ph">${L('No preview for this action')}</p></div>`;
       if (!r || r.sub || r.key || r.opens) return reserve ? placeholder : '';
-      if (r.dims) return `<div class="prev"><hr><p class="prev-t">Preview</p><p class="prev-x mono">${r.dims}</p></div>`;
+      if (r.dims) return `<div class="prev"><hr><p class="prev-t">${L('Preview')}</p><p class="prev-x mono">${r.dims}</p></div>`;
       if (r.fix) {
         // Fix Text Direction: both boxes follow the text's own direction (dir="auto"), so the difference is the browser's real bidi
         const d = (t) => (r.bidi ? ' dir="auto"' : isHe(t) ? ' dir="rtl"' : '');
         const bh = esc(clip(s.input)), ah = esc(clip(r.out));
-        return `<div class="prev"><hr><p class="prev-t">Preview</p><div class="cmp"><span>Before</span><p class="dim${r.bidi ? ' is-prose' : ''}"${d(s.input)}>${bh}</p></div>
-          <div class="cmp is-after"><span>After</span><p${r.bidi ? ' class="is-prose"' : ''}${d(r.out)}>${ah}</p></div><p class="prev-note">${r.fix}</p></div>`;
+        return `<div class="prev"><hr><p class="prev-t">${L('Preview')}</p><div class="cmp"><span>${L('Before')}</span><p class="dim${r.bidi ? ' is-prose' : ''}"${d(s.input)}>${bh}</p></div>
+          <div class="cmp is-after"><span>${L('After')}</span><p${r.bidi ? ' class="is-prose"' : ''}${d(r.out)}>${ah}</p></div><p class="prev-note">${r.fix}</p></div>`;
       }
       if (r.tr !== undefined) {
         const st = tr[r.t];
-        if (st === 'ready' && r.tr) return `<div class="prev"><hr><p class="prev-t">Preview · Translation</p><p class="prev-x mono clamp4">${esc(clip(r.tr))}</p></div>`;
-        return `<div class="prev"><hr><div class="prev-row"><p class="prev-t">Preview</p>${st === 'busy' ? '<span class="busy"><i></i>Translating…</span>' : ''}</div>
-          ${st === 'busy' ? '<p class="prev-note">Original (shown until the translation is ready):</p>' : ''}<p class="prev-x mono dim clamp4"${s.rtlIn ? ' dir="rtl"' : ''}>${esc(clip(s.input))}</p></div>`;
+        if (st === 'ready' && r.tr) return `<div class="prev"><hr><p class="prev-t">${L('Preview · Translation')}</p><p class="prev-x mono clamp4">${esc(clip(r.tr))}</p></div>`;
+        return `<div class="prev"><hr><div class="prev-row"><p class="prev-t">${L('Preview')}</p>${st === 'busy' ? `<span class="busy"><i></i>${L('Translating…')}</span>` : ''}</div>
+          ${st === 'busy' ? `<p class="prev-note">${L('Original (shown until the translation is ready):')}</p>` : ''}<p class="prev-x mono dim clamp4"${s.rtlIn ? ' dir="rtl"' : ''}>${esc(clip(s.input))}</p></div>`;
       }
-      if (r.out != null) return `<div class="prev"><hr><p class="prev-t">Preview</p><p class="prev-x mono clamp4">${esc(clip(r.out))}</p></div>`;
+      if (r.out != null) return `<div class="prev"><hr><p class="prev-t">${L('Preview')}</p><p class="prev-x mono clamp4">${esc(clip(r.out))}</p></div>`;
       return reserve ? placeholder : '';
     }
     function verb() {
       const r = cur(); if (!r) return null;
-      if (r.sub) return 'Open';
-      if (lens) return 'Run';
-      if (r.key) return /Review/.test(r.t) ? 'Review' : /Choose/.test(r.t) ? 'Choose' : /Export/.test(r.t) ? 'Export' : 'Paste';
-      if (r.tr !== undefined) return tr[r.t] === 'ready' ? 'Paste' : tr[r.t] === 'busy' ? null : 'Translate';
-      return 'Paste';
+      if (r.sub) return L('Open');
+      if (lens) return L('Run');
+      if (r.key) return r.key === 'R' ? L('Review') : r.key === 'C' ? L('Choose') : r.key === 'E' || r.key === 'O' ? L('Export') : L('Paste');
+      if (r.tr !== undefined) return tr[r.t] === 'ready' ? L('Paste') : tr[r.t] === 'busy' ? null : L('Translate');
+      return L('Paste');
     }
     function footer() {
       const v = verb();
-      return `<div class="hints">${v ? `<button type="button" data-go><b>↩</b>${v}</button>` : ''}<span><b>1–9</b>Choose</span><button type="button" class="esc" data-back><b>esc</b>${path.length ? 'Back' : 'Close'}</button></div>`;
+      return `<div class="hints">${v ? `<button type="button" data-go><b>↩</b>${v}</button>` : ''}<span><b>1–9</b>${L('Choose')}</span><button type="button" class="esc" data-back><b>esc</b>${path.length ? L('Back') : L('Close')}</button></div>`;
     }
 
     /* the menu path of a row, in the app's own labels: "Fix Keyboard Layout › To Hebrew", "Recent Images › Paste Combined" */
@@ -431,18 +432,18 @@
       const k = ['src', 'act', 'res'].indexOf(stage);
       $$('li', bar).forEach((li, i) => { li.classList.toggle('is-on', i === k); li.classList.toggle('is-done', i < k); });
       $('[data-act]', bar).textContent = (stage === 'res' || narrowQ.matches) && actText ? actText.split(' › ').pop() : actText || `⌥${KEY} ${TITLE}`;   // finished: the action's own name, so the result reads in full
-      $('[data-res]', bar).textContent = resText || (lens ? 'Result' : 'Pasted');
+      $('[data-res]', bar).textContent = resText || (lens ? L('Result') : L('Pasted'));
       scene().dataset.stage = stage;
       const btn = $('[data-play]', bar), m = mode === 'playing' ? 'pause' : mode === 'paused' ? 'play' : 'replay';
-      const word = { pause: 'Pause', play: 'Resume', replay: 'Replay' }[m];
+      const word = { pause: L('Pause'), play: L('Resume'), replay: L('Replay') }[m];
       btn.innerHTML = `${ICON[m]}<span>${word}</span>`;
-      btn.setAttribute('aria-label', `${word} the ${TITLE} demo`);
+      btn.setAttribute('aria-label', m === 'pause' ? L('Pause the {0} demo', TITLE) : m === 'play' ? L('Resume the {0} demo', TITLE) : L('Replay the {0} demo', TITLE));
     }
     function setStage(st) {
       const changed = st !== stage; stage = st; story();
       if (!changed || syncing) return;
       const live = $('[data-live]', body), s = S();
-      if (live) live.textContent = st === 'src' ? `Step 1 of 3. ${lens ? s.ctx.join(': ') : `Copied: ${s.images ? '3 screenshots' : s.input}`}` : st === 'act' ? `Step 2 of 3. ${TITLE}` : `Step 3 of 3. ${actText}: ${resText}`;
+      if (live) live.textContent = st === 'src' ? L('Step 1 of 3. {0}', lens ? s.ctx.join(': ') : L('Copied: {0}', s.images ? L('3 screenshots') : s.input)) : st === 'act' ? L('Step 2 of 3. {0}', TITLE) : L('Step 3 of 3. {0}: {1}', actText, resText);
     }
 
     /* Smart Paste opens down-right of the pointer, beside the window; text in the window keeps clear of the panel */
@@ -520,7 +521,7 @@
     }
     function finish(r) {
       actText = actionLabel(r);
-      resText = r.res || (lens ? (r.toast ? 'Result' : 'Inserted') : 'Pasted') + (r.n ? ` · ${r.n}` : '');
+      resText = r.res || (lens ? (r.toast ? L('Result') : L('Inserted')) : L('Pasted')) + (r.n ? ` · ${r.n}` : '');
       scene().classList.toggle('show-marks', !!r.marks);
       setStage('res');
     }
@@ -529,7 +530,7 @@
       const r = cur(); if (!r) return;
       if (r.sub) { path = [...path, node().indexOf(r)]; sel = 0; paint(true); return; }
       if (r.tr !== undefined) {
-        if (!r.tr) { note('The translation appears in the preview first.'); return; }
+        if (!r.tr) { note(L('The translation appears in the preview first.')); return; }
         if (tr[r.t] === 'ready') { finish(r); insert(r.tr); dismiss(true); return; }
         if (tr[r.t] === 'busy') return;
         if (syncing) { tr[r.t] = 'ready'; paint(); return; }
@@ -537,7 +538,7 @@
         setTimeout(() => { tr[r.t] = 'ready'; if (open) paint(true); }, calm() ? 0 : TRANSLATE_BUSY);
         return;
       }
-      if (r.opens) { note(`In the app: ${r.opens}`); return; }
+      if (r.opens) { note(L('In the app: {0}', r.opens)); return; }
       if (r.toast) { finish(r); insert(r.toast); dismiss(true); return; }
       if (r.img) {
         finish(r);
@@ -545,7 +546,7 @@
         dismiss(true); return;
       }
       if (r.out != null) { finish(r); insert(r.out, null, r.bidi); dismiss(true); return; }
-      note('The app shows the exact result in the preview.');
+      note(L('The app shows the exact result in the preview.'));
     }
     function back() { if (path.length) { const from = path.pop(); sel = (path.length ? 0 : group().length) + from; paint(true); } else dismiss(); }
     function reopen(quiet) {
@@ -575,9 +576,10 @@
     function toggleReal(btn) {
       const slot = $('[data-real-slot]', body), show = slot.hidden;
       slot.hidden = !show; scene().hidden = show;
-      btn.setAttribute('aria-expanded', String(show)); btn.textContent = show ? 'Interactive demo' : 'Real recording';
+      btn.setAttribute('aria-expanded', String(show)); btn.textContent = show ? L('Interactive demo') : L('Real recording');
       if (show && !slot.firstChild) {
-        slot.innerHTML = '<div class="vclip"><div class="vframe"><video muted playsinline controls preload="metadata" poster="assets/images/frames/poster-smart-paste-json-pretty.jpg" aria-label="Real recording: one-line JSON formatted with JSON Pretty"><source src="assets/video/production/smart-paste-json-pretty.mp4?v=20261020b" type="video/mp4"></video></div></div><p class="real-cap">Authentic recording (0.4): copy one-line JSON, press ⌥V, choose JSON Pretty.</p>';
+        const up = document.documentElement.dataset.siteRoot || '';   // /de/ and /he/ pages load assets from the site root
+        slot.innerHTML = `<div class="vclip"><div class="vframe"><video muted playsinline controls preload="metadata" poster="${up}assets/images/frames/poster-smart-paste-json-pretty.jpg" aria-label="${esc(L('Real recording: one-line JSON formatted with JSON Pretty'))}"><source src="${up}assets/video/production/smart-paste-json-pretty.mp4?v=20261020b" type="video/mp4"></video></div></div><p class="real-cap">${esc(L('Authentic recording (0.4): copy one-line JSON, press ⌥V, choose JSON Pretty.'))}</p>`;
       }
       if (!show) { const v = $('video', slot); if (v) v.pause(); }
       stop();
@@ -732,11 +734,11 @@
     const vp = $('[data-hm-viewport]', root), cv = $('[data-hm-canvas]', root), cap = $('[data-hm-caption]', root), cursor = $('[data-hm-cursor]', root);
     $$('[data-sym]', root).forEach((el) => { el.outerHTML = sym(el.dataset.sym, `sym ${el.className}`.trim()); });
     const QA = [['viewfinder', 'Selection'], ['doc.badge.plus', 'New File'], ['doc.on.clipboard', 'Full Path'], ['terminal', 'Terminal']];
-    $('[data-qa]', root).innerHTML = QA.map(([s, l]) => `<button type="button" class="qa-b">${sym(s, 'qa-g')}<span>${l}</span></button>`).join('');
-    const COLS = [['Commands', 5, 'indigo', 'terminal', [['git pull --rebase origin main', 'text'], ['npm run build && npm run preview', 'text'], ['ssh deploy@staging.example.com', 'text'], ['docker compose up -d', 'text'], ['tail -f /var/log/app.log', 'text']]],
-      ['Client — Acme', 3, 'green', 'briefcase', [['https://acme.example.com/brief', 'link'], ['Acme brand guide v3', 'text'], ['Image · 1600×1000', 'image']]],
-      ['Design tokens', 3, 'orange', 'paintpalette', [['#1F6FEB', 'text'], ['Spacing: 4 · 8 · 12 · 16 · 24', 'text'], ['font-family: "SF Pro Text"', 'text']]]];
-    const PINS = [['Support Email Template', 'text'], ['Brand Colors', 'text'], ['Standup Agenda', 'text']];
+    $('[data-qa]', root).innerHTML = QA.map(([s, l]) => `<button type="button" class="qa-b">${sym(s, 'qa-g')}<span>${esc(L(l))}</span></button>`).join('');
+    const COLS = [[L('Commands'), 5, 'indigo', 'terminal', [['git pull --rebase origin main', 'text'], ['npm run build && npm run preview', 'text'], ['ssh deploy@staging.example.com', 'text'], ['docker compose up -d', 'text'], ['tail -f /var/log/app.log', 'text']]],
+      [L('Client — Acme'), 3, 'green', 'briefcase', [['https://acme.example.com/brief', 'link'], ['Acme brand guide v3', 'text'], ['Image · 1600×1000', 'image']]],
+      [L('Design tokens'), 3, 'orange', 'paintpalette', [['#1F6FEB', 'text'], ['Spacing: 4 · 8 · 12 · 16 · 24', 'text'], ['font-family: "SF Pro Text"', 'text']]]];
+    const PINS = [[L('Support Email Template'), 'text'], [L('Brand Colors'), 'text'], [L('Standup Agenda'), 'text']];
     const RECENT = [['git status --short', 'text'], ['https://ci.example.com/run/4821', 'link'], ['Image · 1440×900', 'image'], ['…/Reports/Q4-report.pdf', 'file'], ['Kickoff: Tuesday 10:00 · Room 4', 'text']];
     const TYPE = { text: 'doc.plaintext', link: 'link', file: 'doc', image: 'photo' };   // symbol per content type
     const item = (t, k, i) => `<button type="button" class="mrow" data-copy="${i}">${sym(TYPE[k] || 'doc.plaintext', 'mt')}<span class="mtx">${esc(t)}</span><span class="ok">${sym('checkmark.circle.fill', 'okg')}</span></button>`;
@@ -747,11 +749,11 @@
     function openCol(i) {
       const [n, c, col, icon, items] = COLS[i];
       browser.innerHTML = `<button type="button" class="b-back" data-bback>${sym('chevron.left', 'cv')}<span class="fold c-${col}">${sym(icon, 'mt')}</span><b>${esc(n)}</b><em>${c}</em></button>${items.map(([t, k], j) => item(t, k, `c${j}`)).join('')}<p class="b-foot">Open in History <b>⌘O</b></p>`;
-      main.hidden = true; browser.hidden = false; cap.textContent = `${n}: click an item to copy it.`;
+      main.hidden = true; browser.hidden = false; cap.textContent = L('{0}: click an item to copy it.', n);
       $('[data-bback]', browser).addEventListener('click', closeCol); wireCopy(browser);
     }
-    function closeCol() { browser.hidden = true; main.hidden = false; cap.textContent = 'Recent copies, pins and Collections, one click away.'; }
-    function copied(btn) { btn.classList.remove('is-copied'); void btn.offsetWidth; btn.classList.add('is-copied'); setTimeout(() => btn.classList.remove('is-copied'), 1100); cap.textContent = `Copied “${btn.querySelector('.mtx').textContent}”. The window stays open.`; }
+    function closeCol() { browser.hidden = true; main.hidden = false; cap.textContent = L('Recent copies, pins and Collections, one click away.'); }
+    function copied(btn) { btn.classList.remove('is-copied'); void btn.offsetWidth; btn.classList.add('is-copied'); setTimeout(() => btn.classList.remove('is-copied'), 1100); cap.textContent = L('Copied “{0}”. The window stays open.', btn.querySelector('.mtx').textContent); }
     function wireCopy(scope) { $$('[data-copy]', scope).forEach((b) => b.addEventListener('click', () => { stopAuto(); copied(b); })); }
     $$('[data-col]', root).forEach((b) => b.addEventListener('click', () => { stopAuto(); openCol(+b.dataset.col); }));
     $('[data-col-toggle]', root).addEventListener('click', (e) => { const b = e.currentTarget, x = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(x)); $('[data-cols]', root).hidden = !x; stopAuto(); });
@@ -794,16 +796,16 @@
     const root = $('[data-cs]'); if (!root) return;
     $$('[data-sym]', root).forEach((el) => { el.outerHTML = sym(el.dataset.sym, `sym ${el.className}`.trim()); });
     const demo = $('.cs-demo', root), list = $('[data-cs-list]', root), count = $('[data-cs-count]', root), out = $('[data-cs-out]', root), outL = $('[data-cs-out-l]', root), say = $('[data-cs-caption]', root), btns = $$('[data-cs-step]', root);
-    const SHOTS = [[1, '9:41:08 AM'], [2, '9:41:31 AM'], [3, '9:42:02 AM']];
+    const SHOTS = [[1, L('9:41:08 AM')], [2, L('9:41:31 AM')], [3, L('9:42:02 AM')]];
     const rowHTML = ([n, time], i, selected) => `<div class="csr${selected ? ' is-sel' : ''}"><span class="csr-n">${i + 1}</span><span class="csr-t">${shot(n)}</span><span class="csr-m"><b>${time}</b><small>1440 × 900</small></span>${sym('minus.circle', 'csr-x')}</div>`;
     const combined = () => `<span class="out-imgs is-combined">${[1, 3, 2].map(shot).join('')}</span>`;
     // "Copy Combined Image" (↩) puts the image on the clipboard and reports
     // "Combined image copied · Ready to paste with ⌘V". Nothing is pasted by the window itself.
     const STEPS = [
-      { rows: [0], label: 'Clipboard', out: () => shot(1), say: 'Take a screenshot as usual. On its own, it is simply on your clipboard, ready to paste.' },
-      { rows: [0, 1, 2], label: 'Clipboard', out: () => shot(3), say: 'Keep capturing. Each screenshot joins the Stack in order, and the originals stay in Clipboard History.' },
-      { rows: [0, 2, 1], sel: 1, label: 'Clipboard', out: () => shot(3), say: 'Review the order. Select a screenshot and move it with ⌥↑ or ⌥↓ (or drag it), or remove it.' },
-      { rows: [0, 2, 1], press: true, label: 'Clipboard', out: combined, done: true, say: 'Copy Combined Image (↩) puts one tall image on your clipboard, ready to paste anywhere with ⌘V. Or Copy Separately (⇧⌘C), Save… (⌘S) or Export Originals… (⇧⌘E).' }
+      { rows: [0], label: L('Clipboard'), out: () => shot(1), say: L('Take a screenshot as usual. On its own, it is simply on your clipboard, ready to paste.') },
+      { rows: [0, 1, 2], label: L('Clipboard'), out: () => shot(3), say: L('Keep capturing. Each screenshot joins the Stack in order, and the originals stay in Clipboard History.') },
+      { rows: [0, 2, 1], sel: 1, label: L('Clipboard'), out: () => shot(3), say: L('Review the order. Select a screenshot and move it with ⌥↑ or ⌥↓ (or drag it), or remove it.') },
+      { rows: [0, 2, 1], press: true, label: L('Clipboard'), out: combined, done: true, say: L('Copy Combined Image (↩) puts one tall image on your clipboard, ready to paste anywhere with ⌘V. Or Copy Separately (⇧⌘C), Save… (⌘S) or Export Originals… (⇧⌘E).') }
     ];
     /* automatic playback is instructional (≈16.5 s); a click on a step shows that step's finished state at once.
        [wait before this frame (ms), step, partial state] */
@@ -813,7 +815,7 @@
       [1800, 1, {}],
       [2200, 2, { rows: [0, 1, 2], sel: 2 }],                                               // Review    4.0 s: the original order first
       [1800, 2, {}],
-      [2200, 3, { press: true, label: 'Clipboard', out: () => shot(3), done: false }],      // Combine   5.0 s: the press, then the result
+      [2200, 3, { press: true, label: L('Clipboard'), out: () => shot(3), done: false }],      // Combine   5.0 s: the press, then the result
       [1000, 3, {}]
     ];
     const HOLD = 4000, PACE_K = root.dataset.csPace === 'quick' ? 0.55 : 1;   // the Capture Stack page plays a quicker pass
@@ -843,7 +845,7 @@
       step = k; const st = { ...STEPS[k], ...(partial || {}) };
       demo.dataset.step = k;
       renderRows(st.rows, st.sel);
-      count.textContent = `${st.rows.length} of 3 screenshots`;
+      count.textContent = L('{0} of 3 screenshots', st.rows.length);
       const outKey = `${k}:${st.rows.length}:${st.done ? 1 : 0}`;
       if (outL.textContent !== st.label || out.dataset.k !== outKey) { outL.textContent = st.label; out.innerHTML = st.out(); out.dataset.k = outKey; }
       say.textContent = st.say;
@@ -853,8 +855,8 @@
       if (focus) btns[k].focus();
     }
     function bar() {
-      const m = mode === 'playing' ? 'pause' : mode === 'paused' ? 'play' : 'replay', word = { pause: 'Pause', play: 'Resume', replay: 'Replay' }[m];
-      play.innerHTML = `${ICON[m]}<span>${word}</span>`; play.setAttribute('aria-label', `${word} the Capture Stack demo`);
+      const m = mode === 'playing' ? 'pause' : mode === 'paused' ? 'play' : 'replay', word = { pause: L('Pause'), play: L('Resume'), replay: L('Replay') }[m];
+      play.innerHTML = `${ICON[m]}<span>${word}</span>`; play.setAttribute('aria-label', m === 'pause' ? L('Pause the {0} demo', 'Capture Stack') : m === 'play' ? L('Resume the {0} demo', 'Capture Stack') : L('Replay the {0} demo', 'Capture Stack'));
     }
     function tick() {
       clearTimeout(timer);

@@ -1,0 +1,79 @@
+// Website localization (English default, Deutsch /de/, עברית /he/): build current, SEO metadata, links, product claims.
+// Run: node tests/i18n.test.js   (also runs python3 tools/i18n_build.py --check)
+'use strict';
+const fs = require('fs'), path = require('path'), assert = require('assert'), { execFileSync } = require('child_process');
+const root = path.join(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+const cfg = JSON.parse(read('i18n/languages.json'));
+let n = 0; const ok = (name, cond) => { assert.ok(cond, name); n += 1; console.log('PASS  ' + name); };
+const SITE = cfg.site, LANGS = cfg.languages, PAGES = cfg.pages;
+const url = (l, p) => `${SITE}/${l.path}${p === 'index.html' ? '' : p}`;
+const attr = (html, re) => [...html.matchAll(re)].map((m) => m[1]);
+
+// 1. catalogs complete, markup intact, generated files current
+let check = '';
+try { check = execFileSync('python3', [path.join(root, 'tools/i18n_build.py'), '--check'], { encoding: 'utf8' }); } catch (e) { check = e.stdout + e.stderr; }
+ok('i18n build: every string translated, markup and placeholders intact, generated pages current', /PASS i18n build is complete and current/.test(check));
+
+// 2. every localized page: lang/dir, canonical, hreflang (reciprocal, with x-default), og:url/og:locale, translated title/description
+for (const l of LANGS) for (const p of PAGES) {
+  const f = l.path + p, h = read(f), en = read(p);
+  const tag = `${l.code}/${p}`;
+  assert.ok(new RegExp(`<html lang="${l.hreflang}"`).test(h) && (l.code === cfg.default || h.includes(`dir="${l.dir}"`)), tag + ' lang/dir');
+  assert.deepStrictEqual(attr(h, /<link rel="canonical" href="([^"]+)"/g), [url(l, p)], tag + ' canonical');
+  const alts = Object.fromEntries([...h.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => [m[1], m[2]]));
+  assert.deepStrictEqual(alts, { ...Object.fromEntries(LANGS.map((x) => [x.hreflang, url(x, p)])), 'x-default': url(LANGS[0], p) }, tag + ' hreflang');
+  assert.ok(h.includes(`<meta property="og:url" content="${url(l, p)}">`) && h.includes(`<meta property="og:locale" content="${l.ogLocale}">`), tag + ' og:url/og:locale');
+  if (l.code !== cfg.default) {
+    const t = (s) => (s.match(/<title>([^<]*)<\/title>/) || [])[1], d = (s) => (s.match(/<meta name="description" content="([^"]*)"/) || [])[1];
+    assert.ok(t(h) && t(h) !== t(en) && d(h) && d(h) !== d(en), tag + ' localized title and description');
+    assert.ok(h.includes(`../i18n/${l.code}.js`) && h.includes('../i18n.js'), tag + ' loads its catalog');
+    // every relative URL resolves to an existing file (pages next to it, assets one level up)
+    for (const u of attr(h, /\s(?:href|src|poster)="([^"#?][^"]*)"/g).filter((u) => !/^[a-z]+:/.test(u))) {
+      const file = path.join(root, l.path, u.split(/[?#]/)[0]);
+      assert.ok(fs.existsSync(file), `${tag}: broken link ${u}`);
+    }
+  }
+  // the switch links to the same page in every language, marks the current one, names languages natively
+  const sw = (h.match(/<details class="lang-switch"[\s\S]*?<\/details>/) || [''])[0];
+  for (const x of LANGS) assert.ok(sw.includes(`hreflang="${x.hreflang}" lang="${x.hreflang}" data-lang="${x.code}"`) && sw.includes(`>${x.name}<`), tag + ' switch entry ' + x.code);
+  assert.ok((sw.match(/aria-current="true"/g) || []).length === 1 && new RegExp(`data-lang="${l.code}" aria-current="true"`).test(sw), tag + ' switch current');
+}
+ok(`${LANGS.length * PAGES.length} pages: lang/dir, canonical, reciprocal hreflang + x-default, Open Graph locale, language switch`, true);
+ok('localized pages: translated titles/descriptions and no broken relative links', true);
+
+// 3. English pages also link every page (relative links exist)
+for (const p of PAGES) for (const u of attr(read(p), /\s(?:href|src|poster)="([^"#?][^"]*)"/g).filter((u) => !/^[a-z]+:/.test(u)))
+  assert.ok(fs.existsSync(path.join(root, u.split(/[?#]/)[0])), `${p}: broken link ${u}`);
+ok('English pages: no broken relative links', true);
+
+// 4. sitemap lists every page in every language with alternates
+const sm = read('sitemap.xml');
+ok('sitemap: one <url> per page and language, each with all hreflang alternates + x-default',
+  (sm.match(/<url>/g) || []).length === LANGS.length * PAGES.length && (sm.match(/hreflang="x-default"/g) || []).length === LANGS.length * PAGES.length
+  && LANGS.every((l) => PAGES.every((p) => sm.includes(`<loc>${url(l, p)}</loc>`))));
+ok('robots.txt points to the sitemap', /Sitemap: https:\/\/cliptika\.app\/sitemap\.xml/.test(read('robots.txt')));
+
+// 5. product claims (0.7.0): languages, requirement, Free/Pro limits, OCR honesty, no prices or invented store links
+const all = (l) => PAGES.map((p) => read(l.path + p)).join('\n');
+const [en, de, he] = LANGS.map(all);
+ok('no page still says the app is only "English and Hebrew"', !/English and Hebrew(?! ·)/.test(en.replace(/Hebrew and English/g, '')) && !/English and Hebrew</.test(en));
+ok('interface languages named: English, German, Hebrew (en/de/he)', /English, German and Hebrew/.test(en) && /Deutsch, Englisch und Hebräisch/.test(de) && /עברית, אנגלית וגרמנית/.test(he));
+ok('macOS 15 or later stated in every language (no 14.6)', /macOS 15 or later/.test(en) && /macOS 15 oder neuer/.test(de) && /macOS 15 ואילך/.test(he) && !/macOS 14\.6/.test(en + de + he));
+ok('Apple silicon and Intel on the support page', [read('support.html'), read('de/support.html'), read('he/support.html')].every((s) => /Apple [Ss]ilicon/.test(s) && /Intel/.test(s)));
+ok('Extract Text: Hebrew is not claimed (support says it is not recognized, in every language)',
+  /not Hebrew text/.test(read('support.html')) && /keinen hebräischen Text/.test(read('de/support.html')) && /לא טקסט בעברית/.test(read('he/support.html')));
+ok('Capture Stack 3 Free / 10 Pro in every language', /up to 3 images/.test(en) && /bis zu 3 Bilder/.test(de) && /עד 3 תמונות/.test(he) && /Up to 10/.test(en) && /Bis zu 10/.test(de) && /עד 10/.test(he));
+ok('Organize Folder 3 free runs and 3 Free templates in every language', /3 organizing runs/.test(en) && /3 Aufräumdurchläufe/.test(de) && /3 סידורים/.test(he) && /3 Text Templates/.test(en) && /3 Textvorlagen/.test(de) && /3 תבניות טקסט/.test(he));
+ok('one-time Lifetime purchase, no subscription, in every language', /no subscription/.test(en) && /kein Abo/.test(de) && /בלי מנוי/.test(he));
+ok('no prices and no App Store links invented', !/[$€₪]\s?\d|\d\s?[$€₪]|apps\.apple\.com|itunes\.apple\.com/.test(en + de + he));
+
+// 6. analytics loader unchanged and present on every page; deploy includes the localized site
+for (const l of LANGS) for (const p of PAGES) {
+  const h = read(l.path + p), up = l.path ? '../' : '';
+  assert.ok(h.includes(`src="${up}analytics-config.js"`) && h.includes(`src="${up}analytics.js"`), `${l.code}/${p} analytics loader`);
+}
+ok('analytics loader (unchanged) on every page; no new tracking', !/umami/i.test(read('i18n.js')) && !/data-umami/.test(de + he));
+const yml = read('.github/workflows/pages.yml');
+ok('deploy copies the localized folders, catalogs and runtime', ['i18n.js', 'i18n.css', 'de', 'he', 'i18n/de.js', 'i18n/he.js'].every((f) => yml.includes(f)));
+console.log(`=== localization: ${n} checks passed ===`);

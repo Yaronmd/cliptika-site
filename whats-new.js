@@ -1,6 +1,8 @@
 // Static, local demos for whats-new.html. Sample data only: never reads the clipboard, files or anything on the device.
 (function () {
   "use strict";
+  var L = window.CLIPTIKA_L || function (t) { return t; };   // i18n.js
+  var LOC = document.documentElement.lang === "en" ? undefined : document.documentElement.lang;   // localized pages: their own date format
   function pad(n) { return String(n).padStart(2, "0"); }
   function fakeUUID() { // deterministic per page load, for display only
     var h = "8f3c2a1e9b7d4c6fa2e15b0c7d9e3f41";
@@ -10,11 +12,11 @@
   function expand(s) {
     var d = new Date();
     var map = {
-      date: d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }),
-      time: d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }),
-      datetime: d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) + ", " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }),
+      date: d.toLocaleDateString(LOC, { year: "numeric", month: "short", day: "numeric" }),
+      time: d.toLocaleTimeString(LOC, { hour: "numeric", minute: "2-digit" }),
+      datetime: d.toLocaleDateString(LOC, { year: "numeric", month: "short", day: "numeric" }) + ", " + d.toLocaleTimeString(LOC, { hour: "numeric", minute: "2-digit" }),
       uuid: fakeUUID(),
-      clipboard: "(your clipboard text)"
+      clipboard: L("(your clipboard text)")
     };
     return s.replace(/\\\{\{/g, "\u0000").replace(/\{\{\s*([a-z]+)\s*\}\}/gi, function (m, k) {
       k = k.toLowerCase(); return Object.prototype.hasOwnProperty.call(map, k) ? map[k] : m;
@@ -26,8 +28,8 @@
   if (org) {
     var list = org.querySelector("[data-wn-files]");
     var before = ["Invoice March.pdf", "IMG_2041.heic", "notes.txt", "Screenshot 2026-11-20 at 10.12.04.png", "report.docx", "archive.zip"];
-    var after = [["PDFs", ["Invoice March.pdf"]], ["Images", ["IMG_2041.heic"]], ["Screenshots", ["Screenshot 2026-11-20 at 10.12.04.png"]],
-                 ["Text", ["notes.txt"]], ["Documents", ["report.docx"]], ["Archives", ["archive.zip"]]];
+    var after = [[L("PDFs"), ["Invoice March.pdf"]], [L("Images"), ["IMG_2041.heic"]], [L("Screenshots"), ["Screenshot 2026-11-20 at 10.12.04.png"]],
+                 [L("Text"), ["notes.txt"]], [L("Documents"), ["report.docx"]], [L("Archives"), ["archive.zip"]]];
     var render = function (state) {
       list.innerHTML = "";
       if (state === "before") before.forEach(function (n) { var li = document.createElement("li"); li.textContent = n; list.appendChild(li); });
@@ -44,7 +46,7 @@
   var dest = document.querySelector("[data-wn-dest]");
   if (dest) {
     var dl = dest.querySelector("[data-wn-dest-list]");
-    var orders = { chat: ["Clean URL", "Copy Markdown Link", "Generate GET Request ›", "URL Encode"], code: ["Generate GET Request ›", "URL Encode", "Clean URL", "Copy Markdown Link"] };
+    var orders = { chat: [L("Clean URL"), L("Copy Markdown Link"), L("Generate GET Request ›"), L("URL Encode")], code: [L("Generate GET Request ›"), L("URL Encode"), L("Clean URL"), L("Copy Markdown Link")] };
     var show = function (app) {
       dl.innerHTML = ""; orders[app].forEach(function (n) { var li = document.createElement("li"); li.textContent = n; dl.appendChild(li); });
       dest.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.app === app)); });

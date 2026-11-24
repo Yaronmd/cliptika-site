@@ -4,6 +4,7 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = ["index.html", "smart-paste.html", "lens.html", "capture-stack.html", "organize-folder.html", "whats-new.html", "privacy.html", "support.html"]
+PAGES += [f"{lang}/{p}" for lang in ("de", "he") for p in PAGES]   # localized pages load the same loader from ../
 PLACEMENTS = {"hero", "navigation", "pricing", "footer"}
 
 class Audit(HTMLParser):
@@ -21,9 +22,10 @@ count = 0
 for page in PAGES:
     parser = Audit()
     parser.feed((ROOT / page).read_text())
-    assert parser.scripts.count("analytics-config.js") == 1, page
-    assert parser.scripts.count("analytics.js") == 1, page
-    assert parser.scripts.index("analytics-config.js") < parser.scripts.index("analytics.js"), page
+    up = "../" if "/" in page else ""
+    assert parser.scripts.count(up + "analytics-config.js") == 1, page
+    assert parser.scripts.count(up + "analytics.js") == 1, page
+    assert parser.scripts.index(up + "analytics-config.js") < parser.scripts.index(up + "analytics.js"), page
     for link in parser.links:
         assert link.get("data-umami-event") == "app_store_click", (page, link)
         assert link.get("data-umami-event-placement") in PLACEMENTS, (page, link)

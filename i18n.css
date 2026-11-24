@@ -1,0 +1,58 @@
+/* Cliptika site: language switch, right-to-left (עברית) and long-word (Deutsch) adjustments. Loaded on every page after the
+   page styles; nothing here changes the English layout except adding the compact language switch to the header. */
+
+/* ---------- language switch (header) ---------- */
+.lang-switch{position:relative;flex:none;margin-inline-start:2px}
+.lang-switch>summary{list-style:none;display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 9px;border-radius:9px;color:var(--text2);font-size:12.5px;font-weight:650;letter-spacing:.02em;cursor:pointer;user-select:none}
+.lang-switch>summary::-webkit-details-marker{display:none}
+.lang-switch>summary:hover,.lang-switch[open]>summary{background:var(--accent-soft);color:var(--text)}
+.lang-switch>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ls-globe{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4}
+.ls-menu{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:20;min-width:168px;margin:0;padding:6px;list-style:none;border:1px solid var(--border);border-radius:12px;background:var(--surface);box-shadow:0 16px 36px rgba(0,0,0,.14)}
+.ls-menu a{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:40px;padding:0 10px;border-radius:8px;color:var(--text);font-size:14px;font-weight:600;text-decoration:none}
+.ls-menu a:hover,.ls-menu a:focus-visible{background:var(--accent-soft);outline:none}
+.ls-menu a[aria-current=true]{color:var(--accent)}
+.ls-menu a[aria-current=true]::after{content:"✓";font-size:13px}
+.ls-code{display:none}
+@media(max-width:760px){
+  .site-header .lang-switch{margin-inline-start:auto}
+  .site-header .lang-switch+.download{margin-left:0;margin-inline-start:0}
+  .lang-switch>summary{min-height:44px;padding:0 8px}
+  .ls-menu{position:fixed;inset-inline-end:8px;top:64px}
+}
+@media(max-width:360px){.lang-switch .ls-cur{display:none}}
+
+/* ---------- Deutsch: long compounds wrap instead of overflowing ---------- */
+:lang(de) h1,:lang(de) h2,:lang(de) h3,:lang(de) .plan li,:lang(de) .mf-t small,:lang(de) .step-t strong{overflow-wrap:break-word}
+:lang(de) .org-folders li span,:lang(de) .og-n{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+:lang(de) .hm-bar span,:lang(de) .hm-bar b{white-space:nowrap}
+:lang(de) .download{white-space:nowrap}
+
+/* ---------- עברית: right-to-left page, left-to-right technical content ---------- */
+/* Shortcuts, code, paths and URLs keep their own order inside Hebrew sentences */
+[dir=rtl] kbd,[dir=rtl] code,[dir=rtl] .ba-url,[dir=rtl] .mono{unicode-bidi:isolate;direction:ltr}
+/* The simulated Mac windows (menu bar, Smart Paste and Lens panels, Capture Stack, Organize Folder, Finder) are product
+   illustrations: they keep the app's left-to-right geometry and only their labels are translated. */
+[dir=rtl] .hero-mb,[dir=rtl] .sc-stage,[dir=rtl] .cs-demo,[dir=rtl] .org-ba,[dir=rtl] .org-inline,[dir=rtl] [data-org-win],
+[dir=rtl] .m-ba .mba-card,[dir=rtl] .xps-viz,[dir=rtl] .wn-demo{direction:ltr}
+[dir=rtl] .hero-mb .hm-cap,[dir=rtl] .hero-mb .hm-mini-cap{direction:rtl}
+/* header: brand at the start (right), links and actions toward the end (left) */
+[dir=rtl] .nav-links{margin-left:0;margin-right:auto}
+@media(max-width:760px){
+  [dir=rtl] .site-header .download{margin-left:0}
+  [dir=rtl] .menu-btn{margin-left:0;margin-right:-13px}
+  [dir=rtl] .mnav{left:auto;right:8px}
+}
+/* skip link: hidden off the end of the line in RTL too (a negative left offset would widen an RTL page) */
+[dir=rtl] .skip{left:auto;right:-999px;border-radius:0 0 0 8px}
+[dir=rtl] .skip:focus{right:0}
+/* page text in RTL: bullets, gaps and separators move to the start (right) side */
+[dir=rtl] .plan li,[dir=rtl] .feature-points li{padding-left:0;padding-right:16px}
+[dir=rtl] .plan li:before,[dir=rtl] .feature-points li:before{left:auto;right:0}
+[dir=rtl] .xp-page .xp-group ul,[dir=rtl] .mp-card ul{padding-left:0;padding-right:18px}
+[dir=rtl] .pro{margin-left:0;margin-right:2px}
+[dir=rtl] .ic{margin-right:0;margin-left:4px}
+[dir=rtl] .sc-id kbd,[dir=rtl] .mm-list h3 kbd{margin-left:0;margin-right:4px}
+[dir=rtl] .cs-fine .sc-tag,[dir=rtl] .m-note .sc-tag,[dir=rtl] .xp-page .xp-note .sc-tag,[dir=rtl] .xp-page .xps-fine .sc-tag,[dir=rtl] .real-rec::before{margin-right:0;margin-left:6px}
+[dir=rtl] .cs-steps button{text-align:right}
+[dir=rtl] .org-cta::after{transform:rotate(135deg);margin-left:0;margin-right:2px}

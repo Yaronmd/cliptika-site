@@ -38,7 +38,7 @@ ok('labelled as an interactive demo with sample files only', page.includes('Inte
 ok('Free/Pro copy matches the app (3 runs, previews free, only real runs count, Pro unlimited + rules)',
    page.includes('3 organizing runs') && page.includes('Unlimited previews') && page.includes('nothing to move doesn’t') && page.includes('Unlimited organizing runs') && page.includes('extension, name, age or size'));
 ok('preview copy matches the app: Files to organize, N files moving, renamed safely, existing files collapsed',
-   js.includes("Files to organize") && js.includes("' files moving'") && js.includes("'renamed safely'") && js.includes('<details class="og-have">') && !js.includes('og-have" open'));
+   js.includes("Files to organize") && js.includes("L('{0} files moving'") && js.includes("L('renamed safely')") && js.includes('<details class="og-have">') && !js.includes('og-have" open'));
 ok('phones: comfortable touch targets and bounded lists', /max-width:760px[\s\S]*min-height:36px/.test(fs.readFileSync(path.join(root, 'organize.css'), 'utf8'))
    && /\.og-body\{max-height:420px\}/.test(fs.readFileSync(path.join(root, 'organize.css'), 'utf8')));
 ok('no em dashes in the demo or the new page copy (titles excepted)', !/—/.test(js.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')) && !/—/.test(page.replace(/<title>.*?<\/title>|<meta[^>]*>|<link[^>]*>/g, '')));

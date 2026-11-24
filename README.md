@@ -34,3 +34,15 @@ Run `python3 tools/serve-local.py` and open http://localhost:4872/. It sends `Ca
 `Clear-Site-Data: "cache"` to pages and listens on both 127.0.0.1 and ::1. Plain `python3 -m http.server` sends no cache
 rule, so a browser keeps reusing a stored homepage (and its old demo script) on Enter, links, Back and Forward without
 asking the server; with this server, the first page request that reaches it (one reload) clears those stored copies.
+
+## Localization (English default, Deutsch, עברית)
+
+English pages in the site root are the source. `python3 tools/i18n_build.py` generates `de/*.html` and `he/*.html` (lang/dir,
+translated text and attributes, `../` asset paths, canonical, hreflang + x-default, Open Graph locale), the language switch in
+every header, `i18n/<lang>.js` (strings the demo scripts use through `window.CLIPTIKA_L`) and `sitemap.xml`. Translations live in
+`i18n/de.json` and `i18n/he.json`, keyed by the English text; after editing an English page run
+`python3 tools/i18n_build.py --missing de` (and `he`) for new keys, translate, then build. Never edit `de/` or `he/` by hand.
+`python3 tools/i18n_build.py --check` (run by `node tests/i18n.test.js`) fails on a missing translation, changed markup or a stale
+generated file. A language choice is remembered in localStorage (`cliptika.lang`) and applied only on the unprefixed English
+URLs; `i18n.css` holds the switch, RTL and German long-word rules. To add a language: add it to `i18n/languages.json`, create
+its catalog, build, and add its folder to the Pages workflow. App Store metadata drafts: `marketing/app-store-0.7.0/` (not deployed).

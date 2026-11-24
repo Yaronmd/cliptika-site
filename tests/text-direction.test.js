@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path'), assert = require('assert'), vm
 const root = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 let n = 0; const ok = (name, cond) => { assert.ok(cond, name); n += 1; console.log('PASS  ' + name); };
-const index = read('index.html'), sp = read('smart-paste.html'), js = read('showcase.js'), css = read('showcase.css'), wn = read('whats-new.html');
+const index = read('index.html'), sp = read('smart-paste.html'), js = read('showcase.js').replace(/\bL\('((?:[^'\\]|\\.)*)'\)/g, "'$1'"),   /* i18n: L('…') wraps the same English labels */ css = read('showcase.css'), wn = read('whats-new.html');
 const pages = read('.github/workflows/pages.yml'), deployed = pages.split('cp ')[1].split('\n')[0];
 const between = (s, a, b) => { const i = s.indexOf(a); return i < 0 ? '' : s.slice(i, s.indexOf(b, i + a.length)); };
 const lines = js.split('\n');
@@ -63,7 +63,7 @@ ok('no universal-compatibility promise', !/\b(every app|all apps|any app|works e
 ok("What's New: Fix Text Direction stays Free", /id="fix-text-direction"><h2>Fix Text Direction<\/h2>[\s\S]*?<p class="wn-plan"><span>Free<\/span><\/p>/.test(wn));
 
 // ---- desktop Organize Folder: Before → After always visible (computed by the real planner), full demo in the same card
-const ho = read('home-organize.js'), ocss = read('organize.css'), org = require(path.join(root, 'organize.js'));
+const ho = read('home-organize.js').replace(/\bL\('((?:[^'\\]|\\.)*)'\)/g, "'$1'"), ocss = read('organize.css'), org = require(path.join(root, 'organize.js'));
 ok('section keeps the approved headline and copy; primary button is a link to the page (no-JS / phones) controlling the in-card demo', /<h3 id="org-band-h">Messy folder\? Organized in seconds\.<\/h3>/.test(orgSec)
    && /<p>Preview every move, organize your files in one click, and undo when you need to\.<\/p>/.test(orgSec)
    && /<a class="org-cta" href="organize-folder\.html" data-org-expand aria-expanded="false" aria-controls="org-inline"><span data-org-cta-label>Try the interactive demo<\/span><\/a>/.test(orgSec));
