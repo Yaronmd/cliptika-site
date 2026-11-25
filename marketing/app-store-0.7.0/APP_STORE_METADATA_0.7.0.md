@@ -141,26 +141,26 @@ Cliptika
 
 #### de · Subtitle
 ```
-Zwischenablage mit Köpfchen
+Die smarte Zwischenablage
 ```
 Alternative: `Verlauf & Smart Paste am Mac`.
 
 #### de · Promotional text
 ```
-Neu in 0.7: Ordner aufräumen mit Widerrufen, Textvorlagen, Bildschirmfotos direkt in die Zwischenablage – und Cliptika jetzt auf Deutsch. Für immer kostenlos.
+Neu in 0.7: Ordner aufräumen, Textvorlagen und Bildschirmfotos direkt in die Zwischenablage. Und Cliptika spricht jetzt Deutsch. Kostenlos nutzbar, Pro einmalig.
 ```
 
 #### de · Keywords
 ```
 verlauf,einsetzen,kopieren,bildschirmfoto,vorlagen,ordner,ocr,json,url,menüleiste,clipboard,text
 ```
-Not repeated: cliptika, zwischenablage, köpfchen. "clipboard" kept for German users who search in English.
+Not repeated: cliptika, smarte, zwischenablage. "clipboard" kept for German users who search in English.
 
 #### de · Description
 ```
 Einmal kopieren. Wiederfinden. Richtig einsetzen.
 
-Cliptika ist eine schnelle, native App für die Menüleiste Ihres Mac. Sie merkt sich, was Sie kopieren, zeigt beim Einsetzen genau die passenden Aktionen und bringt Alltagsaufgaben auf einen Kurzbefehl. Alles bleibt auf Ihrem Mac.
+Cliptika sitzt in der Menüleiste Ihres Mac. Die App merkt sich, was Sie kopieren, zeigt beim Einsetzen nur die passenden Aktionen und legt Alltagsaufgaben auf einen Kurzbefehl. Ihre Daten bleiben auf Ihrem Mac.
 
 VERLAUF DER ZWISCHENABLAGE
 • Alles wiederfinden, was Sie kopiert haben: Verlauf durchsuchen und nach Zeit, Typ und App filtern.
@@ -184,12 +184,12 @@ BILDSCHIRMFOTOS
 • Capture Stack sammelt mehrere Bildschirmfotos und kopiert sie als ein Bild oder einzeln.
 • Der Bildschirmfoto-Import übernimmt Bildschirmfotos, die macOS sichert (⌘⇧3, ⌘⇧4, ⌘⇧5), in Ihren Verlauf.
 
-FÜR IMMER KOSTENLOS, PRO FÜRS LEBEN
-Cliptika Free ist ein vollständiges Werkzeug für jeden Tag, ohne Zeitlimit: Verlauf (30 Tage oder 500 MB), Angeheftetes, 3 Sammlungen, Smart-Paste-Aktionen für Text und Links, Lens, beide Bildschirmfoto-Arten, Capture Stacks mit bis zu 3 Bildern, 3 Textvorlagen und 3 Aufräumdurchläufe.
+FREE UND LIFETIME PRO
+Cliptika Free ist dauerhaft kostenlos und ohne Zeitlimit: Verlauf (30 Tage oder 500 MB), Angeheftetes, 3 Sammlungen, Smart-Paste-Aktionen für Text und Links, Lens, beide Bildschirmfoto-Arten, Capture Stacks mit bis zu 3 Bildern, 3 Textvorlagen und 3 Aufräumdurchläufe.
 
 Cliptika Pro ist ein einmaliger Lifetime-Kauf. Kein Abo. Pro bietet zusätzlich Text extrahieren, Übersetzen, JSON- und Bildaktionen, eine eigene Aufbewahrungsdauer für den Verlauf, unbegrenzt Angeheftetes, Sammlungen und Vorlagen, Capture Stacks mit bis zu 10 Bildern, unbegrenztes Aufräumen mit eigenen Regeln und weitere Bildschirmfoto-Ordner. Text extrahieren, Übersetzen, JSON- und Bildaktionen können Sie je 3-mal kostenlos ausprobieren.
 
-DATENSCHUTZ VON ANFANG AN
+DATENSCHUTZ
 • Kein Konto, keine Analyse, keine Werbung.
 • Verlauf und Bildschirmfotos werden auf Ihrem Mac gespeichert.
 • Berechtigungen sind optional und werden nur von den Funktionen genutzt, die sie brauchen.
@@ -220,13 +220,13 @@ Cliptika
 
 #### he · Subtitle
 ```
-לוח העתקה חכם ל-Mac
+לוח העתקה חכם ל-⁠Mac
 ```
 Alternative: `היסטוריית לוח והדבקה חכמה`.
 
 #### he · Promotional text
 ```
-חדש ב-0.7: סידור תיקייה עם ביטול, תבניות טקסט, צילומי מסך ישר ללוח, תיקון כיוון טקסט בעברית ואנגלית – ו-Cliptika עכשיו בעברית. חינם לתמיד.
+חדש ב-⁠0.7: סידור תיקיות, תבניות טקסט, צילומי מסך ישר ללוח ותיקון כיוון לטקסט מעורב. ו-⁠Cliptika מדברת עכשיו עברית. חינם, עם Pro בתשלום חד-פעמי.
 ```
 
 #### he · Keywords
@@ -240,22 +240,22 @@ Not repeated: cliptika, לוח, חכם, mac.
 ```
 מעתיקים פעם אחת. מוצאים שוב. מדביקים נכון.
 
-Cliptika היא אפליקציית לוח העתקה מהירה ומקורית ל-Mac, שגרה בשורת התפריטים. היא זוכרת מה העתקתם, מאפשרת לתקן טקסט לפני ההדבקה ומביאה פעולות יומיומיות למרחק קיצור מקשים אחד. הכול נשאר ב-Mac שלכם.
+Cliptika נמצאת בשורת התפריטים של ה-⁠Mac. היא זוכרת מה העתקתם, מאפשרת לתקן טקסט לפני ההדבקה ומביאה פעולות יומיומיות לקיצור מקשים אחד. הנתונים שלכם נשארים ב-⁠Mac.
 
 היסטוריית הלוח
 • מוצאים כל דבר שהעתקתם: חיפוש בהיסטוריה וסינון לפי זמן, סוג ואפליקציה.
 • מצמידים את מה שחוזר, ומקבצים פריטים קשורים באוספים עם סמלים וצבעים.
 • פריטים מוסתרים ותבניות נפוצות של סיסמאות מדולגים.
 
-SMART PASTE ‏(⌥V)
-מעתיקים כל דבר, לוחצים ⌥V ורואים רק את הפעולות שמתאימות, עם תצוגה מקדימה:
-• ניקוי URL מסיר פרמטרי מעקב כמו utm_ ו-fbclid. וגם קישור Markdown, קידוד URL ועוד.
+SMART PASTE ‏(‎⌥V)
+מעתיקים כל דבר, לוחצים ‎⌥V ורואים רק את הפעולות שמתאימות, עם תצוגה מקדימה:
+• ניקוי URL מסיר פרמטרי מעקב כמו utm_ ו-⁠fbclid. וגם קישור Markdown, קידוד URL ועוד.
 • קיצוץ, מיון והסרת שורות כפולות; שינוי אותיות וסגנון שמות.
-• תיקון פריסת מקלדת לטקסט שהוקלד בשפה הלא נכונה – akuo nv bang הופך ל„שלום מה נשמע”.
+• תיקון פריסת מקלדת לטקסט שהוקלד בשפה הלא נכונה: "akuo nv bang" הופך ל"שלום מה נשמע".
 • תיקון כיוון טקסט: הודעה בעברית שמתחילה במילה באנגלית מודבקת כמו שכתבתם, בלי לגעת בקוד או בקישורים.
 • הצעות לפי האפליקציה שאליה מדביקים: ניקוי URL בצ׳אט, camelCase בעורך קוד.
 
-CLIPTIKA LENS ‏(⌥A)
+CLIPTIKA LENS ‏(‎⌥A)
 פעולות יומיומיות במקום שבו אתם עובדים: הוספת תאריך, UUID או תבנית טקסט שמורה, העתקת נתיב של קובץ, פתיחת Terminal בתיקייה.
 • סידור תיקייה: ממיינים תיקייה עמוסה לפי סוג, חודש או שנה. רואים מראש כל העברה; קבצים רק מועברים, אף פעם לא מוחלפים או נמחקים, וביטול מחזיר הכול.
 • מהלוח לקובץ: שומרים טקסט, JSON או תמונה שהעתקתם כקובץ.
@@ -263,16 +263,16 @@ CLIPTIKA LENS ‏(⌥A)
 צילומי מסך
 • צילום אזור נבחר וצילום מסך מלא נכנסים ישר ללוח. בחינם וללא הגבלה.
 • Capture Stack אוסף כמה צילומי מסך ומעתיק אותם כתמונה אחת או אחד אחד.
-• ייבוא צילומי מסך מכניס להיסטוריה את צילומי המסך ש-macOS שומר (⌘⇧3, ⌘⇧4, ⌘⇧5).
+• ייבוא צילומי מסך מכניס להיסטוריה את צילומי המסך ש-⁠macOS שומר (‎⌘⇧3, ‎⌘⇧4, ‎⌘⇧5).
 
-חינם לתמיד, Pro לכל החיים
-Cliptika Free היא כלי יומיומי שלם בלי הגבלת זמן: היסטוריה (30 יום או 500MB), פריטים מוצמדים, 3 אוספים, פעולות Smart Paste לטקסט ולקישורים, Lens, שני סוגי צילומי המסך, Capture Stacks של עד 3 תמונות, 3 תבניות טקסט ו-3 סידורי תיקייה.
+FREE ו-⁠PRO לכל החיים
+Cliptika Free חינמית ובלי הגבלת זמן: היסטוריה (30 יום או 500MB), פריטים מוצמדים, 3 אוספים, פעולות Smart Paste לטקסט ולקישורים, Lens, שני סוגי צילומי המסך, Capture Stacks של עד 3 תמונות, 3 תבניות טקסט ו-⁠3 סידורי תיקייה.
 
 Cliptika Pro היא רכישה חד-פעמית לכל החיים. בלי מנוי. Pro מוסיפה חילוץ טקסט, תרגום, פעולות JSON ותמונות, משך שמירה מותאם להיסטוריה, פריטים מוצמדים, אוספים ותבניות ללא הגבלה, Capture Stacks של עד 10 תמונות, סידור תיקייה ללא הגבלה עם כללים משלכם ותיקיות צילומי מסך נוספות. אפשר לנסות חילוץ טקסט, תרגום ופעולות JSON ותמונות 3 פעמים כל אחת בחינם. חילוץ טקסט מזהה אנגלית, גרמנית ושפות רבות נוספות, אבל לא עברית.
 
-פרטיות מהיסוד
+פרטיות
 • בלי חשבון, בלי אנליטיקה, בלי פרסומות.
-• היסטוריית הלוח וצילומי המסך נשמרים ב-Mac שלכם.
+• היסטוריית הלוח וצילומי המסך נשמרים ב-⁠Mac שלכם.
 • ההרשאות אופציונליות ומשמשות רק את התכונות שצריכות אותן.
 
 זמינה בעברית, באנגלית ובגרמנית. נדרש macOS 15 ואילך.
@@ -281,7 +281,7 @@ Cliptika Pro היא רכישה חד-פעמית לכל החיים. בלי מנו�
 #### he · What's New in 0.7.0
 ```
 ‏Cliptika 0.7 מביאה כלים חדשים שחוסכים זמן ושתי שפות חדשות:
-• צילומי מסך ישר ללוח: צילום אזור נבחר וצילום מסך מלא בחינם וללא הגבלה. ממשיכים עם ⌘⇧3/4/5? ייבוא צילומי מסך מכניס גם אותם.
+• צילומי מסך ישר ללוח: צילום אזור נבחר וצילום מסך מלא בחינם וללא הגבלה. ממשיכים עם ‎⌘⇧3/4/5? ייבוא צילומי מסך מכניס גם אותם.
 • סידור תיקייה: מסדרים תיקייה לפי סוג או תאריך, עם תצוגה מקדימה מלאה, העברה בטוחה וביטול.
 • מהלוח לקובץ: שומרים טקסט, JSON או תמונה שהעתקתם כקובץ.
 • תבניות טקסט: טקסט לשימוש חוזר עם תאריך, UUID או תוכן הלוח.
@@ -289,7 +289,7 @@ Cliptika Pro היא רכישה חד-פעמית לכל החיים. בלי מנו�
 • הצעות Smart Paste לפי האפליקציה שאליה מדביקים, וסמלים וצבעים חדשים לאוספים.
 • ‏Cliptika מדברת עכשיו עברית וגרמנית.
 ```
-The leading U+200F (RLM) keeps lines that start with "Cliptika" right-aligned in RTL readers; it is invisible.
+The leading U+200F (RLM) keeps lines that start with "Cliptika" right-aligned in RTL readers. Invisible U+200E marks keep ⌘/⌥ shortcuts in reading order, and U+2060 keeps "ב-Mac" on one line. Paste the block as is.
 
 ---
 
@@ -324,13 +324,13 @@ Templates/Organize. The headline/caption text of every reused image was checked 
 | 1 | Copy once. Find it again. Paste it right. | Einmal kopieren. Wiederfinden. Richtig einsetzen. | מעתיקים פעם אחת. מוצאים שוב. מדביקים נכון. |
 | 2 | Fix it before you paste. | Korrigieren, bevor Sie einsetzen. | מתקנים לפני שמדביקים. |
 | 3 | Copied it once? Find it in seconds. | Einmal kopiert? In Sekunden gefunden. | העתקתם פעם? מוצאים תוך שניות. |
-| 4 | Messy folder? Organized in seconds. | Chaos im Ordner? In Sekunden aufgeräumt. | תיקייה עמוסה? מסודרת תוך שניות. |
+| 4 | Messy folder? Organized in seconds. | Chaos im Ordner? In Sekunden aufgeräumt. | תיקייה עמוסה? מסודרת בשניות. |
 | 5 | Three screenshots. One paste. | Drei Bildschirmfotos. Einmal einsetzen. | שלושה צילומי מסך. הדבקה אחת. |
 | 6 | Everyday actions. One shortcut away. | Alltagsaktionen. Ein Kurzbefehl. | פעולות יומיומיות. קיצור אחד. |
 | 7 | The text you keep typing, one shortcut away. | Was Sie ständig tippen, mit einem Kurzbefehl. | מה שאתם מקלידים שוב ושוב, בקיצור אחד. |
 | 8 | Paste clean links. Leave the tracking behind. | Saubere Links einsetzen. Ohne Tracking. | מדביקים קישורים נקיים. בלי מעקב. |
 | 9 | Keep what matters together. | Was zusammengehört, bleibt zusammen. | מה שחשוב, נשאר יחד. |
-| 10 | Free forever. Pro for life. | Für immer kostenlos. Pro fürs Leben. | חינם לתמיד. Pro לכל החיים. |
+| 10 | Free forever. Pro for life. | Dauerhaft kostenlos. Pro einmalig. | חינם לתמיד. Pro לכל החיים. |
 
 Sub-lines and plan notes follow the same pattern (de: formal "Sie"; he: plural/impersonal). Plan notes: en "Included in
 Cliptika Free" / de "In Cliptika Free enthalten" / he "כלול ב-Cliptika Free"; en "Free up to 3 · Pro up to 10" / de

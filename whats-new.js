@@ -22,7 +22,8 @@
       k = k.toLowerCase(); return Object.prototype.hasOwnProperty.call(map, k) ? map[k] : m;
     }).replace(/\u0000/g, "{{");
   }
-  if (tpl && out) { var u = function () { out.textContent = expand(tpl.value); }; tpl.addEventListener("input", u); u(); }
+  if (tpl && out) { tpl.dir = out.dir = "auto";   // a Hebrew template reads right to left
+    var u = function () { out.textContent = expand(tpl.value); }; tpl.addEventListener("input", u); u(); }
 
   var org = document.querySelector("[data-wn-organize]");
   if (org) {

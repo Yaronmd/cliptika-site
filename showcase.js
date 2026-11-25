@@ -5,6 +5,7 @@
 (() => {
   'use strict';
   const L = window.CLIPTIKA_L || ((s) => s);   // i18n.js: the page language's UI strings
+  const LONG_UI = document.documentElement.lang !== 'en';   // de/he labels run longer: the story bar names the result without its note
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const forceCalm = /[?&]motion=reduce\b/.test(location.search);
   const phoneQ = window.matchMedia('(max-width: 760px)');
@@ -83,7 +84,7 @@
     'arrow.left.arrow.right': '<path d="M2.2 5.2h11.4M10.8 2.4l2.8 2.8-2.8 2.8M13.8 10.8H2.4M5.2 8l-2.8 2.8 2.8 2.8"/>',
     'checkmark.circle.fill': '<circle class="gf" cx="8" cy="8" r="6.6"/><path d="m5.2 8.2 1.9 1.9 3.8-4" stroke="#fff" stroke-width="1.6"/>'
   };
-  const sym = (n, cls = 'sym') => `<svg class="${cls}" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${SYM[n] || ''}</svg>`;
+  const sym = (n, cls = 'sym') => `<svg class="${cls}" data-s="${n}" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${SYM[n] || ''}</svg>`;
   const LOCK = `<span class="pro-lock">${sym('lock.fill', 'lk')}Pro</span>`;
 
   /* ---------- deterministic transforms, same semantics as the app's case, text and line tools ---------- */
@@ -339,7 +340,7 @@
       if (s.images) return `<div class="clipstrip is-imgs"><span class="clip-l">${L('Copied')}</span><span class="clip-imgs">${[1, 2, 3].map(shot).join('')}</span><span class="clip-t">${L('3 screenshots, one after another')}</span></div>`;
       const multi = s.input.includes('\n');
       const text = s.mark || esc(multi ? s.input : s.input.trim());
-      return `<div class="clipstrip${multi ? ' is-multi' : ''}${!multi && s.input.trim().length > 30 ? ' is-long' : ''}"><span class="clip-l">Copied</span>${s.tag ? `<span class="clip-tag">${esc(s.tag)}</span>` : ''}<span class="clip-t${s.doc && s.doc.mono ? ' mono' : ''}${multi ? ' is-lines' : ''}"${s.bidiIn ? ' dir="auto"' : s.rtlIn ? ' dir="rtl"' : ''}>${text}</span></div>`;
+      return `<div class="clipstrip${multi ? ' is-multi' : ''}${!multi && s.input.trim().length > 30 ? ' is-long' : ''}"><span class="clip-l">${L('Copied')}</span>${s.tag ? `<span class="clip-tag">${esc(s.tag)}</span>` : ''}<span class="clip-t${s.doc && s.doc.mono ? ' mono' : ''}${multi ? ' is-lines' : ''}"${s.bidiIn ? ' dir="auto"' : s.rtlIn ? ' dir="rtl"' : ''}>${text}</span></div>`;
     }
     function docWin(d) {
       const chat = d.chat != null;
@@ -368,7 +369,7 @@
       }
       return `<button type="button" class="row${on ? ' is-sel' : ''}${r.pro ? ' is-locked' : ''}" data-i="${i}" aria-current="${on}"${r.sub ? ' aria-haspopup="menu"' : ''}>
         <span class="rn">${label}</span>${sym(r.s)}<span class="rt"${isHe(r.t) ? ' dir="auto"' : ''}>${esc(r.t)}</span>
-        ${r.suggested && !path.length ? '<span class="sug">Suggested</span>' : ''}${r.more ? `<span class="rd">${r.sub.length}</span>` : ''}${r.pro ? LOCK : ''}${r.sub ? sym('chevron.right', 'chev') : ''}</button>`;
+        ${r.suggested && !path.length ? `<span class="sug">${L('Suggested')}</span>` : ''}${r.more ? `<span class="rd">${r.sub.length}</span>` : ''}${r.pro ? LOCK : ''}${r.sub ? sym('chevron.right', 'chev') : ''}</button>`;
     }
     function rowsHTML() {
       const s = S(), g = group(), a = node();
@@ -521,7 +522,7 @@
     }
     function finish(r) {
       actText = actionLabel(r);
-      resText = r.res || (lens ? (r.toast ? L('Result') : L('Inserted')) : L('Pasted')) + (r.n ? ` · ${r.n}` : '');
+      resText = r.res || (lens ? (r.toast ? L('Result') : L('Inserted')) : L('Pasted')) + (r.n && !LONG_UI ? ` · ${r.n}` : '');
       scene().classList.toggle('show-marks', !!r.marks);
       setStage('res');
     }

@@ -31,11 +31,45 @@
 /* ---------- עברית: right-to-left page, left-to-right technical content ---------- */
 /* Shortcuts, code, paths and URLs keep their own order inside Hebrew sentences */
 [dir=rtl] kbd,[dir=rtl] code,[dir=rtl] .ba-url,[dir=rtl] .mono{unicode-bidi:isolate;direction:ltr}
-/* The simulated Mac windows (menu bar, Smart Paste and Lens panels, Capture Stack, Organize Folder, Finder) are product
-   illustrations: they keep the app's left-to-right geometry and only their labels are translated. */
-[dir=rtl] .hero-mb,[dir=rtl] .sc-stage,[dir=rtl] .cs-demo,[dir=rtl] .org-ba,[dir=rtl] .org-inline,[dir=rtl] [data-org-win],
-[dir=rtl] .m-ba .mba-card,[dir=rtl] .xps-viz,[dir=rtl] .wn-demo{direction:ltr}
+/* Simulated Mac UI. The page around it is RTL; the stages keep their LTR geometry (window positions, the macOS menu bar,
+   documents, code, Finder). Cliptika's own panels are right-to-left, as in the Hebrew app (documents stay LTR there too). */
+[dir=rtl] .hero-mb,[dir=rtl] .sc-stage,[dir=rtl] .cs-demo,[dir=rtl] .org-ba,[dir=rtl] .org-inline,[dir=rtl] [data-org],
+[dir=rtl] .m-ba .mba-card,[dir=rtl] .xps-viz{direction:ltr}
 [dir=rtl] .hero-mb .hm-cap,[dir=rtl] .hero-mb .hm-mini-cap{direction:rtl}
+[dir=rtl] .pop,[dir=rtl] .hud,[dir=rtl] .csw,[dir=rtl] .story,[dir=rtl] .sample-switch,[dir=rtl] .clipstrip,[dir=rtl] .res-callout,
+[dir=rtl] [data-org] > :not(.csw),[dir=rtl] .cs-out,[dir=rtl] .org-step{direction:rtl}
+[dir=rtl] .pop button,[dir=rtl] .hud,[dir=rtl] :where(.hud) button{text-align:right}
+[dir=rtl] .legend{margin-left:0;margin-right:auto}
+[dir=rtl] .legend em{margin-left:0;margin-right:2px}
+[dir=rtl] .sec-head .all{margin-left:0;margin-right:auto}
+[dir=rtl] .sel-l{margin-left:6px;margin-right:auto}
+[dir=rtl] .sel-l+.all{margin-right:0}
+[dir=rtl] .b-back em,[dir=rtl] .crumb,[dir=rtl] .row .rd,[dir=rtl] .hints .esc{margin-left:0;margin-right:auto}
+[dir=rtl] .b-foot b{margin-left:0;margin-right:6px}
+[dir=rtl] .hints b{margin-right:0;margin-left:4px}
+[dir=rtl] .row .rn{text-align:left}
+[dir=rtl] .row.is-sel::before{left:auto;right:0}
+[dir=rtl] .pop svg[data-s="chevron.right"],[dir=rtl] .pop svg[data-s="chevron.left"],[dir=rtl] .hud svg[data-s="chevron.right"],
+[dir=rtl] .hud svg[data-s="chevron.left"]{transform:scaleX(-1)}
+/* code, JSON, URLs, paths and file names inside the RTL panels stay LTR */
+[dir=rtl] .hud .prev-x,[dir=rtl] .pop .mtx,[dir=rtl] .csw .csr-m,[dir=rtl] .og-n,[dir=rtl] .clip-t{unicode-bidi:plaintext}
+[dir=rtl] .hud .prev-x.mono{direction:ltr;text-align:left}
+
+/* Hebrew type: no negative tracking (it crowds Hebrew letters), a little more leading, balanced breaks, and a hero
+   headline sized for Hebrew word lengths (each line stays on one line, as in English) */
+html:lang(he) h1,html:lang(he) h2,html:lang(he) h3,html:lang(he) .hero h1,html:lang(he) .xp-page .xp-hero h1,
+html:lang(he) .hero h1.m-only{letter-spacing:0;line-height:1.14}
+html:lang(he) .hero h1.d-only{font-size:clamp(2.1rem,3.9vw,3.75rem);font-weight:740}
+html:lang(he) .hero h1.m-only{font-size:clamp(1.6rem,8.2vw,2.6rem)}
+html:lang(he) h1,html:lang(he) h2,html:lang(he) h3,html:lang(de) h1,html:lang(de) h2,html:lang(de) h3{text-wrap:balance}
+:lang(he) .hero-copy,:lang(he) .section-head p,:lang(he) .sc-h p,:lang(he) .legal p,:lang(he) .xp-lead,:lang(he) .wn-item p,:lang(he) .plan li{line-height:1.6}
+/* Capture Stack window: German and Hebrew button labels need the room the keyboard hint takes */
+html:lang(he) .csw-r2 .hint,html:lang(de) .csw-r2 .hint{display:none}
+html:lang(he) .csw-r1,html:lang(he) .csw-r2,html:lang(de) .csw-r1,html:lang(de) .csw-r2{flex-wrap:wrap;row-gap:6px}
+/* sample documents: each paragraph follows its own language (Hebrew mail right-to-left, code and English left-to-right) */
+html:lang(he) .doc:not(.mono),html:lang(he) .bubble,html:lang(he) .compose{unicode-bidi:plaintext;text-align:start}
+:lang(he) h1,:lang(he) h2,:lang(he) h3,:lang(de) h1,:lang(de) h2,:lang(de) h3{text-wrap:balance}
+:lang(he) .hero-copy,:lang(he) .section-head p,:lang(he) .sc-h p,:lang(he) .legal p,:lang(he) .xp-lead,:lang(he) .wn-item p,:lang(he) .plan li{line-height:1.6}
 /* header: brand at the start (right), links and actions toward the end (left) */
 [dir=rtl] .nav-links{margin-left:0;margin-right:auto}
 @media(max-width:760px){
@@ -56,3 +90,14 @@
 [dir=rtl] .cs-fine .sc-tag,[dir=rtl] .m-note .sc-tag,[dir=rtl] .xp-page .xp-note .sc-tag,[dir=rtl] .xp-page .xps-fine .sc-tag,[dir=rtl] .real-rec::before{margin-right:0;margin-left:6px}
 [dir=rtl] .cs-steps button{text-align:right}
 [dir=rtl] .org-cta::after{transform:rotate(135deg);margin-left:0;margin-right:2px}
+/* Organize Folder "After" pane: long German/Hebrew folder names wrap under the icon, as in Finder's icon view */
+html:lang(de) .org-folders span,html:lang(he) .org-folders span{white-space:normal;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+/* What's New demos in Hebrew: the template field and its result follow their own text; lists use the page font */
+html:lang(he) .wn-demo input,html:lang(he) .wn-out{unicode-bidi:plaintext;text-align:start}
+html:lang(he) .wn-demo ol,html:lang(he) .wn-demo ul{font-family:inherit}
+/* Capture Stack window in narrower layouts: German/Hebrew labels need the space, so the secondary "Capture Another" button
+   and the Shortcuts link step aside (both stay in the step list and copy) and the main buttons keep one tidy row each */
+@media(max-width:1100px){
+  html:lang(de) .csw-r1>.btn:first-child,html:lang(he) .csw-r1>.btn:first-child,
+  html:lang(de) .csw-r2>.link,html:lang(he) .csw-r2>.link{display:none}
+}

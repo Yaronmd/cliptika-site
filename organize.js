@@ -163,7 +163,7 @@
     var p = current(), rows = [];
     var visible = FILES.filter(function (f) { return f.name.charAt(0) !== '.'; });
     if (!grouped) {
-      visible.forEach(function (f) { rows.push({ key: 'f:' + f.name, f: f, label: f.name, depth: 0 }); });
+      visible.forEach(function (f) { rows.push({ key: 'f:' + f.name, f: f, label: f.dir ? FN(f.name) : f.name, depth: 0 }); });   // the sample 'Images' folder carries the app's folder name in the page language
       return rows;
     }
     var stayed = visible.filter(function (f) { return !p.moves.some(function (m) { return m.name === f.name; }); });
@@ -174,7 +174,7 @@
     stayed.forEach(function (f) { if (!tops[f.name]) items.push({ file: f }); });
     items.sort(function (a, b) { var x = a.folder || a.file.name, y = b.folder || b.file.name; return x.toLowerCase() < y.toLowerCase() ? -1 : 1; });
     items.forEach(function (it) {
-      if (it.file) { rows.push({ key: 'f:' + it.file.name, f: it.file, label: it.file.name, depth: 0 }); return; }
+      if (it.file) { rows.push({ key: 'f:' + it.file.name, f: it.file, label: it.file.dir ? FN(it.file.name) : it.file.name, depth: 0 }); return; }
       var top = it.folder, existed = !!EXISTING[top];
       rows.push({ key: existed ? 'f:' + top : 'd:' + top, f: { name: top, dir: true }, label: FN(top), depth: 0, open: true, isNew: !existed });
       var subs = p.groups.filter(function (g) { return g.folder.split('/')[0] === top; });

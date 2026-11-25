@@ -304,14 +304,14 @@ def localize_meta(src, lang, page):
 def translate_page(src, lang, strings, missing, invalid, page):
     tree = Tree(src)
     spans = []
-    for s0, s1, raw in units(tree) + attr_units(tree):
+    for s0, s1, raw, is_attr in [u + (False,) for u in units(tree)] + [u + (True,) for u in attr_units(tree)]:
         key = norm(raw)
         if key not in strings:
             missing.setdefault(key, page); continue
         value = strings[key]
         if tag_signature(value) != tag_signature(key):
             invalid.append((page, key, value)); continue
-        spans.append((s0, s1, value))
+        spans.append((s0, s1, value.replace('"', '&quot;') if is_attr else value))
     spans.sort()
     out, pos = [], 0
     for s0, s1, v in spans:
