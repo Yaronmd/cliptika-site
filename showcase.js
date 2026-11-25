@@ -434,7 +434,7 @@
       $$('li', bar).forEach((li, i) => { li.classList.toggle('is-on', i === k); li.classList.toggle('is-done', i < k); });
       $('[data-act]', bar).textContent = (stage === 'res' || narrowQ.matches) && actText ? actText.split(' › ').pop() : actText || `⌥${KEY} ${TITLE}`;   // finished: the action's own name, so the result reads in full
       $('[data-res]', bar).textContent = resText || (lens ? L('Result') : L('Pasted'));
-      if (LONG_UI) $$('li', bar).forEach((li) => {   // de/he: a step label that would be cut off shows its number only
+      $$('li', bar).forEach((li) => {   // a step label that would be cut off ("JSON Pre…") shows its number only
         li.classList.toggle('is-compact', false);
         const sp = $('span', li); if (sp && sp.scrollWidth > sp.clientWidth + 1) li.classList.toggle('is-compact', true);
       });

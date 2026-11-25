@@ -63,9 +63,13 @@ html:lang(he) .hero h1.d-only{font-size:clamp(2.1rem,3.9vw,3.75rem);font-weight:
 html:lang(he) .hero h1.m-only{font-size:clamp(1.6rem,8.2vw,2.6rem)}
 html:lang(he) h1,html:lang(he) h2,html:lang(he) h3,html:lang(de) h1,html:lang(de) h2,html:lang(de) h3{text-wrap:balance}
 :lang(he) .hero-copy,:lang(he) .section-head p,:lang(he) .sc-h p,:lang(he) .legal p,:lang(he) .xp-lead,:lang(he) .wn-item p,:lang(he) .plan li{line-height:1.6}
-/* Capture Stack window: German and Hebrew button labels need the room the keyboard hint takes */
-html:lang(he) .csw-r2 .hint,html:lang(de) .csw-r2 .hint{display:none}
-html:lang(he) .csw-r1,html:lang(he) .csw-r2,html:lang(de) .csw-r1,html:lang(de) .csw-r2{flex-wrap:wrap;row-gap:6px}
+/* Capture Stack window: German and Hebrew button labels are longer, so the keyboard hint, then the secondary "Capture
+   Another" button and the Shortcuts link, step aside at a wider window size than in English (see showcase.css) */
+@container (max-width:680px){html:lang(he) .csw-r2 .hint,html:lang(de) .csw-r2 .hint{display:none}}
+@container (max-width:540px){
+  html:lang(de) .csw-r1>.btn:first-child,html:lang(he) .csw-r1>.btn:first-child,
+  html:lang(de) .csw-r2>.link,html:lang(he) .csw-r2>.link{display:none}
+}
 /* sample documents: each paragraph follows its own language (Hebrew mail right-to-left, code and English left-to-right) */
 html:lang(he) .doc:not(.mono),html:lang(he) .bubble,html:lang(he) .compose{unicode-bidi:plaintext;text-align:start}
 :lang(he) h1,:lang(he) h2,:lang(he) h3,:lang(de) h1,:lang(de) h2,:lang(de) h3{text-wrap:balance}
@@ -95,12 +99,6 @@ html:lang(de) .org-folders span,html:lang(he) .org-folders span{white-space:norm
 /* What's New demos in Hebrew: the template field and its result follow their own text; lists use the page font */
 html:lang(he) .wn-demo input,html:lang(he) .wn-out{unicode-bidi:plaintext;text-align:start}
 html:lang(he) .wn-demo ol,html:lang(he) .wn-demo ul{font-family:inherit}
-/* Capture Stack window in narrower layouts: German/Hebrew labels need the space, so the secondary "Capture Another" button
-   and the Shortcuts link step aside (both stay in the step list and copy) and the main buttons keep one tidy row each */
-@media(max-width:1100px){
-  html:lang(de) .csw-r1>.btn:first-child,html:lang(he) .csw-r1>.btn:first-child,
-  html:lang(de) .csw-r2>.link,html:lang(he) .csw-r2>.link{display:none}
-}
 /* Hero headline: its three lines never wrap (.hl-s is nowrap) and the English size follows the viewport. German and Hebrew
    lines are longer, so on the two-column layout the size is also capped by the copy column's own width (container query
    units): the longest line always ends inside the column, clear of the demo. English is unchanged. */

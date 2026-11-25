@@ -20,6 +20,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Shown version must be the one live in the App Store (release.json)
+        run: |
+          if [ -f release.json ] && python3 -c 'import json,sys; sys.exit(0 if json.load(open("release.json"))["appStore"].get("requireLiveMatch") else 1)'; then
+            python3 tools/release_check.py --app-store
+          fi
       - name: Assemble the public site
         env:
           UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}

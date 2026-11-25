@@ -54,8 +54,28 @@ META_KEYS = {('name', 'description'), ('property', 'og:title'), ('property', 'og
 LETTER = re.compile(r'[^\W\d_]', re.UNICODE)
 
 
+RELEASE = json.loads((ROOT / 'release.json').read_text())
+VERSION_SPAN = re.compile(r'(<span data-release>)[^<]*(</span>)')
+VERSION_TEXT = re.compile(r'\bCliptika \d+\.\d+\b')
+
+
 def norm(s):
-    return re.sub(r'\s+', ' ', s).strip()
+    """Catalog key for a piece of English text: whitespace collapsed and version-independent (the version shown comes
+    from release.json, so a new release never invalidates translations)."""
+    s = re.sub(r'\s+', ' ', s).strip()
+    s = VERSION_SPAN.sub(r'\1\2', s)
+    return VERSION_TEXT.sub('Cliptika {version}', s)
+
+
+def apply_release(src):
+    """Show release.json's version everywhere: <span data-release> in text, "Cliptika X.Y" in titles and meta tags,
+    {version} in translations."""
+    label = RELEASE['label']
+    src = VERSION_SPAN.sub(lambda m: m.group(1) + label + m.group(2), src)
+    head_end = src.find('</head>')
+    if head_end > 0:
+        src = VERSION_TEXT.sub('Cliptika ' + label, src[:head_end]) + src[head_end:]
+    return src.replace('{version}', label)
 
 
 class Node:
@@ -357,7 +377,7 @@ def build(check=False, missing_for=None):
     report = {}
     for page in PAGES:
         en_src = (ROOT / page).read_text()
-        en_out = place_blocks(en_src, default, page, {})
+        en_out = apply_release(place_blocks(en_src, default, page, {}))
         outputs[ROOT / page] = en_out
         for l in LANGS:
             if l['code'] == DEFAULT:
@@ -368,7 +388,7 @@ def build(check=False, missing_for=None):
             src = translate_page(src, l, strings, missing, invalid, page)
             src = localize_meta(src, l, page)
             src = rewrite_urls(src, l)
-            outputs[ROOT / l['path'] / page] = src
+            outputs[ROOT / l['path'] / page] = apply_release(src)
     outputs[ROOT / 'sitemap.xml'] = sitemap()
     for code, (missing, invalid) in report.items():
         for k in sorted(jskeys):

@@ -813,3 +813,12 @@
 .xp-page .xp-dir-note{margin-top:6px}
 .xp-page .xp-dir-note strong{color:var(--text)}
 .cmp p.dim.is-prose{color:color-mix(in srgb,var(--m-1) 78%,transparent)}  /* Before is the evidence here: readable, still a step below After */
+/* Capture Stack window: its two button rows wrap instead of letting a button leave the window, and where the window is
+   narrow (container query on the window itself) the keyboard hint, then the secondary Capture Another button and the
+   Shortcuts link step aside; the step list and caption still name them */
+.csw-r1,.csw-r2{flex-wrap:wrap;row-gap:6px}
+.csw{container-type:inline-size}
+@container (max-width:560px){.csw-r2 .hint{display:none}.csw-r1>.sp,.csw-r2>.sp{display:none}.csw-r1,.csw-r2{justify-content:flex-end}}
+@container (max-width:420px){.csw-r1>.btn:first-child,.csw-r2>.link{display:none}}
+/* Smart Paste panel: room for the longest app label next to its "Suggested" badge ("Fix Keyboard Layout") */
+.sc-stage .hud:not(.hud-lens){width:min(328px,calc(100% - 20px))}

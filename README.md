@@ -46,3 +46,15 @@ every header, `i18n/<lang>.js` (strings the demo scripts use through `window.CLI
 generated file. A language choice is remembered in localStorage (`cliptika.lang`) and applied only on the unprefixed English
 URLs; `i18n.css` holds the switch, RTL and German long-word rules. To add a language: add it to `i18n/languages.json`, create
 its catalog, build, and add its folder to the Pages workflow. App Store metadata drafts: `marketing/app-store-0.7.0/` (not deployed).
+
+## Release update (each public App Store release)
+
+The version the website shows comes from one place, `release.json` (`version`, and `label` as shown, e.g. 0.7). Every
+"New in …" link, eyebrow and the What's New title in all languages are filled from it by `tools/i18n_build.py`;
+translations contain no version number. For a new public release:
+
+1. Update `release.json` and the English What's New page (`whats-new.html`), then run
+   `python3 tools/i18n_build.py --missing de` / `he`, add the new German and Hebrew strings to `i18n/*.json`, and build.
+2. `python3 tools/release_check.py` checks that every page shows only that version.
+3. Deploy only after the release is publicly available: the Pages workflow runs `tools/release_check.py --app-store`,
+   which asks Apple's public lookup API for the live version and stops the deploy if it differs from `release.json`.

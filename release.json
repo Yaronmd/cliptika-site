@@ -1,0 +1,10 @@
+{
+  "_note": "Single source for the version the website shows. Update with each public App Store release (see README › Release update). Not deployed.",
+  "version": "0.7.0",
+  "label": "0.7",
+  "appStore": {
+    "bundleId": "YBMGDev.Cliptika",
+    "country": "us",
+    "requireLiveMatch": true
+  }
+}

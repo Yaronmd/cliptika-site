@@ -142,7 +142,7 @@ window.CLIPTIKA_STRINGS = {
 "January": "ינואר",
 "July": "יולי",
 "June": "יוני",
-"Keep capturing. Each screenshot joins the Stack in order, and the originals stay in Clipboard History.": "ממשיכים לצלם. כל צילום מצטרף ל-⁠Stack לפי הסדר, והמקוריים נשארים בהיסטוריה.",
+"Keep capturing. Each screenshot joins the Stack in order, and the originals stay in Clipboard History.": "ממשיכים לצלם. כל צילום מצטרף ל-⁠Stack לפי הסדר, והמקוריים נכנסים גם להיסטוריה.",
 "Left to Right": "משמאל לימין",
 "Lets you pick which recent images to paste.": "מאפשר לבחור אילו מהתמונות האחרונות להדביק.",
 "Lines & Cleanup": "שורות",

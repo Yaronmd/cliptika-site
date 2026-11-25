@@ -84,7 +84,7 @@ Copy once. Find it again. Paste it right.
 Cliptika is a fast, native clipboard app that lives in your Mac's menu bar. It remembers what you copy, lets you fix text before you paste, and puts everyday actions one shortcut away. Everything stays on your Mac.
 
 CLIPBOARD HISTORY
-• Find anything you copied: search your history and filter by time, type and app.
+• Find what you copied earlier: search your history and filter by time, type and app.
 • Pin what you reuse and keep related clips together in Collections, with icons and colors.
 • Concealed items and common password patterns are skipped.
 
@@ -152,18 +152,18 @@ Neu in 0.7: Ordner aufräumen, Textvorlagen und Bildschirmfotos direkt in die Zw
 
 #### de · Keywords
 ```
-verlauf,einsetzen,kopieren,bildschirmfoto,vorlagen,ordner,ocr,json,url,menüleiste,clipboard,text
+verlauf,einfügen,kopieren,bildschirmfoto,vorlagen,ordner,ocr,json,url,menüleiste,clipboard,text
 ```
 Not repeated: cliptika, smarte, zwischenablage. "clipboard" kept for German users who search in English.
 
 #### de · Description
 ```
-Einmal kopieren. Wiederfinden. Richtig einsetzen.
+Einmal kopieren. Wiederfinden. Richtig einfügen.
 
-Cliptika sitzt in der Menüleiste Ihres Mac. Die App merkt sich, was Sie kopieren, zeigt beim Einsetzen nur die passenden Aktionen und legt Alltagsaufgaben auf einen Kurzbefehl. Ihre Daten bleiben auf Ihrem Mac.
+Cliptika sitzt in der Menüleiste Ihres Mac. Die App merkt sich, was Sie kopieren, zeigt beim Einfügen nur die passenden Aktionen und legt Alltagsaufgaben auf einen Kurzbefehl. Ihre Daten bleiben auf Ihrem Mac.
 
 VERLAUF DER ZWISCHENABLAGE
-• Alles wiederfinden, was Sie kopiert haben: Verlauf durchsuchen und nach Zeit, Typ und App filtern.
+• Früher Kopiertes wiederfinden: Verlauf durchsuchen und nach Zeit, Typ und App filtern.
 • Wichtiges anheften und zusammengehörige Clips in Sammlungen ordnen, mit Symbolen und Farben.
 • Als verborgen markierte Objekte und typische Zugangsdaten werden nicht gespeichert.
 
@@ -175,7 +175,7 @@ Etwas kopieren, ⌥V drücken und nur die passenden Aktionen sehen, mit Live-Vor
 • Vorschläge passend zur Ziel-App: „URL bereinigen“ im Chat, camelCase im Code-Editor.
 
 CLIPTIKA LENS (⌥A)
-Alltagsaktionen dort, wo Sie arbeiten: Datum, UUID oder eine gesicherte Textvorlage einsetzen, den Pfad einer Datei kopieren, Terminal in einem Ordner öffnen.
+Alltagsaktionen dort, wo Sie arbeiten: Datum, UUID oder eine gesicherte Textvorlage einfügen, den Pfad einer Datei kopieren, Terminal in einem Ordner öffnen.
 • Ordner aufräumen: einen unordentlichen Ordner nach Typ, Monat oder Jahr sortieren. Jede Verschiebung vorab sehen; Dateien werden nur verschoben, nie ersetzt oder gelöscht, und Widerrufen stellt alles wieder her.
 • Zwischenablage als Datei: kopierten Text, JSON oder ein Bild als Datei sichern.
 
@@ -204,7 +204,7 @@ Cliptika 0.7 bringt neue Funktionen, die Zeit sparen, und zwei neue Sprachen:
 • Ordner aufräumen: nach Typ oder Datum sortieren, mit Vorschau, sicheren Verschiebungen und Widerrufen.
 • Zwischenablage als Datei: kopierten Text, JSON oder ein Bild als Datei sichern.
 • Textvorlagen: wiederverwendbarer Text mit Datum, UUID oder Inhalt der Zwischenablage.
-• Textrichtung korrigieren: gemischten hebräischen und englischen Text so einsetzen, wie er geschrieben wurde, ohne Code oder Links zu verändern.
+• Textrichtung korrigieren: gemischten hebräischen und englischen Text so einfügen, wie er geschrieben wurde, ohne Code oder Links zu verändern.
 • Smart-Paste-Vorschläge passend zur Ziel-App sowie neue Symbole und Farben für Sammlungen.
 • Cliptika spricht jetzt Deutsch und Hebräisch.
 ```
@@ -243,7 +243,7 @@ Not repeated: cliptika, לוח, חכם, mac.
 Cliptika נמצאת בשורת התפריטים של ה-⁠Mac. היא זוכרת מה העתקתם, מאפשרת לתקן טקסט לפני ההדבקה ומביאה פעולות יומיומיות לקיצור מקשים אחד. הנתונים שלכם נשארים ב-⁠Mac.
 
 היסטוריית הלוח
-• מוצאים כל דבר שהעתקתם: חיפוש בהיסטוריה וסינון לפי זמן, סוג ואפליקציה.
+• מוצאים שוב מה שהעתקתם: חיפוש בהיסטוריה וסינון לפי זמן, סוג ואפליקציה.
 • מצמידים את מה שחוזר, ומקבצים פריטים קשורים באוספים עם סמלים וצבעים.
 • פריטים שמסומנים כמוסתרים וטקסט שנראה כמו פרטי התחברות לא נשמרים.
 
@@ -321,14 +321,14 @@ Templates/Organize. The headline/caption text of every reused image was checked 
 
 | # | en | de | he |
 |---|---|---|---|
-| 1 | Copy once. Find it again. Paste it right. | Einmal kopieren. Wiederfinden. Richtig einsetzen. | מעתיקים פעם אחת. מוצאים שוב. מדביקים נכון. |
-| 2 | Fix it before you paste. | Korrigieren, bevor Sie einsetzen. | מתקנים לפני שמדביקים. |
+| 1 | Copy once. Find it again. Paste it right. | Einmal kopieren. Wiederfinden. Richtig einfügen. | מעתיקים פעם אחת. מוצאים שוב. מדביקים נכון. |
+| 2 | Fix it before you paste. | Korrigieren, bevor Sie einfügen. | מתקנים לפני שמדביקים. |
 | 3 | Copied it once? Find it in seconds. | Einmal kopiert? In Sekunden gefunden. | העתקתם פעם? מוצאים תוך שניות. |
 | 4 | Messy folder? Organized in seconds. | Chaos im Ordner? In Sekunden aufgeräumt. | תיקייה עמוסה? מסודרת בשניות. |
-| 5 | Three screenshots. One paste. | Drei Bildschirmfotos. Einmal einsetzen. | שלושה צילומי מסך. הדבקה אחת. |
+| 5 | Three screenshots. One paste. | Drei Bildschirmfotos. Einmal einfügen. | שלושה צילומי מסך. הדבקה אחת. |
 | 6 | Everyday actions. One shortcut away. | Alltagsaktionen. Ein Kurzbefehl. | פעולות יומיומיות. קיצור אחד. |
 | 7 | The text you keep typing, one shortcut away. | Was Sie ständig tippen, mit einem Kurzbefehl. | מה שאתם מקלידים שוב ושוב, בקיצור אחד. |
-| 8 | Paste clean links. Leave the tracking behind. | Saubere Links einsetzen. Ohne Tracking. | מדביקים קישורים נקיים. בלי מעקב. |
+| 8 | Paste clean links. Leave the tracking behind. | Saubere Links einfügen. Ohne Tracking. | מדביקים קישורים נקיים. בלי מעקב. |
 | 9 | Keep what matters together. | Was zusammengehört, bleibt zusammen. | מה שחשוב, נשאר יחד. |
 | 10 | Free forever. Pro for life. | Dauerhaft kostenlos. Pro einmalig. | חינם לתמיד. Pro לכל החיים. |
 

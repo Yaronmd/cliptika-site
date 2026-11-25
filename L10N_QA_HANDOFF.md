@@ -18,3 +18,14 @@ Final pass completed 2026-11-25 on `site/0.7.0` (local only; not pushed, merged 
   and submenu). Result: no German/Hebrew-specific defects, 0 console errors. Evidence: `qa/final-pass-2026-11-25/`.
 - English-only pre-existing items left untouched (approved design): at tablet widths "End Stack" spills out of the
   Capture Stack window, some demo step labels ellipsize.
+
+Corrections (2026-11-25, owner review):
+- English: Capture Stack buttons never leave the window (rows wrap; hint, then Capture Another/Shortcuts step aside by
+  the window's own width, container queries); Smart Paste panel fits "Fix Keyboard Layout" + badge; step-bar labels
+  that would be cut off show their number (all languages).
+- German: "einsetzen" → "einfügen" throughout site and App Store drafts (the app's own German UI still says
+  "Einsetzen"; aligning the app catalog is an app-repo follow-up).
+- Retention: no "everything you ever copied" wording (de/he hero, App Store bullets, "Nothing lost" lines).
+- Apple technologies: Translate and Extract Text described as running on the Mac (de/he); no cloud wording.
+- Version: release.json is the single source; build fills all version spots (en/de/he); tools/release_check.py
+  (--app-store gates deploy on the live App Store version; currently fails as expected: not live yet).

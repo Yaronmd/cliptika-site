@@ -76,4 +76,7 @@ for (const l of LANGS) for (const p of PAGES) {
 ok('analytics loader (unchanged) on every page; no new tracking', !/umami/i.test(read('i18n.js')) && !/data-umami/.test(de + he));
 const yml = read('.github/workflows/pages.yml');
 ok('deploy copies the localized folders, catalogs and runtime', ['i18n.js', 'i18n.css', 'de', 'he', 'i18n/de.js', 'i18n/he.js'].every((f) => yml.includes(f)));
+let rel = ''; try { rel = execFileSync('python3', [path.join(root, 'tools/release_check.py')], { encoding: 'utf8' }); } catch (e) { rel = e.stdout; }
+ok('every page in every language shows release.json\'s version (no stray version numbers)', /PASS release check/.test(rel));
+ok('deploy is gated on the App Store live version', /release_check\.py --app-store/.test(yml));
 console.log(`=== localization: ${n} checks passed ===`);
