@@ -16,8 +16,8 @@ Final pass completed 2026-11-25 on `site/0.7.0` (local only; not pushed, merged 
 - Validation: `tests/visual/audit.mjs` (8 pages × 7 widths × light/dark × 3 languages = 336 renders; now also text spilling
   out of its block and text over demo windows), `hero.mjs` (headline vs demo), `rows.mjs` (panel labels in every tab
   and submenu). Result: no German/Hebrew-specific defects, 0 console errors. Evidence: `qa/final-pass-2026-11-25/`.
-- English-only pre-existing items left untouched (approved design): at tablet widths "End Stack" spills out of the
-  Capture Stack window, some demo step labels ellipsize.
+- English items found in that pass ("End Stack" outside the Capture Stack window, ellipsized demo labels) were fixed in
+  the corrections below.
 
 Corrections (2026-11-25, owner review):
 - English: Capture Stack buttons never leave the window (rows wrap; hint, then Capture Another/Shortcuts step aside by
