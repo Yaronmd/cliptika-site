@@ -147,7 +147,7 @@ Alternative: `Verlauf & Smart Paste am Mac`.
 
 #### de · Promotional text
 ```
-Neu in 0.7: Ordner aufräumen, Textvorlagen und Bildschirmfotos direkt in die Zwischenablage. Und Cliptika spricht jetzt Deutsch. Kostenlos nutzbar, Pro einmalig.
+Neu in 0.7: Ordner aufräumen, Textvorlagen und Bildschirmfotos direkt in die Zwischenablage – jetzt auch auf Deutsch. Kostenlos nutzbar, Pro als Einmalkauf.
 ```
 
 #### de · Keywords
@@ -165,7 +165,7 @@ Cliptika sitzt in der Menüleiste Ihres Mac. Die App merkt sich, was Sie kopiere
 VERLAUF DER ZWISCHENABLAGE
 • Alles wiederfinden, was Sie kopiert haben: Verlauf durchsuchen und nach Zeit, Typ und App filtern.
 • Wichtiges anheften und zusammengehörige Clips in Sammlungen ordnen, mit Symbolen und Farben.
-• Verborgene Objekte und typische Passwortmuster werden übersprungen.
+• Als verborgen markierte Objekte und typische Zugangsdaten werden nicht gespeichert.
 
 SMART PASTE (⌥V)
 Etwas kopieren, ⌥V drücken und nur die passenden Aktionen sehen, mit Live-Vorschau:
@@ -199,8 +199,8 @@ Verfügbar auf Deutsch, Englisch und Hebräisch. Erfordert macOS 15 oder neuer.
 
 #### de · What's New in 0.7.0
 ```
-Cliptika 0.7 bringt neue Zeitsparer und zwei neue Sprachen:
-• Bildschirmfotos direkt in die Zwischenablage: Auswahl und Vollbild sind kostenlos und unbegrenzt. Sie nutzen weiter ⌘⇧3/4/5? Der Bildschirmfoto-Import übernimmt auch diese.
+Cliptika 0.7 bringt neue Funktionen, die Zeit sparen, und zwei neue Sprachen:
+• Bildschirmfotos direkt in die Zwischenablage: Auswahl und Vollbild sind kostenlos und unbegrenzt. Sie bleiben bei ⌘⇧3/4/5? Der Bildschirmfoto-Import holt auch diese in den Verlauf.
 • Ordner aufräumen: nach Typ oder Datum sortieren, mit Vorschau, sicheren Verschiebungen und Widerrufen.
 • Zwischenablage als Datei: kopierten Text, JSON oder ein Bild als Datei sichern.
 • Textvorlagen: wiederverwendbarer Text mit Datum, UUID oder Inhalt der Zwischenablage.
@@ -245,7 +245,7 @@ Cliptika נמצאת בשורת התפריטים של ה-⁠Mac. היא זוכר�
 היסטוריית הלוח
 • מוצאים כל דבר שהעתקתם: חיפוש בהיסטוריה וסינון לפי זמן, סוג ואפליקציה.
 • מצמידים את מה שחוזר, ומקבצים פריטים קשורים באוספים עם סמלים וצבעים.
-• פריטים מוסתרים ותבניות נפוצות של סיסמאות מדולגים.
+• פריטים שמסומנים כמוסתרים וטקסט שנראה כמו פרטי התחברות לא נשמרים.
 
 SMART PASTE ‏(‎⌥V)
 מעתיקים כל דבר, לוחצים ‎⌥V ורואים רק את הפעולות שמתאימות, עם תצוגה מקדימה:
@@ -265,7 +265,7 @@ CLIPTIKA LENS ‏(‎⌥A)
 • Capture Stack אוסף כמה צילומי מסך ומעתיק אותם כתמונה אחת או אחד אחד.
 • ייבוא צילומי מסך מכניס להיסטוריה את צילומי המסך ש-⁠macOS שומר (‎⌘⇧3, ‎⌘⇧4, ‎⌘⇧5).
 
-FREE ו-⁠PRO לכל החיים
+Free ו-⁠Pro לכל החיים
 Cliptika Free חינמית ובלי הגבלת זמן: היסטוריה (30 יום או 500MB), פריטים מוצמדים, 3 אוספים, פעולות Smart Paste לטקסט ולקישורים, Lens, שני סוגי צילומי המסך, Capture Stacks של עד 3 תמונות, 3 תבניות טקסט ו-⁠3 סידורי תיקייה.
 
 Cliptika Pro היא רכישה חד-פעמית לכל החיים. בלי מנוי. Pro מוסיפה חילוץ טקסט, תרגום, פעולות JSON ותמונות, משך שמירה מותאם להיסטוריה, פריטים מוצמדים, אוספים ותבניות ללא הגבלה, Capture Stacks של עד 10 תמונות, סידור תיקייה ללא הגבלה עם כללים משלכם ותיקיות צילומי מסך נוספות. אפשר לנסות חילוץ טקסט, תרגום ופעולות JSON ותמונות 3 פעמים כל אחת בחינם. חילוץ טקסט מזהה אנגלית, גרמנית ושפות רבות נוספות, אבל לא עברית.
@@ -275,7 +275,7 @@ Cliptika Pro היא רכישה חד-פעמית לכל החיים. בלי מנו�
 • היסטוריית הלוח וצילומי המסך נשמרים ב-⁠Mac שלכם.
 • ההרשאות אופציונליות ומשמשות רק את התכונות שצריכות אותן.
 
-זמינה בעברית, באנגלית ובגרמנית. נדרש macOS 15 ואילך.
+זמינה בעברית, באנגלית ובגרמנית. נדרש macOS 15 ומעלה.
 ```
 
 #### he · What's New in 0.7.0

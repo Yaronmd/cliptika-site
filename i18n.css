@@ -101,3 +101,30 @@ html:lang(he) .wn-demo ol,html:lang(he) .wn-demo ul{font-family:inherit}
   html:lang(de) .csw-r1>.btn:first-child,html:lang(he) .csw-r1>.btn:first-child,
   html:lang(de) .csw-r2>.link,html:lang(he) .csw-r2>.link{display:none}
 }
+/* Hero headline: its three lines never wrap (.hl-s is nowrap) and the English size follows the viewport. German and Hebrew
+   lines are longer, so on the two-column layout the size is also capped by the copy column's own width (container query
+   units): the longest line always ends inside the column, clear of the demo. English is unchanged. */
+@media(min-width:1021px){
+  html:lang(de) .hero-copy-col,html:lang(he) .hero-copy-col{container-type:inline-size}
+  html:lang(de) .hero h1.d-only{font-size:min(clamp(2.35rem,5.4vw,4.6rem),12.9cqi)}
+  html:lang(he) .hero h1.d-only{font-size:min(clamp(2.1rem,3.9vw,3.75rem),11.2cqi)}
+}
+/* Tablet header (761–1000 px): the language switch is globe-only and the links keep one line each, so the English
+   header looks as it did before the switch existed (German/Hebrew labels fit the same way) */
+@media(min-width:761px) and (max-width:1000px){
+  .lang-switch .ls-cur{display:none}
+  .lang-switch>summary{padding:0 7px}
+  .site-header .nav-shell{gap:14px}
+  .nav-links{gap:14px}
+  .nav-links a,.site-header .download{white-space:nowrap}
+}
+@media(min-width:761px) and (max-width:820px){html:lang(de) .nav-links,html:lang(de) .site-header .nav-shell{gap:10px}}
+/* Smart Paste panel: German action names are the app's own and run long ("Schreibweise & Benennung ändern"),
+   so the panel is a little wider in German on wide layouts; narrower stages keep the panel size (the document stays
+   visible) and drop the "Vorgeschlagen" badge text instead (the suggested row stays preselected) */
+@media(min-width:1200px){html:lang(de) .sc-stage .hud:not(.hud-lens){width:368px}}
+@media(max-width:1199px){html:lang(de) .hud .sug{display:none}html:lang(de) .sc-stage .hud:not(.hud-lens){width:min(334px,calc(100% - 20px))}}
+/* story bar: in German and Hebrew a finished step that would not fit shows its number only, never "JSON for…" */
+.demo-steps li.is-compact span{display:none}
+/* plan-card titles with a tag ("Cliptika Pro LIFETIME") wrap like English, not balanced into two short lines */
+html:lang(de) h3:has(.mp-tag),html:lang(he) h3:has(.mp-tag){text-wrap:wrap}

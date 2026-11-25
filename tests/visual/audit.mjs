@@ -1,7 +1,7 @@
 // Visual-quality audit: clipped/ellipsized text, text escaping its box, overlapping text, heading line counts and orphans.
 import { writeFileSync } from 'node:fs';
 const PAGES = ['index.html','smart-paste.html','lens.html','capture-stack.html','organize-folder.html','whats-new.html','privacy.html','support.html'];
-const WIDTHS = (process.env.WIDTHS || '375,390,768,1024,1280,1440').split(',').map(Number);
+const WIDTHS = (process.env.WIDTHS || '375,390,768,1024,1280,1440,1920').split(',').map(Number);
 const LANGS = (process.env.LANGS || 'en,de,he').split(',');
 const OUT = process.env.OUT;
 export const AUDIT = `
@@ -23,6 +23,16 @@ for (const el of textEls) {
   const box = (a && a !== document.body ? a : el).getBoundingClientRect();
   if (rr.some(r => r.width > 0 && (r.right > box.right + 2 || r.left < box.left - 2 || r.bottom > box.bottom + 2))) res.escaped.push(sec(el)+' '+label(el)+' ESCAPES '+label(a||el)+': '+t);
   if (rr.some(r => r.right > innerWidth + 1 || r.left < -1)) res.escaped.push(sec(el)+' '+label(el)+' OFFSCREEN: '+t);
+  // spill: text wider than its block container (nowrap text pushing past a column)
+  let blk = el; while (blk && blk !== document.body && /^inline/.test(getComputedStyle(blk).display)) blk = blk.parentElement;
+  if (blk && blk !== document.body && !blk.closest('.hm-viewport,.sc-tabs,.mf-list') ) { const bb = blk.getBoundingClientRect(), bcs = getComputedStyle(blk);
+    const pl = parseFloat(bcs.paddingLeft)||0, pr = parseFloat(bcs.paddingRight)||0;
+    if (rr.some(r => r.width > 0 && (r.right > bb.right - pr + 3 || r.left < bb.left + pl - 3))) res.escaped.push(sec(el)+' '+label(el)+' SPILLS '+label(blk)+': '+t); }
+  // collision: text over a demo window / media that is not its own container
+  for (const box of document.querySelectorAll('.hero-mb .hm-viewport,.sc-stage,.cs-demo,.org-ba,.org-inline,img,video,.csw')) {
+    if (box.contains(el) || el.contains(box) || !vis(box)) continue; const b = box.getBoundingClientRect();
+    if (rr.some(r => r.width > 0 && Math.min(r.right,b.right)-Math.max(r.left,b.left) > 2 && Math.min(r.bottom,b.bottom)-Math.max(r.top,b.top) > 2)) { res.overlap.push(sec(el)+' '+label(el)+' "'+t.slice(0,25)+'" × BOX '+label(box)); break; }
+  }
 }
 // overlap between distinct text leaves (not ancestor/descendant)
 const leaves = textEls.filter(el => !el.closest('[aria-hidden=true] .hm-cursor') && getComputedStyle(el).position !== 'fixed');

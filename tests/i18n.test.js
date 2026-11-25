@@ -59,10 +59,10 @@ const all = (l) => PAGES.map((p) => read(l.path + p)).join('\n');
 const [en, de, he] = LANGS.map(all);
 ok('no page still says the app is only "English and Hebrew"', !/English and Hebrew(?! ·)/.test(en.replace(/Hebrew and English/g, '')) && !/English and Hebrew</.test(en));
 ok('interface languages named: English, German, Hebrew (en/de/he)', /English, German and Hebrew/.test(en) && /Deutsch, Englisch und Hebräisch/.test(de) && /עברית, אנגלית וגרמנית/.test(he));
-ok('macOS 15 or later stated in every language (no 14.6)', /macOS 15 or later/.test(en) && /macOS 15 oder neuer/.test(de) && /macOS 15 ואילך/.test(he) && !/macOS 14\.6/.test(en + de + he));
+ok('macOS 15 or later stated in every language (no 14.6)', /macOS 15 or later/.test(en) && /macOS 15 oder neuer/.test(de) && /Ab macOS 15/.test(de) && /macOS 15 ומעלה/.test(he.replace(/[\u200e\u200f\u2060]/g, '')) && !/macOS 14\.6/.test(en + de + he));
 ok('Apple silicon and Intel on the support page', [read('support.html'), read('de/support.html'), read('he/support.html')].every((s) => /Apple [Ss]ilicon/.test(s) && /Intel/.test(s)));
 ok('Extract Text: Hebrew is not claimed (support says it is not recognized, in every language)',
-  /not Hebrew text/.test(read('support.html')) && /keinen hebräischen Text/.test(read('de/support.html')) && /לא טקסט בעברית/.test(read('he/support.html')));
+  /not Hebrew text/.test(read('support.html')) && /keinen hebräischen Text/.test(read('de/support.html')) && /אבל לא עברית/.test(read('he/support.html')));
 ok('Capture Stack 3 Free / 10 Pro in every language', /up to 3 images/.test(en) && /bis zu 3 Bilder/.test(de) && /עד 3 תמונות/.test(he) && /Up to 10/.test(en) && /Bis zu 10/.test(de) && /עד 10/.test(he));
 ok('Organize Folder 3 free runs and 3 Free templates in every language', /3 organizing runs/.test(en) && /3 Aufräumdurchläufe/.test(de) && /3 סידורים/.test(he) && /3 Text Templates/.test(en) && /3 Textvorlagen/.test(de) && /3 תבניות טקסט/.test(he));
 ok('one-time Lifetime purchase, no subscription, in every language', /no subscription/.test(en) && /kein Abo/.test(de) && /בלי מנוי/.test(he));

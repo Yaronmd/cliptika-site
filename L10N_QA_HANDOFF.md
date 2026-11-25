@@ -1,16 +1,20 @@
 # Localization quality review: handoff (Status: COMPLETE)
 
-Completed 2026-11-25 on `site/0.7.0` (local only; not pushed, merged or deployed).
+Final pass completed 2026-11-25 on `site/0.7.0` (local only; not pushed, merged or deployed).
 
-- Hebrew: hero headline sized for Hebrew (no longer cut off), no negative tracking, balanced headings; Cliptika's own panels
-  (menu-bar window, Smart Paste/Lens, Capture Stack, Organize Folder, story bars) are right-to-left like the Hebrew app,
-  while documents, code, Finder and the macOS menu bar (English Mac) stay left-to-right; Hebrew mail/chat follow their own
-  direction; ⌘/⌥ shortcuts kept in order (U+200E), "ב-Mac" kept on one line (U+2060), "·" separators held in RTL order,
-  Hebrew quotation marks; What's New template field and result read right-to-left.
-- German: Capture Stack window buttons fit (keyboard hint hidden; secondary button and Shortcuts link hidden below 1100 px),
-  story bar no longer truncates (result named without its note), shorter tab labels, macOS menu bar shown in English,
-  Organize folder names wrap like Finder, balanced headings.
-- Copy: 96 German and 68 Hebrew strings reworded, 122 more Hebrew strings corrected for direction marks and quotation marks (headings, cards, demo captions, legal headings); App Store drafts
-  revised (all 18 fields within limits). No native-speaker review has taken place.
-- macOS 15 minimum: consistent on all 24 pages and in the App Store drafts.
-- Evidence: `qa/l10n-review-2026-11-25/` (before/after). Tooling: `tests/visual/`.
+- German hero clipping, root cause: the headline's three lines are `nowrap` and sized by viewport width, not by the copy
+  column; German lines are longer, so from 1024 px they ran into the demo (Hebrew too at 1920 px). Fix: on the two-column
+  layout the de/he headline size is capped by the column width (`cqi` container units). English unchanged; Hebrew
+  unchanged at 1024–1280 px.
+- Tablet header (761–1000 px, all languages incl. English): the language switch had pushed the links and button onto two
+  lines. The switch is globe-only there and the links stay on one line.
+- German demos: wider Smart Paste panel on ≥1200 px, badge text dropped below that, story-bar steps that would truncate
+  collapse to their number, short window titles at 375 px, short demo headings.
+- Copy: second editorial pass of every page in both languages and the App Store drafts; UI terms aligned with the app's
+  own catalogs (e.g. "Bildschirmfotos automatisch erfassen", "ניטור הלוח", "קליטה אוטומטית של צילומי מסך");
+  requirement phrased "Ab macOS 15" / "macOS 15 ומעלה". No native-speaker review has taken place.
+- Validation: `tests/visual/audit.mjs` (8 pages × 7 widths × light/dark × 3 languages = 336 renders; now also text spilling
+  out of its block and text over demo windows), `hero.mjs` (headline vs demo), `rows.mjs` (panel labels in every tab
+  and submenu). Result: no German/Hebrew-specific defects, 0 console errors. Evidence: `qa/final-pass-2026-11-25/`.
+- English-only pre-existing items left untouched (approved design): at tablet widths "End Stack" spills out of the
+  Capture Stack window, some demo step labels ellipsize.
