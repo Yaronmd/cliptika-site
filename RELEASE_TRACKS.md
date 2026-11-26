@@ -69,4 +69,4 @@ Last updated: 2026-11-22 (polish pass).
   desired; App Store links once live.
 - No IAP, price, privacy-label or entitlement change is planned for 0.7.0.
 - Website localization (2026-11-24): English (default), `/de/` and `/he/` generated from the English pages (see README › Localization).
-  0.7.0 app languages: English, German, Hebrew (D-48). Minimum macOS 15 (D-61).
+  0.7.0 app languages: English, German, Hebrew (D-48). Minimum macOS 15.2 (D-61 → D-68, 2026-11-26).

@@ -5,7 +5,7 @@ Not deployed: the Pages workflow copies an explicit file list; `marketing/` is n
 
 Sources reviewed first (not modified): `Cliptika_Claude_Redesign/APP_STORE_METADATA_0.6.0.md` (0.6.0 listing draft and
 counting method), app repo `docs/0.7.0/RELEASE_MATERIALS.md` (0.7.0 What's New drafts, de draft, D-61 requirement),
-`docs/0.7.0/DECISIONS.md` (D-45 Screenshot Model D, D-48 German, D-58 OCR languages, D-61 macOS 15),
+`docs/0.7.0/DECISIONS.md` (D-45 Screenshot Model D, D-48 German, D-58 OCR languages, D-61 macOS 15, D-68 macOS 15.2),
 `CLIPTIKA_0.6.0_LAUNCH_MASTER.md` (fields as actually set for 0.6.0: name "Cliptika", subtitle "Clipboard, Smarter on Mac",
 privacy/support/marketing URLs), the 0.6.0 screenshot set `Cliptika_Claude_Redesign/01…10` (uploaded 2026-11-19).
 
@@ -28,7 +28,7 @@ Counts in brackets were measured by script (`count_metadata.py` next to this fil
 
 ## Product facts the copy relies on (0.7.0, owner-approved)
 
-- macOS 15.0 or later, Apple silicon and Intel (D-61). Interface: English (default), Deutsch, עברית (D-48). Cliptika starts
+- macOS 15.2 or later, Apple silicon and Intel (D-61 → D-68: macOS 15.0–15.1 refuse ⌥-only global shortcuts). Interface: English (default), Deutsch, עברית (D-48). Cliptika starts
   in English; the language is chosen in Settings › General › Language.
 - Free forever: clipboard history (30 days or 500 MB), search, pins, 3 Collections × 25 items, Collection icons/colors,
   Smart Paste text/line/link/case actions, Fix Keyboard Layout, Fix Text Direction, Lens essentials, Selection and Full Screen
@@ -115,7 +115,7 @@ PRIVATE BY DESIGN
 • Your clipboard history and screenshots are stored on your Mac.
 • Permissions are optional and used only by the features that need them.
 
-Available in English, German and Hebrew. Requires macOS 15 or later.
+Available in English, German and Hebrew. Requires macOS 15.2 or later.
 ```
 
 #### en · What's New in 0.7.0
@@ -194,7 +194,7 @@ DATENSCHUTZ
 • Verlauf und Bildschirmfotos werden auf Ihrem Mac gespeichert.
 • Berechtigungen sind optional und werden nur von den Funktionen genutzt, die sie brauchen.
 
-Verfügbar auf Deutsch, Englisch und Hebräisch. Erfordert macOS 15 oder neuer.
+Verfügbar auf Deutsch, Englisch und Hebräisch. Erfordert macOS 15.2 oder neuer.
 ```
 
 #### de · What's New in 0.7.0
@@ -275,7 +275,7 @@ Cliptika Pro היא רכישה חד-פעמית לכל החיים. בלי מנו�
 • היסטוריית הלוח וצילומי המסך נשמרים ב-⁠Mac שלכם.
 • ההרשאות אופציונליות ומשמשות רק את התכונות שצריכות אותן.
 
-זמינה בעברית, באנגלית ובגרמנית. נדרש macOS 15 ומעלה.
+זמינה בעברית, באנגלית ובגרמנית. נדרש macOS 15.2 ומעלה.
 ```
 
 #### he · What's New in 0.7.0
@@ -357,7 +357,7 @@ Cliptika Free" / de "In Cliptika Free enthalten" / he "כלול ב-Cliptika Free
 Append to the 0.6.0 notes: "0.7.0 adds German and Hebrew interface languages (Settings › General › Language; Cliptika
 relaunches once). New: Organize Folder (Lens ⌥A on a folder in Finder; works only inside a folder the user selects; preview
 first; never deletes; Undo), Clipboard to File, Text Templates, Screenshot Import (opt-in, reads only a folder the user
-selects). No new permissions, no network use, no change to the In-App Purchase. Requires macOS 15.0."
+selects). No new permissions, no network use, no change to the In-App Purchase. Requires macOS 15.2."
 
 ## Owner checks before entry
 
