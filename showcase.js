@@ -171,7 +171,7 @@
     { id: 'case', tab: L('Case & Naming'), cap: L('Pick a shape for code, files or headings. Changes that would do nothing are never offered.'),
       samples: [{ input: caseIn, doc: { app: L('invoices.ts — Editor'), mono: true, before: L('let '), after: L(' = parseDate(row.due)') },
         rows: caseRows, script: [['key'], ['exec'], ['sel', 2], ['exec']] }] },
-    { id: 'translate', tab: L('Translate'), pro: true, cap: L('Translates into the language set in Settings and previews it first. macOS 15 or later; Pro.'),
+    { id: 'translate', tab: L('Translate'), pro: true, cap: L('Translates into the language set in Settings and previews it first. Pro.'),
       samples: [
         { label: L('English → Spanish'), tag: L('English'), input: trIn, doc: { app: L('Re: Draft — Mail'), before: L('Hola Lucía,\n\n'), after: L('\n\nSaludos,\nDana') },
           rows: textRows(trIn, 'Spanish', 'Gracias por la actualización. Revisaré el borrador esta noche y enviaré comentarios mañana.'),

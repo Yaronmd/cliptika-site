@@ -272,7 +272,7 @@ window.CLIPTIKA_STRINGS = {
 "To Russian": "לרוסית",
 "Translate": "תרגום",
 "Translate to {0}": "תרגום ל{0}",
-"Translates into the language set in Settings and previews it first. macOS 15 or later; Pro.": "מתרגם לשפה שנבחרה בהגדרות ומציג תצוגה מקדימה קודם. Pro.",
+"Translates into the language set in Settings and previews it first. Pro.": "מתרגם לשפה שנבחרה בהגדרות ומציג תצוגה מקדימה קודם. Pro.",
 "Translating…": "מתרגם…",
 "Trim": "קיצוץ",
 "Trim Lines": "קיצוץ שורות",
