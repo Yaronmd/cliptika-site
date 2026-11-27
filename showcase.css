@@ -822,3 +822,5 @@
 @container (max-width:420px){.csw-r1>.btn:first-child,.csw-r2>.link{display:none}}
 /* Smart Paste panel: room for the longest app label next to its "Suggested" badge ("Fix Keyboard Layout") */
 .sc-stage .hud:not(.hud-lens){width:min(328px,calc(100% - 20px))}
+/* WCAG AA in dark mode (2026-11-28): accent used as small text on the dark demo popover, and the active step number on the lavender badge. Color only; layout unchanged. */
+@media(prefers-color-scheme:dark){.sec-head .all{color:#a5a4ff!important}.open-row{color:#a5a4ff}.demo-steps li.is-on b{color:#15141c}}
