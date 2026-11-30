@@ -2,6 +2,8 @@
   "_note": "Single source for the version the website shows. Update with each public App Store release (see README › Release update). Not deployed.",
   "version": "0.7.0",
   "label": "0.7",
+  "mode": "coming-soon",
+  "_mode": "coming-soon: deployable before the app is public; tools/release_check.py --deploy forbids App Store links and availability claims. Switch to live (and add the App Store links) only once the version is publicly available; then the deploy also requires Apple's lookup to show it.",
   "appStore": {
     "bundleId": "YBMGDev.Cliptika",
     "country": "us",

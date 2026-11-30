@@ -131,7 +131,8 @@
      Row fields used by the storyboard (website presentation only): n = short result note, marks = strike the removed parts of the source. */
   const caseIn = 'invoice due date';
   const trIn = 'Thanks for the update. I’ll review the draft tonight and send comments tomorrow.';
-  const trInHe = 'הפגישה עברה ליום חמישי בשעה 10:00.';
+  // Apple Translation has no Hebrew (app D-58/D-63), so the second sample is German → English, a pair macOS offers.
+  const trInDe = 'Das Meeting wurde auf Donnerstag, 10:00 Uhr, verschoben.';
   const fixIn1 = 'akuo nv bang', fixIn2 = 'ghbdtn';
   const json = '{"name":"Cliptika","version":"0.6.0","pro":true,"tags":["clipboard","mac"],"id":42}';
   const jsonPretty = '{\n  "id" : 42,\n  "name" : "Cliptika",\n  "pro" : true,\n  "tags" : [\n    "clipboard",\n    "mac"\n  ],\n  "version" : "0.6.0"\n}';
@@ -176,8 +177,8 @@
         { label: L('English → Spanish'), tag: L('English'), input: trIn, doc: { app: L('Re: Draft — Mail'), before: L('Hola Lucía,\n\n'), after: L('\n\nSaludos,\nDana') },
           rows: textRows(trIn, 'Spanish', 'Gracias por la actualización. Revisaré el borrador esta noche y enviaré comentarios mañana.'),
           script: [['key'], ['sel', 1], ['exec'], ['wait'], ['exec']] },
-        { label: L('Hebrew → English'), tag: L('Hebrew'), input: trInHe, rtlIn: true, doc: { app: L('Team — Messages'), chat: L('Any news on the review?'), before: '', after: '' },
-          rows: textRows(trInHe, 'English', 'The meeting moved to Thursday at 10:00.'),
+        { label: L('German → English'), tag: L('German'), input: trInDe, doc: { app: L('Team — Messages'), chat: L('Any news on the review?'), before: '', after: '' },
+          rows: textRows(trInDe, 'English', 'The meeting moved to Thursday at 10:00.'),
           script: [['key'], ['sel', 1], ['exec'], ['wait'], ['exec']] }] },
     // Two different fixes, one place to find them: wrong keyboard layout (letters typed on the wrong layout are converted)
     // and text direction (correct letters, wrong display order). Both Free.
@@ -223,8 +224,8 @@
         rows: [{ t: L('Resize 50%'), s: 'arrow.down.right.and.arrow.up.left', pro: true, dims: '720 × 450', img: [3] },
           { t: L('Max 1024px'), s: 'arrow.down.right.and.arrow.up.left', pro: true, dims: '1024 × 640', img: [3] },
           { t: L('Max 512px'), s: 'arrow.down.right.and.arrow.up.left', pro: true, dims: '512 × 320', img: [3] },
-          { t: L('As JPEG'), s: 'photo', pro: true, opens: L('Copies a JPEG file you can attach or upload.') },
-          { t: L('As PNG'), s: 'photo', pro: true, opens: L('Copies a PNG file you can attach or upload.') }],
+          { t: L('Copy as JPEG File'), s: 'photo', pro: true, opens: L('Copies a JPEG file you can attach or upload.') },
+          { t: L('Copy as PNG File'), s: 'photo', pro: true, opens: L('Copies a PNG file you can attach or upload.') }],
         start: 1, script: [['key'], ['exec']] }] }
   ];
 

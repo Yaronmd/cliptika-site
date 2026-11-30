@@ -56,5 +56,11 @@ translations contain no version number. For a new public release:
 1. Update `release.json` and the English What's New page (`whats-new.html`), then run
    `python3 tools/i18n_build.py --missing de` / `he`, add the new German and Hebrew strings to `i18n/*.json`, and build.
 2. `python3 tools/release_check.py` checks that every page shows only that version.
-3. Deploy only after the release is publicly available: the Pages workflow runs `tools/release_check.py --app-store`,
-   which asks Apple's public lookup API for the live version and stops the deploy if it differs from `release.json`.
+3. The Pages workflow runs `tools/release_check.py --deploy` before assembling the site. What it requires depends on
+   `release.json` `"mode"`:
+   - `"coming-soon"` (now): the site may be deployed before the app is public. The gate (offline) fails on any App Store
+     link, any availability claim ("Available now", "Download on the Mac App Store", "Jetzt verfügbar", "זמין עכשיו", …) in
+     every page and script of every language, and on any header CTA that is not the inert "Coming soon" one.
+   - `"live"`: set it only after the version is publicly available, together with the App Store links. The gate then asks
+     Apple's public lookup API for the live version (`--app-store`) and fails if it differs from `release.json`, or if any
+     "Coming soon" CTA is left.

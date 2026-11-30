@@ -94,7 +94,6 @@
   "<strong>Files &amp; folders.</strong> Copy Path, Reveal File, New File, Copy Folder Path and Open Terminal Here.": "<strong>Dateien &amp; Ordner.</strong> Pfad kopieren, Datei anzeigen, Neue Datei, Ordnerpfad kopieren und Terminal hier öffnen.",
   "<strong>Finish your way.</strong> Copy Combined Image, Copy Separately, Save… or Export Originals….": "<strong>Abschließen, wie Sie wollen.</strong> Kombiniertes Bild kopieren, Einzeln kopieren, Sichern … oder Originale exportieren …",
   "<strong>Hebrew + English:</strong> Fix Text Direction never changes a word you wrote. Apps with their own text-direction setting may still need it.": "<strong>Hebräisch und Englisch:</strong> „Textrichtung korrigieren“ ändert kein einziges Wort. In Apps mit eigener Einstellung für die Textrichtung kann diese trotzdem nötig sein.",
-  "<strong>Images.</strong> Resize and convert: Resize 50%, Max 1024px, Max 512px, As JPEG and As PNG.": "<strong>Bilder.</strong> Skalieren und konvertieren: Größe 50 %, Max. 1024 px, Max. 512 px, Als JPEG und Als PNG.",
   "<strong>Import Mac screenshots.</strong> Turn on <em>Automatically capture screenshots</em> during setup or in Settings › Screenshot Import; macOS asks you once to choose the folder screenshots are saved to (usually Desktop). Keep using <kbd>⌘⇧3</kbd>, <kbd>⌘⇧4</kbd> and <kbd>⌘⇧5</kbd>: each new screenshot is saved to your clipboard history and put on your clipboard, so <kbd>⌘V</kbd> pastes it anywhere. Saved screenshots may take a few seconds to appear, because macOS saves the file only after its floating thumbnail goes away. For no wait at all, use Cliptika’s own capture, which goes straight to your clipboard: Selection Screenshot (<kbd>⌥⇧S</kbd>) or Full Screen Screenshot (<kbd>⌥⇧F</kbd>), both free; both shortcuts can be changed in Settings › Shortcuts. Or turn off Show Floating Thumbnail in ⌘⇧5 › Options. Prefer not to replace your clipboard? Choose <em>Import to history only</em> under Advanced. Cliptika never replaces something you copied after taking the screenshot, and nothing is captured while clipboard history is paused. Only screenshots taken after you turn it on are imported, and the files are never moved, changed or deleted. Free watches one folder; Pro adds more folders and import rules.": "<strong>Mac-Bildschirmfotos importieren.</strong> Schalten Sie <em>Bildschirmfotos automatisch erfassen</em> bei der Einrichtung oder unter Einstellungen › Bildschirmfoto-Import ein; macOS fragt einmal nach dem Ordner, in dem Bildschirmfotos gesichert werden (meist der Schreibtisch). Nutzen Sie weiter <kbd>⌘⇧3</kbd>, <kbd>⌘⇧4</kbd> und <kbd>⌘⇧5</kbd>: Jedes neue Bildschirmfoto landet im Verlauf und in der Zwischenablage, sodass Sie es mit <kbd>⌘V</kbd> überall einfügen. Es kann einige Sekunden dauern, bis es erscheint, denn macOS sichert die Datei erst, wenn die schwebende Miniatur verschwunden ist. Ohne Wartezeit geht es mit Cliptikas eigener Aufnahme direkt in die Zwischenablage: Auswahl-Bildschirmfoto (<kbd>⌥⇧S</kbd>) oder Vollbild-Bildschirmfoto (<kbd>⌥⇧F</kbd>), beide kostenlos und unter Einstellungen › Kurzbefehle änderbar. Alternativ schalten Sie die schwebende Miniatur unter ⌘⇧5 › Optionen aus. Die Zwischenablage soll unverändert bleiben? Wählen Sie unter „Erweitert“ <em>Nur in den Verlauf importieren</em>. Cliptika überschreibt nie etwas, das Sie nach dem Bildschirmfoto kopiert haben, und solange der Verlauf pausiert ist, wird nichts übernommen. Importiert werden nur Bildschirmfotos, die nach dem Einschalten entstehen; die Dateien selbst werden nie verschoben, verändert oder gelöscht. Free überwacht einen Ordner, Pro bietet weitere Ordner und Importregeln.",
   "<strong>Interrupted? Put back.</strong> If organizing stops partway, every file returns to where it was.": "<strong>Unterbrochen? Alles zurück.</strong> Bricht das Aufräumen ab, kehrt jede Datei an ihren Platz zurück.",
   "<strong>JSON.</strong> JSON Pretty and JSON Minify.": "<strong>JSON.</strong> JSON formatieren und JSON minimieren.",
@@ -152,8 +151,6 @@
   "Any news on the review?": "Gibt es Neues zur Prüfung?",
   "April": "April",
   "Archives": "Archive",
-  "As JPEG": "Als JPEG",
-  "As PNG": "Als PNG",
   "As written": "Wie geschrieben",
   "Audio": "Audio",
   "August": "August",
@@ -324,7 +321,6 @@
   "Getting started": "Erste Schritte",
   "Hebrew": "Hebräisch",
   "Hebrew + English": "Hebräisch + Englisch",
-  "Hebrew → English": "Hebräisch → Englisch",
   "Hi Dana,\n\nThe signed copy arrived on ": "Hallo Dana,\n\ndie unterschriebene Kopie kam am ",
   "Hidden files": "Versteckte Dateien",
   "Hola Lucía,\n\n": "Hola Lucía,\n\n",
@@ -359,7 +355,6 @@
   "Keep capturing. Each screenshot joins the Stack in order, and the originals stay in Clipboard History.": "Nehmen Sie weiter auf. Jedes Bildschirmfoto kommt der Reihe nach in den Stack; die Originale landen auch im Verlauf.",
   "Keep using <kbd>⌘⇧3</kbd>, <kbd>⌘⇧4</kbd> and <kbd>⌘⇧5</kbd>. Turn on Screenshot Import and choose the folder macOS saves to. Each new screenshot goes into your history and onto your clipboard, so <kbd>⌘V</kbd> pastes it anywhere. Prefer history only? That’s one setting. Your screenshot files are never moved or changed. Cliptika’s own Selection and Full Screen screenshots are free too.": "Nutzen Sie weiter <kbd>⌘⇧3</kbd>, <kbd>⌘⇧4</kbd> und <kbd>⌘⇧5</kbd>. Schalten Sie den Bildschirmfoto-Import ein und wählen Sie den Ordner, in dem macOS Bildschirmfotos sichert. Jedes neue Bildschirmfoto landet im Verlauf und in der Zwischenablage, sodass Sie es mit <kbd>⌘V</kbd> überall einfügen. Lieber nur im Verlauf? Dafür gibt es eine eigene Einstellung. Ihre Dateien werden nie verschoben oder verändert. Cliptikas eigene Auswahl- und Vollbild-Aufnahmen sind ebenfalls kostenlos.",
   "Last hour’s address or link is still in History. Keep Mac Awake <span class=\"pro\">Pro</span> in one click.": "Die Adresse von vorhin ist noch im Verlauf. Und „Mac wach halten“ <span class=\"pro\">Pro</span> ist einen Klick entfernt.",
-  "Last updated: November 24, 2026 · Applies to the Cliptika website and Cliptika for macOS": "Zuletzt aktualisiert: 24. November 2026 · Gilt für die Cliptika-Website und Cliptika für macOS",
   "Left to Right": "Links nach rechts",
   "Lens": "Lens",
   "Lens essentials: quick inserts, file basics &amp; 3 Text Templates": "Lens-Grundfunktionen: schnell einfügen, Datei-Aktionen &amp; 3 Textvorlagen",
@@ -670,6 +665,14 @@
   "{0}: click an item to copy it.": "{0}: Klicken Sie auf ein Objekt, um es zu kopieren.",
   "© 2026 Yaron Mordechai / YBMG Studio": "© 2026 Yaron Mordechai / YBMG Studio",
   "⌥A": "⌥A",
-  "⌥V": "⌥V"
+  "⌥V": "⌥V",
+  "<strong>Images.</strong> Resize and convert: Resize 50%, Max 1024px, Max 512px, Paste as PNG, Copy as JPEG File and Copy as PNG File.": "<strong>Bilder.</strong> Skalieren und konvertieren: Größe 50 %, Max. 1024 px, Max. 512 px, Als PNG einsetzen, Als JPEG-Datei kopieren und Als PNG-Datei kopieren.",
+  "Last updated: November 30, 2026 · Applies to the Cliptika website and Cliptika for macOS": "Zuletzt aktualisiert: 30. November 2026 · Gilt für die Cliptika-Website und Cliptika für macOS",
+  "Image actions that copy a new file (Copy as JPEG File, Copy as PNG File and Copy Resized File) save that file in a hidden Cliptika folder inside your Downloads folder, so the app you paste into can open it. Cliptika removes these files after 24 hours, the next time it makes one, and never while one is still on your clipboard. It never changes other files there.": "Bildaktionen, die eine neue Datei kopieren (Als JPEG-Datei kopieren, Als PNG-Datei kopieren und Verkleinerte Datei kopieren), sichern diese Datei in einem ausgeblendeten Cliptika-Ordner in Ihrem Ordner „Downloads“, damit die App, in die Sie einsetzen, sie öffnen kann. Cliptika entfernt diese Dateien nach 24 Stunden, sobald es die nächste erstellt, und nie, solange eine davon noch in Ihrer Zwischenablage liegt. Andere Dateien dort ändert Cliptika nie.",
+  "German → English": "Deutsch → Englisch",
+  "German": "Deutsch",
+  "Copy as JPEG File": "Als JPEG-Datei kopieren",
+  "Copy as PNG File": "Als PNG-Datei kopieren",
+  "Hebrew → English": "Hebräisch → Englisch"
  }
 }

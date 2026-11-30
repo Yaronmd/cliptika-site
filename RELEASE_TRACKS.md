@@ -43,7 +43,15 @@ Last updated: 2026-11-22 (polish pass).
   in Pro; Screenshot Import 1 folder Free; Collections customization Free.
 - `sitemap.xml` and the Pages file list include the new pages (`organize-folder.html`, `whats-new.html` and their CSS/JS).
 
-## Publication gate for `site/0.7.0` (all three required)
+## Coming Soon deployment (added 2026-11-30)
+
+`release.json` `"mode": "coming-soon"` lets `site/0.7.0` go public **before** the app: the Pages gate
+(`tools/release_check.py --deploy`) then forbids App Store links and availability claims in every language instead of
+requiring the live App Store version. Every product claim was re-checked against the frozen app candidate `2fde506`
+(see `docs/0.7.0/launch/WEBSITE_READINESS.md` in the app repo). Deploying still needs the owner's explicit approval; the
+claims about Screenshot Import and Selection Screenshot are subject to the independent E2E results for that candidate.
+
+## Publication gate for switching `site/0.7.0` to "live" (all three required)
 
 1. Cliptika 0.7.0 is approved **and publicly available** in the Mac App Store (Apple approval alone is not enough while
    Manual Release is pending).

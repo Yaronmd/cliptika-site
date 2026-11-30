@@ -79,5 +79,8 @@ const yml = read('.github/workflows/pages.yml');
 ok('deploy copies the localized folders, catalogs and runtime', ['i18n.js', 'i18n.css', 'de', 'he', 'i18n/de.js', 'i18n/he.js'].every((f) => yml.includes(f)));
 let rel = ''; try { rel = execFileSync('python3', [path.join(root, 'tools/release_check.py')], { encoding: 'utf8' }); } catch (e) { rel = e.stdout; }
 ok('every page in every language shows release.json\'s version (no stray version numbers)', /PASS release check/.test(rel));
-ok('deploy is gated on the App Store live version', /release_check\.py --app-store/.test(yml));
+ok('deploy runs the release gate before assembling the site', /release_check\.py --deploy/.test(yml) && yml.indexOf('release_check.py --deploy') < yml.indexOf('Assemble the public site'));
+const gate = read('tools/release_check.py');
+ok('live mode still requires the App Store live version; coming-soon mode forbids App Store links and availability claims',
+  /'--deploy' in sys\.argv and mode == 'live' and REL\['appStore'\]\.get\('requireLiveMatch'\)/.test(gate) && /STORE_LINK/.test(gate) && /AVAILABLE/.test(gate));
 console.log(`=== localization: ${n} checks passed ===`);
