@@ -1,4 +1,31 @@
-# Cliptika 0.8 website review
+# Cliptika 0.8 positioning draft
+
+The product positioning and headline are approved. The local website is a positioning draft. Visual direction and final marketing refinement are deferred to Claude closer to the 0.8 release.
+
+## Approved positioning
+
+**Product category**
+
+Productivity Toolkit for Mac
+
+**Primary headline**
+
+Make more of what you copy.
+
+**Supporting headline**
+
+Capture, organize, transform and create with powerful everyday tools, right on your Mac.
+
+**Product pillars**
+
+- Capture
+- Organize
+- Transform
+- Create
+
+The clipboard is the foundation. Cliptika helps people work with text, images, files and data in the apps they already use.
+
+## Local draft
 
 This branch starts from the committed 0.7 website baseline. Run `python3 tools/serve-local.py 4888` from this worktree to review the English, German and Hebrew homepages at `http://localhost:4888/`, `/de/` and `/he/`.
 
