@@ -134,3 +134,19 @@ html:lang(de) h3:has(.mp-tag),html:lang(he) h3:has(.mp-tag){text-wrap:wrap}
   html:is(:lang(es), :lang(ru)) .site-header .nav-links { gap: 10px; }
   html:is(:lang(es), :lang(ru)) .site-header .download { white-space: nowrap; }
 }
+
+/* Localized headings may need to break inside a long word at the smallest width. */
+html:is(:lang(es), :lang(ru)) :is(.xp-hero, .narrow) h1 {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 761px) and (max-width: 820px) {
+  html:is(:lang(es), :lang(ru)) .site-header .nav-shell { padding-inline: 12px; gap: 8px; }
+  html:is(:lang(es), :lang(ru)) .site-header .nav-links { gap: 8px; }
+  html:is(:lang(es), :lang(ru)) .site-header .nav-links a { font-size: 12px; }
+  html:is(:lang(es), :lang(ru)) .site-header .download { padding-inline: 8px; }
+}
+
+html:is(:lang(es), :lang(ru)) .footer-links { flex-wrap: wrap; row-gap: 0; }
+html:is(:lang(es), :lang(ru)) .footer-links a { column-gap: .25em; white-space: nowrap; }
