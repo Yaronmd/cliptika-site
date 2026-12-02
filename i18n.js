@@ -7,15 +7,16 @@
      a localized language lands in that language; a localized URL always shows its own language. No cookies, nothing is sent. */
 (() => {
   'use strict';
+  const html = document.documentElement, here = html.lang || 'en';
+  const numbers = new Intl.NumberFormat(here);
   const S = window.CLIPTIKA_STRINGS || {};
   const has = Object.prototype.hasOwnProperty;
   window.CLIPTIKA_L = (s, ...a) => {
     const t = has.call(S, s) ? S[s] : s;
-    return a.length ? t.replace(/\{(\d+)\}/g, (m, i) => (a[+i] !== undefined ? String(a[+i]) : m)) : t;
+    return a.length ? t.replace(/\{(\d+)\}/g, (m, i) => (a[+i] !== undefined ? (typeof a[+i] === 'number' ? numbers.format(a[+i]) : String(a[+i])) : m)) : t;
   };
 
   const KEY = 'cliptika.lang', LANGS = ['en', 'de', 'he', 'es', 'ru'];
-  const html = document.documentElement, here = html.lang || 'en';
   const read = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
   const write = (v) => { try { localStorage.setItem(KEY, v); } catch (e) { /* storage off: the choice is not remembered */ } };
 
