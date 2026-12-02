@@ -48,7 +48,9 @@ ok('free runs: a run uses one, Undo never gives one back, previews free, Pro aft
    js.includes('runsLeft -= 1') && js.includes('Undo never uses (or gives back) a run') && js.includes('runsLeft === 0'));
 const lens = fs.readFileSync(path.join(root, 'lens.html'), 'utf8'), wn = fs.readFileSync(path.join(root, 'whats-new.html'), 'utf8'), home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 ok('Lens page, What’s New and Home link to the demo', [lens, wn, home].every((s) => s.includes('href="organize-folder.html"')));
-ok('home keeps the demo off phones: desktop band is d-only, phones get one compact row', /class="work org-sec d-only"/.test(home) && /m-features[\s\S]*organize-folder\.html/.test(home) && !home.includes('data-org '));
+const toolkit = home.split('id="work"')[1].split('</section>')[0];
+ok('desktop keeps the inline demo and the toolkit links to the full page on phones',
+   /class="work org-sec d-only"/.test(home) && toolkit.includes('href="organize-folder.html"') && !home.includes('data-org '));
 const yml = fs.readFileSync(path.join(root, '.github/workflows/pages.yml'), 'utf8');
 ok('deploy list includes the new page and its files (and What’s New)', ['organize-folder.html', 'organize.css', 'organize.js', 'whats-new.html', 'whats-new.css', 'whats-new.js'].every((f) => yml.includes(f)));
 ok('deploy runs only from main (staging is never published by a push to site/0.7.0)', /branches: \[main\]/.test(yml));

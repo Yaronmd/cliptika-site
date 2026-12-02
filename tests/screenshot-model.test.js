@@ -23,7 +23,7 @@ ok('Capture Stack limits unchanged: Free 3 / Pro 10', /Free holds 3 per Stack; <
    && /Capture Stack: up to 3 images/.test(freePlan) && /Up to 10 images per stack/.test(proPlan)
    && /each with up to 3 screenshots/.test(read('capture-stack.html')) && /Up to 10 screenshots per Stack/.test(read('capture-stack.html')));
 ok('Capture Stack page: both screenshot kinds free inside a Stack', /Selection or Full Screen, both free/.test(read('capture-stack.html')));
-ok('Extract Text stays Pro', /Extract text from your screen/.test(proPlan) && /Extract Text <span class="pro">Pro<\/span>/.test(index));
+ok('Extract Text stays Pro', /Extract text from your screen/.test(proPlan) && !/Extract text from your screen/.test(freePlan));
 ok('image resize/convert stays Pro with 3 free uses', /Resizing and converting are <span class="pro">Pro<\/span>, with 3 free uses/.test(read('smart-paste.html')));
 ok('Screenshot Import: Free one folder, Pro more folders and rules', /<span>Free<\/span> one folder · <span class="pro">Pro<\/span> more folders and import rules/.test(read('whats-new.html'))
    && /Import saved screenshots from one folder/.test(freePlan) && /more screenshot folders/.test(proPlan));

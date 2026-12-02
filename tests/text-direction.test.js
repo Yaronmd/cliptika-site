@@ -11,15 +11,22 @@ const pages = read('.github/workflows/pages.yml'), deployed = pages.split('cp ')
 const between = (s, a, b) => { const i = s.indexOf(a); return i < 0 ? '' : s.slice(i, s.indexOf(b, i + a.length)); };
 const lines = js.split('\n');
 
-// ---- approved architecture: desktop = one long page whose nav scrolls in place; phones = short homepage + feature pages
+// ---- homepage navigation, responsive showcase and feature-page links
 const navD = between(index, '<nav class="nav-links"', '</nav>'), navM = between(index, 'id="mnav"', '</nav>');
 const showcase = between(index, 'id="showcase"', '</section>'), csSec = between(index, 'id="capture-stack"', '</section>');
 const orgSec = between(index, 'id="organize-folder"', '</section>');
-ok('desktop nav scrolls within the homepage (Smart Paste, Lens, Capture Stack, Free & Pro)', /href="#smart-paste">Smart Paste</.test(navD) && /href="#lens">Lens</.test(navD)
-   && /href="#capture-stack">Capture Stack</.test(navD) && /href="#free-pro"/.test(navD) && !/smart-paste\.html|lens\.html|capture-stack\.html/.test(navD));
-ok('desktop Smart Paste / Lens / Capture Stack sections link nowhere else (approved one-page design)', !/href="(smart-paste|lens|capture-stack)\.html"/.test(showcase + csSec) && !/sc-more/.test(index + css));
-ok('desktop sections are desktop-only; phones keep the short homepage, menu and Features list', /<section class="work showcase d-only" id="showcase"/.test(index) && /<section class="work cs-sec d-only"/.test(index)
-   && /<section class="work org-sec d-only" id="organize-folder"/.test(index) && /href="smart-paste\.html"/.test(navM) && /<li><a class="mf-row" href="organize-folder\.html">/.test(index));
+const toolkit = between(index, 'id="work"', '</section>');
+for (const nav of [navD, navM]) {
+  ok('homepage navigation links to the toolkit and plans in place', /href="#work">Toolkit</.test(nav) && /href="#free-pro"/.test(nav));
+}
+ok('desktop demos stay on the homepage', !/href="(smart-paste|lens|capture-stack)\.html"/.test(showcase + csSec)
+   && /<section class="work showcase d-only" id="showcase"/.test(index)
+   && /<section class="work cs-sec d-only" id="capture-stack"/.test(index)
+   && /<section class="work org-sec d-only" id="organize-folder"/.test(index));
+ok('all four toolkit pillars link to their matching feature pages on desktop and phones',
+   JSON.stringify([...toolkit.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1])) === JSON.stringify(['Capture', 'Organize', 'Transform', 'Create'])
+   && ['capture-stack.html', 'organize-folder.html', 'smart-paste.html', 'lens.html#what-lens-does'].every((url) => toolkit.includes(`href="${url}"`))
+   && /<section class="work toolkit" id="work"/.test(index));
 ok('feature pages kept, with their nav to every feature page', ['smart-paste.html', 'lens.html', 'capture-stack.html', 'organize-folder.html'].every((f) => /<nav class="nav-links"[^]*?href="smart-paste\.html"/.test(read(f))));
 
 // ---- Smart Paste categories: every approved one kept, plus Fix Text (both text fixes)
@@ -64,7 +71,7 @@ ok("What's New: Fix Text Direction stays Free", /id="fix-text-direction"><h2>Fix
 
 // ---- desktop Organize Folder: Before → After always visible (computed by the real planner), full demo in the same card
 const ho = read('home-organize.js').replace(/\bL\('((?:[^'\\]|\\.)*)'\)/g, "'$1'"), ocss = read('organize.css'), org = require(path.join(root, 'organize.js'));
-ok('section keeps the approved headline and copy; primary button is a link to the page (no-JS / phones) controlling the in-card demo', /<h3 id="org-band-h">Messy folder\? Organized in seconds\.<\/h3>/.test(orgSec)
+ok('section describes previewing moves; its link opens the in-card demo on desktop', /<h3 id="org-band-h">See where your files will go\.<\/h3>/.test(orgSec)
    && /<p>Preview every move, organize your files in one click, and undo when you need to\.<\/p>/.test(orgSec)
    && /<a class="org-cta" href="organize-folder\.html" data-org-expand aria-expanded="false" aria-controls="org-inline"><span data-org-cta-label>Try the interactive demo<\/span><\/a>/.test(orgSec));
 ok('Before → After figure is visible by default, with a text alternative; the demo region sits inside the same card, collapsed', /<figure class="org-ba" data-org-ba aria-labelledby="org-ba-desc">/.test(orgSec)
