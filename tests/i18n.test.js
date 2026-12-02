@@ -54,6 +54,20 @@ ok('sitemap: one <url> per page and language, each with all hreflang alternates 
   && LANGS.every((l) => PAGES.every((p) => sm.includes(`<loc>${url(l, p)}</loc>`))));
 ok('robots.txt points to the sitemap', /Sitemap: https:\/\/cliptika\.app\/sitemap\.xml/.test(read('robots.txt')));
 
+// Runtime args preserve text values and format numeric counts in the page language.
+const vm = require('node:vm');
+for (const lang of ['es', 'ru']) {
+  const context = {
+    window: { CLIPTIKA_STRINGS: { 'Probe {0} {1}': '{1} · {0}' } },
+    document: { documentElement: { lang }, readyState: 'loading', addEventListener() {} },
+    localStorage: { getItem: () => null }
+  };
+  vm.runInNewContext(read('i18n.js'), context);
+  assert.strictEqual(context.window.CLIPTIKA_L('Probe {0} {1}', 12345.5, 'Report 1.0.pdf'),
+    `Report 1.0.pdf · ${new Intl.NumberFormat(lang).format(12345.5)}`);
+}
+ok('Spanish and Russian demo counts follow the page locale and filenames are unchanged', true);
+
 // 5. product claims (0.7.0): languages, requirement, Free/Pro limits, OCR honesty, no prices or invented store links
 const all = (l) => PAGES.map((p) => read(l.path + p)).join('\n');
 const [en, de, he] = LANGS.map(all);
