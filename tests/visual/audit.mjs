@@ -2,8 +2,9 @@
 import { writeFileSync } from 'node:fs';
 const PAGES = ['index.html','smart-paste.html','lens.html','capture-stack.html','organize-folder.html','whats-new.html','privacy.html','support.html'];
 const WIDTHS = (process.env.WIDTHS || '375,390,768,1024,1280,1440,1920').split(',').map(Number);
-const LANGS = (process.env.LANGS || 'en,de,he').split(',');
+const LANGS = (process.env.LANGS || 'en,de,he,es,ru').split(',');
 const OUT = process.env.OUT;
+const BASE_URL = process.env.BASE_URL || 'http://localhost:4873';
 export const AUDIT = `
 const vis = (el) => { const cs = getComputedStyle(el); if (cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0) return false; const r = el.getBoundingClientRect(); return r.width>0 && r.height>0; };
 const txt = (el) => [...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
@@ -60,7 +61,7 @@ export default async ({ open }) => {
   const all = {};
   for (const lang of LANGS) for (const page of PAGES) for (const w of WIDTHS) for (const scheme of (process.env.SCHEMES||'light').split(',')) {
     const pre = lang === 'en' ? '' : lang + '/';
-    const p = await open(`http://localhost:4873/${pre}${page}`, { width: w, height: 900, mobile: w < 600, scheme });
+    const p = await open(`${BASE_URL}/${pre}${page}`, { width: w, height: 900, mobile: w < 600, scheme });
     const r = await p.evaluate(AUDIT); r.errors = p.errors;
     all[`${lang}|${page}|${w}|${scheme}`] = r;
     if (process.env.SHOTS) await p.shot(`${OUT}/${lang}-${page.replace('.html','')}-${w}-${scheme}.png`, true);

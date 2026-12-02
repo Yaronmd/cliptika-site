@@ -25,6 +25,22 @@
       "dir": "rtl",
       "path": "he/",
       "ogLocale": "he_IL"
+    },
+    {
+      "code": "es",
+      "hreflang": "es",
+      "name": "Español",
+      "dir": "ltr",
+      "path": "es/",
+      "ogLocale": "es_ES"
+    },
+    {
+      "code": "ru",
+      "hreflang": "ru",
+      "name": "Русский",
+      "dir": "ltr",
+      "path": "ru/",
+      "ogLocale": "ru_RU"
     }
   ],
   "pages": [

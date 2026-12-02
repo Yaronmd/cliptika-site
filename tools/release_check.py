@@ -50,6 +50,7 @@ for lang in CFG['languages']:
 
 # Phrases that announce availability. Kept to unambiguous claims; "Coming soon to the Mac App Store" is allowed.
 AVAILABLE = re.compile(r'(?i)download on the mac app store|available (?:now|on the mac app store|in the mac app store)|'
+                       r'disponible (?:ya|ahora)|desc[aá]rga(?:lo|la) ahora|уже доступн[ао]|скачать сейчас|'
                        r'download (?:now|cliptika)|get (?:it|cliptika) (?:now|on)|buy now|jetzt (?:verfügbar|laden|herunterladen)|'
                        r'(?:im|aus dem) mac app store laden|זמינה? עכשיו|הורידו עכשיו|להורדה ב')
 STORE_LINK = re.compile(r'(?:apps|itunes)\.apple\.com|macappstore:', re.I)
@@ -60,7 +61,7 @@ def page_sources():
         for page in CFG['pages']:
             p = ROOT / lang['path'] / page
             yield p, p.read_text()
-    for name in CFG['scripts'] + ['i18n/de.js', 'i18n/he.js']:
+    for name in CFG['scripts'] + [f'i18n/{lang["code"]}.js' for lang in CFG['languages'] if lang['code'] != CFG['default']]:
         p = ROOT / name
         if p.exists():
             yield p, p.read_text()

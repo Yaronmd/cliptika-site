@@ -1,4 +1,4 @@
-// Website localization (English default, Deutsch /de/, עברית /he/): build current, SEO metadata, links, product claims.
+// Website localization (English default, German, Hebrew, Spanish and Russian): build current, SEO metadata, links, product claims.
 // Run: node tests/i18n.test.js   (also runs python3 tools/i18n_build.py --check)
 'use strict';
 const fs = require('fs'), path = require('path'), assert = require('assert'), { execFileSync } = require('child_process');
@@ -76,7 +76,7 @@ for (const l of LANGS) for (const p of PAGES) {
 }
 ok('analytics loader (unchanged) on every page; no new tracking', !/umami/i.test(read('i18n.js')) && !/data-umami/.test(de + he));
 const yml = read('.github/workflows/pages.yml');
-ok('deploy copies the localized folders, catalogs and runtime', ['i18n.js', 'i18n.css', 'de', 'he', 'i18n/de.js', 'i18n/he.js'].every((f) => yml.includes(f)));
+ok('deploy copies the localized folders, catalogs and runtime', ['i18n.js', 'i18n.css', ...LANGS.filter(l => l.path).flatMap(l => [l.code, `i18n/${l.code}.js`])].every((f) => yml.includes(f)));
 let rel = ''; try { rel = execFileSync('python3', [path.join(root, 'tools/release_check.py')], { encoding: 'utf8' }); } catch (e) { rel = e.stdout; }
 ok('every page in every language shows release.json\'s version (no stray version numbers)', /PASS release check/.test(rel));
 ok('deploy runs the release gate before assembling the site', /release_check\.py --deploy/.test(yml) && yml.indexOf('release_check.py --deploy') < yml.indexOf('Assemble the public site'));

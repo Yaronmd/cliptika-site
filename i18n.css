@@ -126,3 +126,11 @@ html:lang(he) .wn-demo ol,html:lang(he) .wn-demo ul{font-family:inherit}
 .demo-steps li.is-compact span{display:none}
 /* plan-card titles with a tag ("Cliptika Pro LIFETIME") wrap like English, not balanced into two short lines */
 html:lang(de) h3:has(.mp-tag),html:lang(he) h3:has(.mp-tag){text-wrap:wrap}
+
+/* The seven-link feature header needs less horizontal spacing near the small desktop breakpoint. */
+@media (min-width: 761px) and (max-width: 900px) {
+  html:is(:lang(es), :lang(ru)) .site-header .nav-shell { gap: 10px; }
+  html:is(:lang(es), :lang(ru)) .site-header .brand { flex: none; }
+  html:is(:lang(es), :lang(ru)) .site-header .nav-links { gap: 10px; }
+  html:is(:lang(es), :lang(ru)) .site-header .download { white-space: nowrap; }
+}
