@@ -47,7 +47,7 @@ ok('reduced motion respected (no autoplay, no glide)', js.includes("prefers-redu
 ok('free runs: a run uses one, Undo never gives one back, previews free, Pro after 3',
    js.includes('runsLeft -= 1') && js.includes('Undo never uses (or gives back) a run') && js.includes('runsLeft === 0'));
 const lens = fs.readFileSync(path.join(root, 'lens.html'), 'utf8'), wn = fs.readFileSync(path.join(root, 'whats-new.html'), 'utf8'), home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-ok('Lens page, What’s New and Home link to the demo', [lens, wn, home].every((s) => s.includes('href="organize-folder.html"')));
+ok('Lens page and Home link to the demo (0.8 What’s New covers Quick Visuals only)', [lens, home].every((s) => s.includes('href="organize-folder.html"')) && !!wn);
 const toolkit = home.split('id="work"')[1].split('</section>')[0];
 ok('desktop keeps the inline demo and the toolkit links to the full page on phones',
    /class="work org-sec d-only"/.test(home) && toolkit.includes('href="organize-folder.html"') && !home.includes('data-org '));

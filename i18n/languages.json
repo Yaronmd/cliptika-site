@@ -49,6 +49,7 @@
     "lens.html",
     "capture-stack.html",
     "organize-folder.html",
+    "quick-visuals.html",
     "whats-new.html",
     "privacy.html",
     "support.html"
@@ -60,7 +61,8 @@
     "home-organize.js",
     "whats-new.js",
     "site.js",
-    "i18n.js"
+    "i18n.js",
+    "qv.js"
   ],
   "scriptKeys": {
     "_note": "Strings the scripts translate through a variable (L(name)), so the build cannot find them as L('…') literals.",
@@ -99,6 +101,25 @@
       "Video",
       "Fonts",
       "Other"
+    ],
+    "quickVisuals": [
+      "Bar",
+      "Horizontal",
+      "Line",
+      "Area",
+      "Stacked",
+      "Donut",
+      "Accent",
+      "Graphite",
+      "Vivid",
+      "Mono",
+      "Order received",
+      "Check stock",
+      "Pack and ship",
+      "Notify customer",
+      "Delivered",
+      "In stock",
+      "Back-ordered"
     ]
   }
 }

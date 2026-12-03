@@ -25,7 +25,8 @@ ok('Capture Stack limits unchanged: Free 3 / Pro 10', /Free holds 3 per Stack; <
 ok('Capture Stack page: both screenshot kinds free inside a Stack', /Selection or Full Screen, both free/.test(read('capture-stack.html')));
 ok('Extract Text stays Pro', /Extract text from your screen/.test(proPlan) && !/Extract text from your screen/.test(freePlan));
 ok('image resize/convert stays Pro with 3 free uses', /Resizing and converting are <span class="pro">Pro<\/span>, with 3 free uses/.test(read('smart-paste.html')));
-ok('Screenshot Import: Free one folder, Pro more folders and rules', /<span>Free<\/span> one folder · <span class="pro">Pro<\/span> more folders and import rules/.test(read('whats-new.html'))
-   && /Import saved screenshots from one folder/.test(freePlan) && /more screenshot folders/.test(proPlan));
+// The 0.7 What's New page that also stated this was replaced by 0.8's; the plans remain the source.
+ok('Screenshot Import: Free one folder, Pro more folders and rules', /Import saved screenshots from one folder/.test(freePlan) && /more screenshot folders/.test(proPlan)
+   && !/more screenshot folders/.test(freePlan));
 ok('demo menu bar label matches the app ("Selection")', /\['viewfinder', 'Selection'\]/.test(read('showcase.js')));
 console.log(`=== screenshot model (site): ${n} passed ===`);

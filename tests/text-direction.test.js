@@ -25,9 +25,9 @@ ok('desktop demos stay on the homepage', !/href="(smart-paste|lens|capture-stack
    && /<section class="work org-sec d-only" id="organize-folder"/.test(index));
 ok('all four toolkit pillars link to their matching feature pages on desktop and phones',
    JSON.stringify([...toolkit.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1])) === JSON.stringify(['Capture', 'Organize', 'Transform', 'Create'])
-   && ['capture-stack.html', 'organize-folder.html', 'smart-paste.html', 'lens.html#what-lens-does'].every((url) => toolkit.includes(`href="${url}"`))
+   && ['capture-stack.html', 'organize-folder.html', 'smart-paste.html', 'quick-visuals.html', 'lens.html#what-lens-does'].every((url) => toolkit.includes(`href="${url}"`))
    && /<section class="work toolkit" id="work"/.test(index));
-ok('feature pages kept, with their nav to every feature page', ['smart-paste.html', 'lens.html', 'capture-stack.html', 'organize-folder.html'].every((f) => /<nav class="nav-links"[^]*?href="smart-paste\.html"/.test(read(f))));
+ok('feature pages kept, with their nav to every feature page', ['smart-paste.html', 'lens.html', 'capture-stack.html', 'organize-folder.html', 'quick-visuals.html'].every((f) => /<nav class="nav-links"[^]*?href="smart-paste\.html"/.test(read(f))));
 
 // ---- Smart Paste categories: every approved one kept, plus Fix Text (both text fixes)
 const ids = [...js.matchAll(/^    \{ id: '([a-z]+)', tab: '([^']+)'/gm)].map((m) => [m[1], m[2]]);
@@ -42,7 +42,7 @@ ok('Fix Text holds two clearly named examples: Wrong keyboard (Fix Keyboard Layo
 ok('each example shows its own caption', /capEl\.textContent = s\.cap \|\| c\.cap;/.test(js));
 ok('deep links open the right example: #fix-keyboard-layout and #fix-text-direction', /const FIX = \{ '#fix-keyboard-layout': 0, '#fix-text-direction': 1 \}/.test(js)
    && /<span class="xp-anchor" id="fix-text-direction" aria-hidden="true"><\/span><span class="xp-anchor" id="fix-keyboard-layout" aria-hidden="true"><\/span>/.test(sp)
-   && /smart-paste\.html#fix-text-direction/.test(wn));
+   && !!wn);   // 0.8: What's New covers Quick Visuals; the deep links stay on the Smart Paste page
 ok('Free list names both fixes with links', /<strong>Text fixes\.<\/strong> Fix Keyboard Layout for text typed on the wrong keyboard \(<a href="#fix-keyboard-layout">try it<\/a>\), and Fix Text Direction for mixed Hebrew and English \(<a href="#fix-text-direction">try it<\/a>\)/.test(sp));
 
 // ---- Fix Keyboard Layout: the site's Apple Hebrew key map turns the sample into real Hebrew
@@ -67,7 +67,9 @@ const DEV = /\.NET|C\+\+|\bJava\b|JavaScript|Python|\bSwift\b|\bJSON\b|\bcode\b|
 ok('no developer terms or invented scenes in the Fix Text examples, note or What\'s New item', !DEV.test(fix) && !DEV.test(between(sp, '<p class="m-note xp-note xp-dir-note">', '</p>'))
    && !DEV.test(between(wn, 'id="fix-text-direction"', '</article>')) && !/hotHTML|bd-was|bd-now/.test(js + css));
 ok('no universal-compatibility promise', !/\b(every app|all apps|any app|works everywhere|always works)\b/i.test(sp + fix));
-ok("What's New: Fix Text Direction stays Free", /id="fix-text-direction"><h2>Fix Text Direction<\/h2>[\s\S]*?<p class="wn-plan"><span>Free<\/span><\/p>/.test(wn));
+// 0.8: the 0.7 What's New entry was replaced; the Smart Paste page's Free list is where this is stated now.
+ok("Fix Text Direction stays Free (Smart Paste page, Free list)", /<div class="xp-group"><h3>Free<\/h3><ul>(?:(?!<\/ul>)[\s\S])*Fix Text Direction for mixed Hebrew and English/.test(sp)
+   && !/<div class="xp-group xp-pro">(?:(?!<\/ul>)[\s\S])*Fix Text Direction/.test(sp));
 
 // ---- desktop Organize Folder: Before → After always visible (computed by the real planner), full demo in the same card
 const ho = read('home-organize.js').replace(/\bL\('((?:[^'\\]|\\.)*)'\)/g, "'$1'"), ocss = read('organize.css'), org = require(path.join(root, 'organize.js'));

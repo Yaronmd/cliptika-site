@@ -54,16 +54,21 @@ ok('sitemap: one <url> per page and language, each with all hreflang alternates 
   && LANGS.every((l) => PAGES.every((p) => sm.includes(`<loc>${url(l, p)}</loc>`))));
 ok('robots.txt points to the sitemap', /Sitemap: https:\/\/cliptika\.app\/sitemap\.xml/.test(read('robots.txt')));
 
-// The 0.8 preview only advertises features in scope and localizes the export entitlement.
+// 0.8: Quick Visuals ships (Create pillar, its page and What's New); only features in scope are advertised, and the
+// Free/Pro export entitlement (PNG free, PDF and SVG Pro) is stated and localized in every language.
 for (const lang of LANGS) {
   const page = read(lang.path + 'index.html');
-  const roadmap = page.match(/<section[^>]*id="roadmap"[\s\S]*?<\/section>/)?.[0] || '';
-  assert.ok(roadmap.includes('Quick Visuals') && roadmap.includes('PNG')
-    && roadmap.includes('PDF') && roadmap.includes('SVG') && roadmap.includes('Pro'), lang.code + ' Quick Visuals preview');
-  assert.ok(!/Compare Anything|iCloud Sync/.test(roadmap), lang.code + ' excluded 0.8 features');
-  if (lang.code !== cfg.default) assert.ok(!roadmap.includes('Turn copied tables'), lang.code + ' translated Quick Visuals preview');
+  const qv = page.match(/<section[^>]*id="quick-visuals"[\s\S]*?<\/section>/)?.[0] || '';
+  assert.ok(qv.includes('Quick Visuals') && qv.includes('PNG')
+    && qv.includes('PDF') && qv.includes('SVG') && qv.includes('class="pro"'), lang.code + ' Quick Visuals section');
+  assert.ok(!/id="roadmap"/.test(page), lang.code + ' no roadmap section once Quick Visuals ships');
+  for (const f of ['index.html', 'quick-visuals.html', 'whats-new.html']) {
+    const p = read(lang.path + f);
+    assert.ok(!/Compare Anything|iCloud Sync/.test(p), lang.code + ' ' + f + ' excludes features outside 0.8');
+  }
+  if (lang.code !== cfg.default) assert.ok(!qv.includes('Copy a table and get a chart'), lang.code + ' translated Quick Visuals section');
 }
-ok('0.8 preview is localized in every language and stays within release scope', true);
+ok('0.8 Quick Visuals is localized in every language and stays within release scope', true);
 
 // Runtime args preserve text values and format numeric counts in the page language.
 const vm = require('node:vm');
@@ -83,7 +88,8 @@ ok('Spanish and Russian demo counts follow the page locale and filenames are unc
 const all = (l) => PAGES.map((p) => read(l.path + p)).join('\n');
 const [en, de, he] = LANGS.map(all);
 ok('no page still says the app is only "English and Hebrew"', !/English and Hebrew(?! ·)/.test(en.replace(/Hebrew and English/g, '')) && !/English and Hebrew</.test(en));
-ok('interface languages named: English, German, Hebrew (en/de/he)', /English, German and Hebrew/.test(en) && /Deutsch, Englisch und Hebräisch/.test(de) && /עברית, אנגלית וגרמנית/.test(he));
+ok('interface languages named: all five (0.8: English, Hebrew, German, Spanish, Russian)', /English, Hebrew, German, Spanish and Russian/.test(en) && /Deutsch, Englisch, Hebräisch, Spanisch und Russisch/.test(de) && /עברית, אנגלית, גרמנית, ספרדית ורוסית/.test(he)
+   && !/English, German and Hebrew/.test(en));
 ok('macOS 15.2 or later stated in every language (D-68; no 14.6)', /macOS 15\.2 or later/.test(en) && /macOS 15\.2 oder neuer/.test(de) && /Ab macOS 15\.2/.test(de) && /macOS 15\.2 ומעלה/.test(he.replace(/[\u200e\u200f\u2060]/g, '')) && !/macOS 14\.6/.test(en + de + he));
 ok('no app requirement line still says macOS 15 without .2 (D-68)', !/For macOS 15 or later|macOS 15 or later · Apple/.test(en) && !/Ab macOS 15 ·|macOS 15 oder neuer/.test(de) && !/macOS 15 ומעלה/.test(he.replace(/[\u200e\u200f\u2060]/g, '')));
 ok('Apple silicon and Intel on the support page', [read('support.html'), read('de/support.html'), read('he/support.html')].every((s) => /Apple [Ss]ilicon/.test(s) && /Intel/.test(s)));
