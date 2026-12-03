@@ -54,6 +54,17 @@ ok('sitemap: one <url> per page and language, each with all hreflang alternates 
   && LANGS.every((l) => PAGES.every((p) => sm.includes(`<loc>${url(l, p)}</loc>`))));
 ok('robots.txt points to the sitemap', /Sitemap: https:\/\/cliptika\.app\/sitemap\.xml/.test(read('robots.txt')));
 
+// The 0.8 preview only advertises features in scope and localizes the export entitlement.
+for (const lang of LANGS) {
+  const page = read(lang.path + 'index.html');
+  const roadmap = page.match(/<section[^>]*id="roadmap"[\s\S]*?<\/section>/)?.[0] || '';
+  assert.ok(roadmap.includes('Quick Visuals') && roadmap.includes('PNG')
+    && roadmap.includes('PDF') && roadmap.includes('SVG') && roadmap.includes('Pro'), lang.code + ' Quick Visuals preview');
+  assert.ok(!/Compare Anything|iCloud Sync/.test(roadmap), lang.code + ' excluded 0.8 features');
+  if (lang.code !== cfg.default) assert.ok(!roadmap.includes('Turn copied tables'), lang.code + ' translated Quick Visuals preview');
+}
+ok('0.8 preview is localized in every language and stays within release scope', true);
+
 // Runtime args preserve text values and format numeric counts in the page language.
 const vm = require('node:vm');
 for (const lang of ['es', 'ru']) {
