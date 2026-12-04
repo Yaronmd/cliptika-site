@@ -30,6 +30,8 @@ A missing capture leaves its frame **pending**. No mock UI is ever drawn in its 
 | 06 | Lens inserting a Text Template | One of the 3 Free templates |
 | 07 | Capture Stack Review with 3 screenshots | The Free limit is 3 |
 | 01, 05, 08, 09 for **es/ru** | Menu bar window, Smart Paste Clean URL, Clipboard Library, Organize Folder preview | Same scenes as the 0.7.0 en/de/he raw captures in `0.7.0-screenshots/raw-captures` |
-| 08 for **de** (optional) | Clipboard Library | The 0.7.0 German capture still shows the English labels "All Time", "Newest First" and "Just now" |
+| 08 for **de** (required) | Clipboard Library | Replaces the 0.7.0 German capture, which still shows the English labels "All Time", "Newest First" and "Just now" |
 
 Then rerun `gen080.py`. Frame 10 needs no capture.
+
+The full request, which is authoritative, is . It covers 34 files, a manifest and provenance.
