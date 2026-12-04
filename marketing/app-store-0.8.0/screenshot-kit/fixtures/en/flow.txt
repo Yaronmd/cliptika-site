@@ -1,0 +1,5 @@
+Order received -> Check stock
+Check stock -(In stock)-> Pack and ship
+Check stock -(Back-ordered)-> Notify customer
+Notify customer -> Pack and ship
+Pack and ship -> Delivered

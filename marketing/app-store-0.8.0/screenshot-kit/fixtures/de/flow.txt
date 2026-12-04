@@ -1,0 +1,5 @@
+Bestellung eingegangen -> Bestand prüfen
+Bestand prüfen -(Auf Lager)-> Verpacken und versenden
+Bestand prüfen -(Nachbestellt)-> Kunden benachrichtigen
+Kunden benachrichtigen -> Verpacken und versenden
+Verpacken und versenden -> Zugestellt

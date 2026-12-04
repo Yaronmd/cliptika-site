@@ -1,6 +1,11 @@
 # Cliptika 0.8.0 — App Store screenshot production plan
 
-Status: **capture-ready plan, nothing captured yet.** It is built on the frame table in `APP_STORE_METADATA_0.8.0.md`, under "Premium screenshot strategy".
+Status, 2026-12-04:
+- **17 of 50 frames are rendered** in `~/Documents/Cliptika-Launch-Prep/0.8.0-screenshots/frames/` by `screenshot-kit/gen080.py`:
+  - en/de/he frames 01, 05, 08 and 09, from the genuine 0.7.0 raw captures; the UI of these surfaces is unchanged in 0.8;
+  - frame 10 in all five languages.
+- **33 frames are pending genuine captures** from Codex's VM. The request is in `screenshot-kit/README.md`.
+- Captions now come from the website's reviewed catalogs, so the listing matches the site. This replaces the draft caption table below, so the es/ru caption review is no longer needed. It is built on the frame table in `APP_STORE_METADATA_0.8.0.md`, under "Premium screenshot strategy".
 
 ## How frames are made (same method as the shipped 0.7.0 set)
 

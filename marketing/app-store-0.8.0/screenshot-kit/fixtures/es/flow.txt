@@ -1,0 +1,5 @@
+Pedido recibido -> Comprobar existencias
+Comprobar existencias -(Disponible)-> Empaquetar y enviar
+Comprobar existencias -(Pendiente de reposición)-> Avisar al cliente
+Avisar al cliente -> Empaquetar y enviar
+Empaquetar y enviar -> Entregado
