@@ -461,9 +461,9 @@ Principle: **one pillar per frame, the product doing real work, one claim per fr
 | 9 | Organize | See where your files will go. | Organize Folder preview with Undo | 3 Free runs |
 | 10 | Free & Pro | Free forever. Pro, paid once. | The Free/Pro comparison from the Pro page, including the Quick Visuals rows | No price in the image (StoreKit shows it) |
 
-**Production:**
-- Frames 2–4 need the 0.8 RC build with sample data, rendered headlessly through the existing `CliptikaScreenshotStaging` DEBUG seam.
-- They must be rendered per locale (en/he/de/es/ru). es and ru are rendered after their native review lands.
+**Production:** see `SCREENSHOT_PRODUCTION_0.8.0.md`.
+- All app UI comes from real captures of the frozen candidate C review build, taken in the Codex VM in each locale and composited offline. This is the same method used for 0.7.0.
+- There is no screenshot-staging seam, and none will be added.
 - No live clipboard or GUI automation runs on the host.
-- Frames 5–9 can reuse the 0.7.0 premium compositions, re-rendered per locale.
+- The es and ru captions are rendered only after Codex review.
 - **Accessibility:** each caption is ≥ 64 pt at 2880×1800 with a contrast ratio of at least 4.5:1, and no information is conveyed by color alone (Pro badges carry the word "Pro").
