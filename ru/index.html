@@ -39,7 +39,11 @@
           <h1 id="hero-title-m" class="m-only">Больше возможностей <span>для всего, что вы копируете.</span></h1>
           <p class="hero-copy d-only">Собирайте, упорядочивайте и преобразуйте материалы, чтобы создавать новое прямо на Mac.</p>
           <p class="hero-copy m-only">Собирайте, упорядочивайте и преобразуйте материалы, чтобы создавать новое прямо на Mac.</p>
-          <a class="toolkit-link" href="#work">Посмотреть инструменты</a>
+          <div class="hero-ctas">
+            <a class="toolkit-link" href="#work">Посмотреть инструменты</a>
+            <a class="hero-new d-only" href="#quick-visuals"><span class="qv-new">Новое в <span data-release>0.8</span></span> Quick Visuals</a>
+            <a class="hero-new m-only" href="#m-quick-visuals"><span class="qv-new">Новое в <span data-release>0.8</span></span> Quick Visuals</a>
+          </div>
           <p class="soon-badge">Скоро в Mac App Store</p>
           <p class="compat">Для macOS 15.2 и новее · Без учётной записи</p>
         </div>
@@ -117,7 +121,54 @@
       </div>
     </section>
 
+    <section class="work qv-sec d-only" id="quick-visuals" aria-labelledby="qv-heading">
+      <div class="container">
+        <article class="qv-card" data-qv>
+          <div class="qv-copy">
+            <p class="pillar-tag is-create">Создавать</p>
+            <h2 id="qv-heading">Quick Visuals <span class="qv-new">Новое в <span data-release>0.8</span></span></h2>
+            <p class="qv-lead">Скопируйте таблицу, чтобы получить диаграмму, или список шагов, чтобы получить блок-схему. Настройте результат и вставьте его как изображение или сохраните.</p>
+            <div class="qv-modes" role="tablist" aria-label="Примеры Quick Visuals">
+              <button type="button" role="tab" data-qv-mode="chart" aria-selected="true" aria-controls="qv-demo">Instant Chart</button>
+              <button type="button" role="tab" data-qv-mode="flow" aria-selected="false" aria-controls="qv-demo" tabindex="-1">Instant Flow</button>
+            </div>
+            <ul class="qv-points">
+              <li>Открывается из Smart Paste <kbd>⌥V</kbd>, Lens <kbd>⌥A</kbd>, палитры команд или строки меню.</li>
+              <li>Редактируйте данные в таблице, выбирайте тип диаграммы и цвета. Изменения видны сразу.</li>
+              <li>Всё создаётся на Mac. После вставки Cliptika восстанавливает буфер обмена, пока вы не скопировали что-то новое.</li>
+              <li>Копировать, вставлять и сохранять в PNG можно бесплатно. <span class="pro">Pro</span> добавляет типы диаграмм и палитры, поддерживает таблицы и блок-схемы большего размера и экспортирует в PDF и SVG.</li>
+            </ul>
+          </div>
+          <div class="qv-demo" id="qv-demo" role="tabpanel" aria-label="Редактор Quick Visuals (интерактивная демонстрация с тестовыми данными)">
+            <div class="qv-src" aria-hidden="true"><p class="qv-src-l">Скопировано</p><div class="qv-src-body" data-qv-src></div></div>
+            <div class="qv-win">
+              <div class="qv-bar" aria-hidden="true"><i></i><i></i><i></i><b data-qv-title translate="no">Instant Chart</b></div>
+              <div class="qv-tools"><div class="qv-types" role="group" aria-label="Тип диаграммы" data-qv-types></div><div class="qv-pals" role="group" aria-label="Палитра" data-qv-pals></div></div>
+              <div class="qv-stage" data-qv-stage></div>
+              <div class="qv-foot" aria-hidden="true"><span class="qv-btn">Сохранить…</span><span class="sp"></span><span class="qv-btn">Копировать</span><span class="qv-btn is-def">Вставить</span></div>
+            </div>
+            <p class="qv-cap" data-qv-cap aria-live="polite"></p>
+          </div>
+        </article>
+        <p class="qv-fine"><span class="sc-tag">Интерактивная демонстрация</span> Использует демонстрационные данные без доступа к буферу обмена.</p>
+      </div>
+    </section>
+
     <!-- Phones (max-width 760px) see a short product story instead of the desktop showcase. Hidden on larger screens. -->
+    <section class="m-only m-sec" id="m-quick-visuals" aria-labelledby="mqv-heading">
+      <div class="container">
+        <div class="section-head"><p class="pillar-tag is-create">Создавать</p><h2 id="mqv-heading">Скопируйте таблицу. Вставьте диаграмму.</h2><p class="section-intro">Quick Visuals превращает скопированные таблицы в диаграммы, а списки шагов — в блок-схемы прямо на Mac.</p></div>
+        <div class="qv-card qv-mini" data-qv data-qv-compact>
+          <div class="qv-modes" role="tablist" aria-label="Примеры Quick Visuals">
+            <button type="button" role="tab" data-qv-mode="chart" aria-selected="true" aria-controls="mqv-demo">Instant Chart</button>
+            <button type="button" role="tab" data-qv-mode="flow" aria-selected="false" aria-controls="mqv-demo" tabindex="-1">Instant Flow</button>
+          </div>
+          <div class="qv-win" id="mqv-demo" role="tabpanel" aria-label="Предпросмотр Quick Visuals (данные для примера)"><div class="qv-stage" data-qv-stage></div></div>
+          <p class="qv-cap" data-qv-cap aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
     <section class="m-only m-sec m-demo" id="m-smart-paste" aria-labelledby="msp-heading">
       <div class="container">
         <div class="section-head"><p class="eyebrow">Smart Paste · <kbd>⌥V</kbd></p><h2 id="msp-heading">Вставляйте ссылки без меток отслеживания.</h2></div>
@@ -206,19 +257,6 @@
       </div>
     </section>
 
-    <section class="m-only m-sec" id="m-quick-visuals" aria-labelledby="mqv-heading">
-      <div class="container">
-        <div class="section-head"><p class="pillar-tag is-create">Создавать</p><h2 id="mqv-heading">Скопируйте таблицу. Вставьте диаграмму.</h2><p class="section-intro">Quick Visuals превращает скопированные таблицы в диаграммы, а списки шагов — в блок-схемы прямо на Mac.</p></div>
-        <div class="qv-card qv-mini" data-qv data-qv-compact>
-          <div class="qv-modes" role="tablist" aria-label="Примеры Quick Visuals">
-            <button type="button" role="tab" data-qv-mode="chart" aria-selected="true" aria-controls="mqv-demo">Instant Chart</button>
-            <button type="button" role="tab" data-qv-mode="flow" aria-selected="false" aria-controls="mqv-demo" tabindex="-1">Instant Flow</button>
-          </div>
-          <div class="qv-win" id="mqv-demo" role="tabpanel" aria-label="Предпросмотр Quick Visuals (данные для примера)"><div class="qv-stage" data-qv-stage></div></div>
-          <p class="qv-cap" data-qv-cap aria-live="polite"></p>
-        </div>
-      </div>
-    </section>
 
     <section class="work showcase d-only" id="showcase" aria-label="Smart Paste и Cliptika Lens">
       <div class="container">
@@ -247,38 +285,6 @@
       </div>
     </section>
 
-    <section class="work qv-sec d-only" id="quick-visuals" aria-labelledby="qv-heading">
-      <div class="container">
-        <article class="qv-card" data-qv>
-          <div class="qv-copy">
-            <p class="pillar-tag is-create">Создавать</p>
-            <h2 id="qv-heading">Quick Visuals <span class="qv-new">Новое в <span data-release>0.8</span></span></h2>
-            <p class="qv-lead">Скопируйте таблицу, чтобы получить диаграмму, или список шагов, чтобы получить блок-схему. Настройте результат и вставьте его как изображение или сохраните.</p>
-            <div class="qv-modes" role="tablist" aria-label="Примеры Quick Visuals">
-              <button type="button" role="tab" data-qv-mode="chart" aria-selected="true" aria-controls="qv-demo">Instant Chart</button>
-              <button type="button" role="tab" data-qv-mode="flow" aria-selected="false" aria-controls="qv-demo" tabindex="-1">Instant Flow</button>
-            </div>
-            <ul class="qv-points">
-              <li>Открывается из Smart Paste <kbd>⌥V</kbd>, Lens <kbd>⌥A</kbd>, палитры команд или строки меню.</li>
-              <li>Редактируйте данные в таблице, выбирайте тип диаграммы и цвета. Изменения видны сразу.</li>
-              <li>Всё создаётся на Mac. После вставки Cliptika восстанавливает буфер обмена, пока вы не скопировали что-то новое.</li>
-              <li>Копировать, вставлять и сохранять в PNG можно бесплатно. <span class="pro">Pro</span> добавляет типы диаграмм и палитры, поддерживает таблицы и блок-схемы большего размера и экспортирует в PDF и SVG.</li>
-            </ul>
-          </div>
-          <div class="qv-demo" id="qv-demo" role="tabpanel" aria-label="Редактор Quick Visuals (интерактивная демонстрация с тестовыми данными)">
-            <div class="qv-src" aria-hidden="true"><p class="qv-src-l">Скопировано</p><div class="qv-src-body" data-qv-src></div></div>
-            <div class="qv-win">
-              <div class="qv-bar" aria-hidden="true"><i></i><i></i><i></i><b data-qv-title translate="no">Instant Chart</b></div>
-              <div class="qv-tools"><div class="qv-types" role="group" aria-label="Тип диаграммы" data-qv-types></div><div class="qv-pals" role="group" aria-label="Палитра" data-qv-pals></div></div>
-              <div class="qv-stage" data-qv-stage></div>
-              <div class="qv-foot" aria-hidden="true"><span class="qv-btn">Сохранить…</span><span class="sp"></span><span class="qv-btn">Копировать</span><span class="qv-btn is-def">Вставить</span></div>
-            </div>
-            <p class="qv-cap" data-qv-cap aria-live="polite"></p>
-          </div>
-        </article>
-        <p class="qv-fine"><span class="sc-tag">Интерактивная демонстрация</span> Использует демонстрационные данные без доступа к буферу обмена.</p>
-      </div>
-    </section>
 
     <section class="plans" id="free-pro" aria-labelledby="fp-heading">
       <div class="container">

@@ -39,7 +39,11 @@
           <h1 id="hero-title-m" class="m-only">Saca más partido <span>a lo que copias.</span></h1>
           <p class="hero-copy d-only">Captura, organiza, transforma y crea con herramientas para el día a día, desde tu Mac.</p>
           <p class="hero-copy m-only">Captura, organiza, transforma y crea con herramientas para el día a día, desde tu Mac.</p>
-          <a class="toolkit-link" href="#work">Ver herramientas</a>
+          <div class="hero-ctas">
+            <a class="toolkit-link" href="#work">Ver herramientas</a>
+            <a class="hero-new d-only" href="#quick-visuals"><span class="qv-new">Novedad de <span data-release>0.8</span></span> Quick Visuals</a>
+            <a class="hero-new m-only" href="#m-quick-visuals"><span class="qv-new">Novedad de <span data-release>0.8</span></span> Quick Visuals</a>
+          </div>
           <p class="soon-badge">Próximamente en el Mac App Store</p>
           <p class="compat">Para macOS 15.2 o posterior · Sin cuenta</p>
         </div>
@@ -117,7 +121,54 @@
       </div>
     </section>
 
+    <section class="work qv-sec d-only" id="quick-visuals" aria-labelledby="qv-heading">
+      <div class="container">
+        <article class="qv-card" data-qv>
+          <div class="qv-copy">
+            <p class="pillar-tag is-create">Crear</p>
+            <h2 id="qv-heading">Quick Visuals <span class="qv-new">Novedad de <span data-release>0.8</span></span></h2>
+            <p class="qv-lead">Copia una tabla para crear un gráfico o una lista de pasos para crear un diagrama de flujo. Ajusta el resultado y pégalo como imagen o guárdalo.</p>
+            <div class="qv-modes" role="tablist" aria-label="Ejemplos de Quick Visuals">
+              <button type="button" role="tab" data-qv-mode="chart" aria-selected="true" aria-controls="qv-demo">Instant Chart</button>
+              <button type="button" role="tab" data-qv-mode="flow" aria-selected="false" aria-controls="qv-demo" tabindex="-1">Instant Flow</button>
+            </div>
+            <ul class="qv-points">
+              <li>Se abre desde Smart Paste <kbd>⌥V</kbd>, Lens <kbd>⌥A</kbd>, la paleta de comandos o la barra de menús.</li>
+              <li>Edita los datos en la tabla, elige el tipo de gráfico y los colores, y ve los cambios al instante.</li>
+              <li>Todo se genera en tu Mac. Después de pegar, Cliptika restaura el portapapeles si no has copiado nada nuevo.</li>
+              <li>Puedes copiar, pegar y guardar en PNG gratis. <span class="pro">Pro</span> añade más tipos de gráficos y paletas, admite tablas y diagramas de flujo más grandes y exporta a PDF y SVG.</li>
+            </ul>
+          </div>
+          <div class="qv-demo" id="qv-demo" role="tabpanel" aria-label="Editor de Quick Visuals (demostración interactiva con datos de ejemplo)">
+            <div class="qv-src" aria-hidden="true"><p class="qv-src-l">Copiado</p><div class="qv-src-body" data-qv-src></div></div>
+            <div class="qv-win">
+              <div class="qv-bar" aria-hidden="true"><i></i><i></i><i></i><b data-qv-title translate="no">Instant Chart</b></div>
+              <div class="qv-tools"><div class="qv-types" role="group" aria-label="Tipo de gráfico" data-qv-types></div><div class="qv-pals" role="group" aria-label="Paleta" data-qv-pals></div></div>
+              <div class="qv-stage" data-qv-stage></div>
+              <div class="qv-foot" aria-hidden="true"><span class="qv-btn">Guardar…</span><span class="sp"></span><span class="qv-btn">Copiar</span><span class="qv-btn is-def">Pegar</span></div>
+            </div>
+            <p class="qv-cap" data-qv-cap aria-live="polite"></p>
+          </div>
+        </article>
+        <p class="qv-fine"><span class="sc-tag">Demostración interactiva</span> Usa datos de ejemplo y no accede al portapapeles.</p>
+      </div>
+    </section>
+
     <!-- Phones (max-width 760px) see a short product story instead of the desktop showcase. Hidden on larger screens. -->
+    <section class="m-only m-sec" id="m-quick-visuals" aria-labelledby="mqv-heading">
+      <div class="container">
+        <div class="section-head"><p class="pillar-tag is-create">Crear</p><h2 id="mqv-heading">Copia una tabla. Pega un gráfico.</h2><p class="section-intro">Quick Visuals convierte tablas copiadas en gráficos y listas de pasos en diagramas de flujo, en tu Mac.</p></div>
+        <div class="qv-card qv-mini" data-qv data-qv-compact>
+          <div class="qv-modes" role="tablist" aria-label="Ejemplos de Quick Visuals">
+            <button type="button" role="tab" data-qv-mode="chart" aria-selected="true" aria-controls="mqv-demo">Instant Chart</button>
+            <button type="button" role="tab" data-qv-mode="flow" aria-selected="false" aria-controls="mqv-demo" tabindex="-1">Instant Flow</button>
+          </div>
+          <div class="qv-win" id="mqv-demo" role="tabpanel" aria-label="Vista previa de Quick Visuals (datos de ejemplo)"><div class="qv-stage" data-qv-stage></div></div>
+          <p class="qv-cap" data-qv-cap aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
     <section class="m-only m-sec m-demo" id="m-smart-paste" aria-labelledby="msp-heading">
       <div class="container">
         <div class="section-head"><p class="eyebrow">Smart Paste · <kbd>⌥V</kbd></p><h2 id="msp-heading">Pega enlaces sin rastreadores.</h2></div>
@@ -206,19 +257,6 @@
       </div>
     </section>
 
-    <section class="m-only m-sec" id="m-quick-visuals" aria-labelledby="mqv-heading">
-      <div class="container">
-        <div class="section-head"><p class="pillar-tag is-create">Crear</p><h2 id="mqv-heading">Copia una tabla. Pega un gráfico.</h2><p class="section-intro">Quick Visuals convierte tablas copiadas en gráficos y listas de pasos en diagramas de flujo, en tu Mac.</p></div>
-        <div class="qv-card qv-mini" data-qv data-qv-compact>
-          <div class="qv-modes" role="tablist" aria-label="Ejemplos de Quick Visuals">
-            <button type="button" role="tab" data-qv-mode="chart" aria-selected="true" aria-controls="mqv-demo">Instant Chart</button>
-            <button type="button" role="tab" data-qv-mode="flow" aria-selected="false" aria-controls="mqv-demo" tabindex="-1">Instant Flow</button>
-          </div>
-          <div class="qv-win" id="mqv-demo" role="tabpanel" aria-label="Vista previa de Quick Visuals (datos de ejemplo)"><div class="qv-stage" data-qv-stage></div></div>
-          <p class="qv-cap" data-qv-cap aria-live="polite"></p>
-        </div>
-      </div>
-    </section>
 
     <section class="work showcase d-only" id="showcase" aria-label="Smart Paste y Cliptika Lens">
       <div class="container">
@@ -247,38 +285,6 @@
       </div>
     </section>
 
-    <section class="work qv-sec d-only" id="quick-visuals" aria-labelledby="qv-heading">
-      <div class="container">
-        <article class="qv-card" data-qv>
-          <div class="qv-copy">
-            <p class="pillar-tag is-create">Crear</p>
-            <h2 id="qv-heading">Quick Visuals <span class="qv-new">Novedad de <span data-release>0.8</span></span></h2>
-            <p class="qv-lead">Copia una tabla para crear un gráfico o una lista de pasos para crear un diagrama de flujo. Ajusta el resultado y pégalo como imagen o guárdalo.</p>
-            <div class="qv-modes" role="tablist" aria-label="Ejemplos de Quick Visuals">
-              <button type="button" role="tab" data-qv-mode="chart" aria-selected="true" aria-controls="qv-demo">Instant Chart</button>
-              <button type="button" role="tab" data-qv-mode="flow" aria-selected="false" aria-controls="qv-demo" tabindex="-1">Instant Flow</button>
-            </div>
-            <ul class="qv-points">
-              <li>Se abre desde Smart Paste <kbd>⌥V</kbd>, Lens <kbd>⌥A</kbd>, la paleta de comandos o la barra de menús.</li>
-              <li>Edita los datos en la tabla, elige el tipo de gráfico y los colores, y ve los cambios al instante.</li>
-              <li>Todo se genera en tu Mac. Después de pegar, Cliptika restaura el portapapeles si no has copiado nada nuevo.</li>
-              <li>Puedes copiar, pegar y guardar en PNG gratis. <span class="pro">Pro</span> añade más tipos de gráficos y paletas, admite tablas y diagramas de flujo más grandes y exporta a PDF y SVG.</li>
-            </ul>
-          </div>
-          <div class="qv-demo" id="qv-demo" role="tabpanel" aria-label="Editor de Quick Visuals (demostración interactiva con datos de ejemplo)">
-            <div class="qv-src" aria-hidden="true"><p class="qv-src-l">Copiado</p><div class="qv-src-body" data-qv-src></div></div>
-            <div class="qv-win">
-              <div class="qv-bar" aria-hidden="true"><i></i><i></i><i></i><b data-qv-title translate="no">Instant Chart</b></div>
-              <div class="qv-tools"><div class="qv-types" role="group" aria-label="Tipo de gráfico" data-qv-types></div><div class="qv-pals" role="group" aria-label="Paleta" data-qv-pals></div></div>
-              <div class="qv-stage" data-qv-stage></div>
-              <div class="qv-foot" aria-hidden="true"><span class="qv-btn">Guardar…</span><span class="sp"></span><span class="qv-btn">Copiar</span><span class="qv-btn is-def">Pegar</span></div>
-            </div>
-            <p class="qv-cap" data-qv-cap aria-live="polite"></p>
-          </div>
-        </article>
-        <p class="qv-fine"><span class="sc-tag">Demostración interactiva</span> Usa datos de ejemplo y no accede al portapapeles.</p>
-      </div>
-    </section>
 
     <section class="plans" id="free-pro" aria-labelledby="fp-heading">
       <div class="container">
