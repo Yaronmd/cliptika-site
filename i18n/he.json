@@ -800,13 +800,13 @@
   "Quick Visuals workflow (interactive demo with sample data)": "תהליך העבודה של Quick Visuals (הדגמה אינטראקטיבית עם נתונים לדוגמה)",
   "Choose {0}.": "בוחרים {0}.",
   "Copy": "העתקה",
-  "Generate": "יצירה",
-  "Recognize": "זיהוי",
-  "Paste puts the image right where you were working.": "התמונה מודבקת בדיוק במקום שבו עבדתם.",
   "Press ⌥V. Smart Paste recognizes the table and offers Instant Chart.": "לוחצים ‎⌥V, ו־Smart Paste מזהה את הטבלה ומציע את Instant Chart.",
   "Press ⌥V. Smart Paste recognizes the steps and offers Instant Flow.": "לוחצים ‎⌥V, ו־Smart Paste מזהה את השלבים ומציע את Instant Flow.",
   "Select a table and copy it.": "מסמנים טבלה ומעתיקים אותה.",
   "Select a list of steps and copy it.": "מסמנים רשימת שלבים ומעתיקים אותה.",
-  "Team update": "עדכון צוות"
+  "Team update": "עדכון צוות",
+  "Chart": "תרשים",
+  "Flow": "זרימה",
+  "Paste the image into your document.": "מדביקים את התמונה במסמך."
  }
 }

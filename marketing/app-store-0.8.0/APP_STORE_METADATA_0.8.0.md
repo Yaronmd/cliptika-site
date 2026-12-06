@@ -24,7 +24,7 @@ Status: **DRAFT for owner review. Nothing has been entered in App Store Connect.
   - Everything runs on device, with no usage quotas.
 - **Pro:** one non-consumable purchase, Cliptika Pro Lifetime. No subscription, no automatic trial. Extract Text, Translate, JSON and image actions each have 3 free uses.
 - **Extract Text:** Apple Vision does not recognize Hebrew (D-58), so the Hebrew copy never implies Hebrew OCR.
-- **What the copy never includes:** prices (StoreKit shows them), release dates, App Store URLs, or features outside 0.8.0 (no Compare Anything, no iCloud Sync).
+- **What the copy never includes (0.7 review feedback, 2026-12-06):** prices or pricing language of any kind: no "Free forever", "free", "lifetime", "one-time purchase", "no subscription" or free-trial wording, in any language. The Free/Pro comparison lives on the website only. Also excluded: release dates, App Store URLs, or features outside 0.8.0 (no Compare Anything, no iCloud Sync).
 
 ## URLs
 
@@ -74,7 +74,7 @@ Cliptika is a productivity toolkit that lives in your Mac's menu bar. Capture, o
 
 CAPTURE
 • Clipboard history: find anything you copied with search and filters for time, type and app.
-• Selection and Full Screen screenshots go straight to your clipboard. Free and unlimited.
+• Selection and Full Screen screenshots go straight to your clipboard.
 • Capture Stack collects several screenshots and copies them as one image or one by one.
 • Screenshot Import brings the screenshots macOS saves into your history.
 
@@ -96,10 +96,8 @@ CREATE: QUICK VISUALS
 • Paste the image straight into the app you came from, copy it, or save it as PNG. Your clipboard is put back afterwards.
 • Open it from Smart Paste, Lens, the Command Palette or the Menu Bar. VoiceOver reads charts and flows.
 
-FREE FOREVER, PRO FOR LIFE
-Cliptika Free is a complete everyday toolkit with no time limit: history (30 days or 500 MB), pins, 3 Collections, Smart Paste text and link actions, Lens, both screenshot types, Capture Stacks of up to 3, 3 Text Templates, 3 Organize Folder runs, and Quick Visuals charts and flows saved as PNG.
-
-Cliptika Pro is a one-time Lifetime purchase. No subscription. Pro adds Extract Text, Translate, JSON and image actions, custom history retention, unlimited pins, Collections and Templates, Capture Stacks of up to 10, unlimited Organize Folder with your own rules, and the full Quick Visuals: horizontal, area and stacked charts, more palettes, tables of up to 50,000 rows, flows of up to 200 steps, and PDF and SVG export. Try Extract Text, Translate, JSON and image actions 3 times each for free.
+CLIPTIKA PRO
+Cliptika Pro adds Extract Text, Translate, JSON and image actions, custom history retention, unlimited pins, Collections and Templates, Capture Stacks of up to 10, unlimited Organize Folder with your own rules, and the full Quick Visuals: horizontal, area and stacked charts, more palettes, tables of up to 50,000 rows, flows of up to 200 steps, and PDF and SVG export.
 
 PRIVATE BY DESIGN
 • No account, no analytics, no ads.
@@ -153,7 +151,7 @@ Cliptika ist eine Sammlung von Produktivitäts-Tools in der Menüleiste Ihres Ma
 
 ERFASSEN
 • Verlauf der Zwischenablage: Finden Sie alles, was Sie kopiert haben, mit Suche und Filtern nach Zeit, Typ und App.
-• Bildschirmfotos von einem Bereich oder dem ganzen Bildschirm landen direkt in der Zwischenablage. Kostenlos und unbegrenzt.
+• Bildschirmfotos von einem Bereich oder dem ganzen Bildschirm landen direkt in der Zwischenablage.
 • Capture Stack sammelt mehrere Bildschirmfotos und kopiert sie als ein Bild oder einzeln.
 • Der Bildschirmfoto-Import holt die Bildschirmfotos, die macOS sichert, in Ihren Verlauf.
 
@@ -175,10 +173,8 @@ ERSTELLEN: QUICK VISUALS
 • Setzen Sie das Bild direkt in die App ein, aus der Sie kamen, kopieren Sie es oder sichern Sie es als PNG. Ihre Zwischenablage wird danach wiederhergestellt.
 • Aus Smart Paste, Lens, der Befehlspalette oder der Menüleiste. VoiceOver liest Diagramme und Abläufe vor.
 
-FÜR IMMER KOSTENLOS, PRO EIN LEBEN LANG
-Cliptika Free ist ein vollständiges Werkzeug für jeden Tag, ohne Zeitlimit: Verlauf (30 Tage oder 500 MB), Angeheftetes, 3 Sammlungen, Smart-Paste-Aktionen für Text und Links, Lens, beide Bildschirmfoto-Arten, Capture Stacks mit bis zu 3 Bildern, 3 Textvorlagen, 3 Durchläufe von „Ordner organisieren“ sowie Diagramme und Abläufe von Quick Visuals als PNG.
-
-Cliptika Pro ist ein einmaliger Lifetime-Kauf. Kein Abo. Pro ergänzt Text extrahieren, Übersetzen, JSON- und Bildaktionen, eigene Aufbewahrung des Verlaufs, unbegrenzt Angeheftetes, Sammlungen und Vorlagen, Capture Stacks mit bis zu 10 Bildern, unbegrenztes „Ordner organisieren“ mit eigenen Regeln und Quick Visuals komplett: horizontale, Flächen- und gestapelte Diagramme, weitere Paletten, Tabellen mit bis zu 50.000 Zeilen, Abläufe mit bis zu 200 Schritten sowie PDF- und SVG-Export. Text extrahieren, Übersetzen, JSON- und Bildaktionen können Sie je 3-mal kostenlos ausprobieren.
+CLIPTIKA PRO
+Cliptika Pro ergänzt Text extrahieren, Übersetzen, JSON- und Bildaktionen, eigene Aufbewahrung des Verlaufs, unbegrenzt Angeheftetes, Sammlungen und Vorlagen, Capture Stacks mit bis zu 10 Bildern, unbegrenztes „Ordner organisieren“ mit eigenen Regeln und Quick Visuals komplett: horizontale, Flächen- und gestapelte Diagramme, weitere Paletten, Tabellen mit bis zu 50.000 Zeilen, Abläufe mit bis zu 200 Schritten sowie PDF- und SVG-Export.
 
 PRIVAT VON GRUND AUF
 • Kein Account, keine Analyse, keine Werbung.
@@ -232,7 +228,7 @@ Cliptika היא ערכת כלי עבודה שיושבת בשורת התפריט�
 
 לכידה
 • היסטוריית הלוח: מוצאים כל מה שהעתקתם, עם חיפוש ומסננים לפי זמן, סוג ויישום.
-• צילומי מסך של בחירה ושל מסך מלא נכנסים ישירות ללוח. בחינם ובלי הגבלה.
+• צילומי מסך של בחירה ושל מסך מלא נכנסים ישירות ללוח.
 • Capture Stack אוסף כמה צילומי מסך ומעתיק אותם כתמונה אחת או אחד אחד.
 • ייבוא צילומי מסך מכניס להיסטוריה את צילומי המסך ש-macOS שומרת.
 
@@ -254,10 +250,8 @@ Cliptika היא ערכת כלי עבודה שיושבת בשורת התפריט�
 • מדביקים את התמונה ישירות ביישום שממנו הגעתם, מעתיקים או שומרים כ-PNG. הלוח שלכם חוזר למצבו אחר כך.
 • זמין מ-Smart Paste, מ-Lens, מלוח הפקודות ומשורת התפריטים. ‏VoiceOver מקריא תרשימים ותרשימי זרימה.
 
-חינם לתמיד, Pro לכל החיים
-‏Cliptika Free הוא ערכת כלים מלאה לכל יום, בלי הגבלת זמן: היסטוריה (30 ימים או 500MB), הצמדות, 3 אוספים, פעולות Smart Paste לטקסט ולקישורים, Lens, שני סוגי צילומי המסך, Capture Stack של עד 3 צילומים, 3 תבניות טקסט, 3 הפעלות של „ארגון תיקייה”, ותרשימים ותרשימי זרימה של Quick Visuals כ-PNG.
-
-‏Cliptika Pro הוא רכישה חד־פעמית לכל החיים. בלי מינוי. ‏Pro מוסיף תרגום, פעולות JSON ותמונות, שמירת היסטוריה מותאמת, הצמדות, אוספים ותבניות ללא הגבלה, Capture Stack של עד 10 צילומים, „ארגון תיקייה” ללא הגבלה עם כללים משלכם, ואת Quick Visuals במלואו: תרשימים אופקיים, שטח ומוערמים, פלטות נוספות, טבלאות של עד 50,000 שורות, תרשימי זרימה של עד 200 שלבים, וייצוא ל-PDF ול-SVG. אפשר לנסות תרגום, פעולות JSON ותמונות 3 פעמים כל אחת בחינם.
+CLIPTIKA PRO
+‏Cliptika Pro מוסיף תרגום, פעולות JSON ותמונות, שמירת היסטוריה מותאמת, הצמדות, אוספים ותבניות ללא הגבלה, Capture Stack של עד 10 צילומים, „ארגון תיקייה” ללא הגבלה עם כללים משלכם, ואת Quick Visuals במלואו: תרשימים אופקיים, שטח ומוערמים, פלטות נוספות, טבלאות של עד 50,000 שורות, תרשימי זרימה של עד 200 שלבים, וייצוא ל-PDF ול-SVG.
 
 פרטיות מהיסוד
 • בלי חשבון, בלי אנליטיקה, בלי פרסומות.
@@ -311,7 +305,7 @@ Cliptika es un conjunto de herramientas de productividad en la barra de menús d
 
 CAPTURAR
 • Historial del portapapeles: encuentra elementos guardados con la búsqueda y filtros por fecha, tipo y app.
-• Las capturas de una selección o de la pantalla completa van directamente al portapapeles. Gratis e ilimitadas.
+• Las capturas de una selección o de la pantalla completa van directamente al portapapeles.
 • Capture Stack reúne varias capturas y las copia como una sola imagen o una a una.
 • La importación de capturas lleva a tu historial las capturas que guarda macOS.
 
@@ -333,10 +327,8 @@ CREAR: QUICK VISUALS
 • Pega la imagen directamente en la app de la que venías, cópiala o guárdala como PNG. Al pegar, Cliptika restaura el portapapeles si no has copiado nada nuevo.
 • Ábrelo desde Smart Paste, Lens, la paleta de comandos o la barra de menús. VoiceOver anuncia los datos de los gráficos y los pasos de los diagramas de flujo.
 
-GRATIS PARA SIEMPRE, PRO DE POR VIDA
-Cliptika Free es un conjunto completo para el día a día, sin límite de tiempo: historial (30 días o 500 MB), elementos fijados, 3 colecciones, acciones de Smart Paste para texto y enlaces, Lens, los dos tipos de captura, Capture Stack de hasta 3 capturas, 3 plantillas de texto, 3 ejecuciones de Organizar carpeta, y gráficos y flujos de Quick Visuals guardados como PNG.
-
-Cliptika Pro es una compra única de por vida. Sin suscripción. Pro añade Extraer texto, Traducir, acciones de JSON e imagen, conservación del historial a tu medida, elementos fijados, colecciones y plantillas ilimitados, Capture Stack de hasta 10 capturas, Organizar carpeta ilimitado con tus propias reglas, y Quick Visuals completo: gráficos de barras horizontales, de área y apilados, más paletas, tablas de hasta 50 000 filas, diagramas de flujo de hasta 200 pasos y exportación a PDF y SVG. Prueba Extraer texto, Traducir y las acciones de JSON e imagen 3 veces cada una gratis.
+CLIPTIKA PRO
+Cliptika Pro añade Extraer texto, Traducir, acciones de JSON e imagen, conservación del historial a tu medida, elementos fijados, colecciones y plantillas ilimitados, Capture Stack de hasta 10 capturas, Organizar carpeta ilimitado con tus propias reglas, y Quick Visuals completo: gráficos de barras horizontales, de área y apilados, más paletas, tablas de hasta 50 000 filas, diagramas de flujo de hasta 200 pasos y exportación a PDF y SVG.
 
 PRIVADO DESDE EL DISEÑO
 • Sin cuenta, sin analítica, sin anuncios.
@@ -390,7 +382,7 @@ Cliptika — набор инструментов для продуктивной
 
 СОБИРАТЬ
 • История буфера обмена: находите сохранённые записи с помощью поиска и фильтров по времени, типу и приложению.
-• Снимки выделенной области и всего экрана сразу попадают в буфер обмена. Бесплатно и без ограничений.
+• Снимки выделенной области и всего экрана сразу попадают в буфер обмена.
 • Capture Stack собирает несколько снимков и копирует их одним изображением или по одному.
 • Импорт снимков экрана добавляет в историю снимки, которые сохраняет macOS.
 
@@ -412,10 +404,8 @@ Cliptika Lens (⌥A) приносит повседневные действия 
 • Вставьте изображение прямо в приложение, из которого пришли, скопируйте его или сохраните как PNG. После вставки Cliptika восстанавливает буфер обмена, если вы не скопировали ничего нового.
 • Открывается из Smart Paste, Lens, палитры команд и строки меню. VoiceOver зачитывает диаграммы и блок-схемы.
 
-БЕСПЛАТНАЯ ВЕРСИЯ И БЕССРОЧНЫЙ PRO
-Cliptika Free — полноценный набор на каждый день без ограничения по времени: история (30 дней или 500 МБ), закрепления, 3 коллекции, действия Smart Paste для текста и ссылок, Lens, оба вида снимков, Capture Stack до 3 снимков, 3 текстовых шаблона, 3 запуска «Упорядочить папку», а также диаграммы и блок-схемы Quick Visuals в формате PNG.
-
-Разовая покупка открывает бессрочный доступ к Cliptika Pro. Подписка не нужна. Pro добавляет «Извлечь текст», «Перевести», действия с JSON и изображениями, собственный срок хранения истории, неограниченные закрепления, коллекции и шаблоны, Capture Stack до 10 снимков, неограниченное «Упорядочить папку» с собственными правилами и полный Quick Visuals: линейчатые, областные и диаграммы с накоплением, дополнительные палитры, таблицы до 50 000 строк, блок-схемы до 200 шагов и экспорт в PDF и SVG. «Извлечь текст», «Перевести», действия с JSON и изображениями можно бесплатно попробовать по 3 раза.
+CLIPTIKA PRO
+Cliptika Pro добавляет «Извлечь текст», «Перевести», действия с JSON и изображениями, собственный срок хранения истории, неограниченные закрепления, коллекции и шаблоны, Capture Stack до 10 снимков, неограниченное «Упорядочить папку» с собственными правилами и полный Quick Visuals: линейчатые, областные и диаграммы с накоплением, дополнительные палитры, таблицы до 50 000 строк, блок-схемы до 200 шагов и экспорт в PDF и SVG.
 
 КОНФИДЕНЦИАЛЬНОСТЬ ПО УМОЛЧАНИЮ
 • Без учётной записи, аналитики и рекламы.
@@ -459,7 +449,7 @@ Principle: **one pillar per frame, the product doing real work, one claim per fr
 | 7 | Capture | Several screenshots, one paste. | Capture Stack Review with 3 shots | Free 3 / Pro 10 |
 | 8 | Capture | Everything you copied, searchable. | History browser with filters | 30 days or 500 MB on Free |
 | 9 | Organize | See where your files will go. | Organize Folder preview with Undo | 3 Free runs |
-| 10 | Free & Pro | Free forever. Pro, paid once. | The Free/Pro comparison from the Pro page, including the Quick Visuals rows | No price in the image (StoreKit shows it) |
+| 10 | Toolkit | Make more of what you copy. | The four pillars (Capture, Organize, Transform, Create) with the site's reviewed pillar lines; vector composition | No pricing; replaces the 0.7-era Free/Pro frame |
 
 **Production:** see `SCREENSHOT_PRODUCTION_0.8.0.md`.
 - All app UI comes from real captures of the frozen candidate C review build, taken in the Codex VM in each locale and composited offline. This is the same method used for 0.7.0.

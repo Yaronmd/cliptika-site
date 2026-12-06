@@ -4,9 +4,9 @@
 Rules (see ../SCREENSHOT_PRODUCTION_0.8.0.md):
   * App UI comes ONLY from genuine captures of the app (captures/<lang>/<slot>.png). No mock UI is drawn here.
     A frame whose capture is missing is NOT rendered (reported as pending), never faked.
-  * Every caption and Free/Pro line is a website string, translated from the reviewed site catalogs (i18n/<lang>.json),
+  * Every caption and pillar line is a website string, translated from the reviewed site catalogs (i18n/<lang>.json),
     so the listing says exactly what the site says in each language. No new marketing copy is introduced here.
-  * Frame 10 (Free/Pro) is a vector composition of the site's reviewed lists; limits match the code at qv-rc-0.8.0-c.
+  * Frame 10 (toolkit) is a vector composition of the site's four pillars. No frame mentions pricing (0.7 review).
 
 Usage: python3 gen080.py --captures DIR --out DIR [--lang en,de] [--slots 01,10]
 Renders with Playwright's chromium headless shell (no browser profile, nothing on screen).
@@ -45,22 +45,38 @@ FRAMES = {
  '05': ('transform', 'Smart Paste', 'Paste the link, not the tracking.',
         'Clean a link, fix text or format copied JSON before you paste it.', 'panel'),
  '06': ('transform', 'Transform', 'Cliptika Lens',
-        'Press <kbd>⌥A</kbd> to insert the date, a UUID or a recent clip at the cursor.', 'panel'),
+        'Press ⌥A to insert the date, a UUID or a recent clip at the cursor.', 'panel'),
  '07': ('capture',   'Capture', 'Capture Stack',
         'Several screenshots, one paste. Collect them as you go, put them in order, then copy one combined image or each one separately.', 'wide'),
  '08': ('capture',   'Capture', 'It starts with your clipboard.',
         'Keep a searchable history of what you copy, and collect screenshots as you go.', 'wide'),
  '09': ('organize',  'Organize Folder', 'See where your files will go.',
         'Preview every move, organize your files in one click, and undo when you need to.', 'wide'),
- '10': ('brand',     'Free and Pro', 'Free for <span class="nw">everyday use.</span> <span class="nw">Pro, paid once.</span>',
-        None, 'plans'),
+ '10': ('brand',     'Productivity Toolkit for Mac', 'Make more of <span>what you copy.</span>',
+        None, 'pillars'),
 }
-FREE = ['Searchable clipboard history', 'Unlimited Selection and Full Screen screenshots', 'Pins and Collections',
-        'Smart Paste for links, lists and letter case', 'Capture Stacks of up to 3 screenshots',
-        'Quick Visuals charts and flows, saved as PNG', 'Templates, Clipboard to File and Organize Folder basics']
-PRO = ['Extract Text, JSON and image actions', 'Translate', 'Unlimited Pins and Collections', 'Capture Stacks of up to 10 screenshots',
-       'Every Quick Visuals chart type, larger visuals, PDF and SVG', 'Unlimited Templates and Organize Folder',
-       'Try Extract Text, Translate, JSON and image actions 3 times free']
+# Frame 10 (toolkit): the site's four pillars. No pricing anywhere in the App Store frames (0.7 review feedback,
+# 2026-12-06): the Free/Pro comparison stays on the website.
+# Genuine captures that must not ship: they show pricing or upsell UI (0.7 review feedback) or do not match the caption.
+# A rejected capture is reported like a missing one and never edited or cropped. Remove an entry only after recapture.
+REJECTED = {
+    'en/07': 'Capture Stack full banner: "Cliptika Free supports up to 3 … Upgrade to Pro"',
+    'he/07': 'Capture Stack full banner (Free limit, Upgrade to Pro)',
+    'ru/07': 'Capture Stack full banner (Free limit, Upgrade to Pro)',
+    'en/04': 'Editor shows "Get Pro…"', 'de/04': 'Editor shows "Get Pro…"', 'he/04': 'Editor shows "Get Pro…"',
+    'es/04': 'Editor shows "Get Pro…"', 'ru/04': 'Editor shows "Get Pro…"',
+    'es/09': 'Organize Folder "3 free uses left" badge', 'ru/09': 'Organize Folder "3 free uses left" badge',
+}
+PILLARS = [
+    ('capture', 'Capture', 'Keep a searchable history of what you copy, and collect screenshots as you go.',
+     '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/>'),
+    ('organize', 'Organize', 'Pin clips you reuse, group them in Collections, and tidy a folder of files in one step.',
+     '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M8 13h8"/>'),
+    ('transform', 'Transform', 'Clean a link, fix text or format copied JSON before you paste it.',
+     '<path d="M4 7h11M12 4l3 3-3 3M20 17H9M12 14l-3 3 3 3"/>'),
+    ('create', 'Create', 'Turn a copied table into a chart and a list of steps into a flow diagram.',
+     '<path d="M5 19V11M10 19V6M15 19v-5M20 19V9M3.5 19.5h17"/>'),
+]
 
 CSS = """
 *{box-sizing:border-box;margin:0;padding:0}
@@ -84,28 +100,22 @@ h1 .nw:last-of-type{color:#c6c1ff}
 .sub{margin-top:26px;font-size:24px;line-height:1.38;color:rgba(232,230,255,.80);letter-spacing:-.005em;text-wrap:pretty}
 .sub kbd{font:600 .82em ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 8px;border:1px solid rgba(255,255,255,.3);border-bottom-width:3px;border-radius:8px;background:rgba(255,255,255,.08);unicode-bidi:isolate;direction:ltr;display:inline-block}
 .shot{position:absolute;display:flex;align-items:center;justify-content:center}
-.shot img{display:block;max-width:100%;max-height:100%;border-radius:18px;
-  box-shadow:0 0 0 1px rgba(255,255,255,.14),0 50px 120px -20px rgba(0,0,0,.75),0 20px 50px rgba(10,8,40,.55)}
+.shot img{display:block;max-width:100%;max-height:100%;
+  filter:drop-shadow(0 0 1px rgba(255,255,255,.22)) drop-shadow(0 40px 60px rgba(0,0,0,.6)) drop-shadow(0 16px 30px rgba(10,8,40,.5))}
 .panel .shot{inset-inline-end:90px;top:110px;bottom:110px;width:640px}
 .wide .copy{width:450px}
 .wide .shot{inset-inline-end:64px;top:96px;bottom:96px;width:820px}
 .wide h1{font-size:58px}
-/* Free / Pro */
-.plans .copy{top:104px;transform:none;width:auto;inset-inline-end:72px}
-.plans .rule,.plans .eyebrow{margin-bottom:16px}
-.plans h1{font-size:54px}
-.cards{position:absolute;inset-inline:72px;top:338px;bottom:70px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
-.card{border-radius:26px;padding:34px 38px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px)}
-.card.pro{background:linear-gradient(160deg,rgba(124,118,255,.22),rgba(124,118,255,.08));border-color:rgba(185,180,255,.45)}
-.card h2{font-size:32px;font-weight:720;letter-spacing:-.02em;display:flex;align-items:center;gap:12px}
-.card h2 .mp-tag{font-size:14px;font-weight:750;letter-spacing:.1em;text-transform:uppercase;padding:5px 11px;border-radius:999px;background:rgba(185,180,255,.2);color:#d9d6ff}
-[dir=rtl] .card h2 .mp-tag{letter-spacing:0}
-.card .lead{margin-top:6px;font-size:20px;font-weight:600;color:#d9d6ff}
-.card ul{list-style:none;margin-top:20px;display:grid;gap:13px}
-.card li{position:relative;padding-inline-start:34px;font-size:21px;line-height:1.32;color:rgba(240,239,255,.9)}
-.card li::before{content:"";position:absolute;inset-inline-start:2px;top:.28em;width:20px;height:20px;border-radius:6px;background:rgba(255,255,255,.12)}
-.card li::after{content:"";position:absolute;inset-inline-start:8px;top:.42em;width:6px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
-.card.pro li::before{background:#6f69ff}
+/* Toolkit (frame 10) */
+.pillars .copy{top:120px;transform:none;width:auto;inset-inline-end:72px}
+.pillars .rule,.pillars .eyebrow{margin-bottom:16px}
+.pillars h1{font-size:64px}
+.cards{position:absolute;inset-inline:72px;top:360px;bottom:96px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.card{display:flex;flex-direction:column;gap:18px;border-radius:26px;padding:34px 30px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-top:3px solid var(--pc)}
+.card svg{width:46px;height:46px;fill:none;stroke:var(--pc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.card h2{font-size:34px;font-weight:740;letter-spacing:-.02em;color:#fff}
+.card p{font-size:22px;line-height:1.36;color:rgba(236,234,255,.86)}
+[dir=rtl] .card h2{letter-spacing:0}
 """
 
 ORBIT = """<svg class="orbit" viewBox="0 0 1440 900" aria-hidden="true" fill="none" stroke="rgba(170,165,255,.16)" stroke-width="1.2">
@@ -122,13 +132,12 @@ def page(lang, slot, capture):
         h = html.escape(T(lang, hk))
     body = [ORBIT, f'<div class="brand"><img src="file://{KIT}/icon.png" alt="">Cliptika</div>',
             f'<div class="copy" style="--pc:{PILLAR[pillar]}"><div class="rule"></div><div class="eyebrow">{T(lang, eb)}</div><h1>{h}</h1>']
-    if sk: body.append(f'<p class="sub">{T(lang, sk)}</p>')
+    if sk: body.append(f'<p class="sub">{T(lang, sk).replace("⌥A", "<kbd>⌥A</kbd>")}</p>')
     body.append('</div>')
-    if layout == 'plans':
-        free = ''.join(f'<li>{T(lang, k)}</li>' for k in FREE); pro = ''.join(f'<li>{T(lang, k)}</li>' for k in PRO)
-        body.append(f'<div class="cards"><section class="card"><h2>{T(lang, "Free forever")}</h2><ul>{free}</ul></section>'
-                    f'<section class="card pro"><h2>{T(lang, "Cliptika Pro <span class=\"mp-tag\">Lifetime</span>")}</h2>'
-                    f'<p class="lead">{T(lang, "One purchase, no subscription.")}</p><ul>{pro}</ul></section></div>')
+    if layout == 'pillars':
+        cards = ''.join(f'<section class="card" style="--pc:{PILLAR[k]}"><svg viewBox="0 0 24 24" aria-hidden="true">{svg}</svg>'
+                        f'<h2>{T(lang, t)}</h2><p>{T(lang, b)}</p></section>' for k, t, b, svg in PILLARS)
+        body.append(f'<div class="cards">{cards}</div>')
     else:
         body.append(f'<div class="shot"><img src="file://{capture}" alt=""></div>')
     return (f'<!doctype html><html lang="{lang}" dir="{d}"><meta charset="utf-8"><style>{CSS}</style>'
@@ -146,13 +155,18 @@ def main():
     a = ap.parse_args()
     work = os.path.join(a.out, '.html'); os.makedirs(work, exist_ok=True)
     prof = os.path.join(work, '.profile')
-    shell = headless_shell(); done, pending = [], []
+    shell = headless_shell(); done, pending, rejected = [], [], []
     for lang in a.lang.split(','):
         os.makedirs(os.path.join(a.out, lang), exist_ok=True)
         for slot in a.slots.split(','):
             cap = os.path.join(a.captures, lang, f'{slot}.png')
-            if FRAMES[slot][4] != 'plans' and not os.path.exists(cap):
+            if FRAMES[slot][4] != 'pillars' and not os.path.exists(cap):
                 pending.append(f'{lang}/{slot}'); continue
+            if f'{lang}/{slot}' in REJECTED:
+                rejected.append(f'{lang}/{slot}')
+                stale = os.path.join(a.out, lang, f'{slot}.png')
+                if os.path.exists(stale): os.remove(stale)   # never leave an earlier render of a rejected capture behind
+                continue
             hp = os.path.join(work, f'{lang}-{slot}.html'); open(hp, 'w').write(page(lang, slot, cap))
             png = os.path.join(a.out, lang, f'{slot}.png')
             subprocess.run([shell, '--headless', '--disable-gpu', '--hide-scrollbars', f'--user-data-dir={prof}',
@@ -164,7 +178,7 @@ def main():
         for slot in FRAMES:
             png = os.path.join(a.out, lang, f'{slot}.png')
             cells += (f'<div class="c"><img src="file://{png}"><b>{lang} {slot}</b></div>' if os.path.exists(png)
-                      else f'<div class="c p"><span>{lang} {slot}<br>pending genuine capture</span></div>')
+                      else f'<div class="c p"><span>{lang} {slot}<br>{"rejected: recapture" if f"{lang}/{slot}" in REJECTED else "pending genuine capture"}</span></div>')
     open(sheet, 'w').write('<!doctype html><meta charset=utf-8><style>body{margin:0;background:#111;font:14px system-ui;color:#ddd;'
         'display:grid;grid-template-columns:repeat(10,288px);gap:8px;padding:8px}.c{position:relative;height:180px}.c img{width:288px;height:180px;display:block}'
         '.c b{position:absolute;left:6px;bottom:4px;background:#0009;padding:1px 6px;border-radius:4px}.p{border:1px dashed #555;display:grid;place-items:center;text-align:center;color:#888}</style>' + cells)
@@ -173,6 +187,7 @@ def main():
     shutil.rmtree(prof, ignore_errors=True)
     print(f'rendered {len(done)}: {" ".join(done)}')
     print(f'pending capture {len(pending)}: {" ".join(pending)}')
+    print(f'rejected (recapture) {len(rejected)}: ' + '; '.join(f'{r}: {REJECTED[r]}' for r in rejected))
 
 if __name__ == '__main__':
     main()

@@ -593,7 +593,7 @@
   "September": "сентябрь",
   "Shown in Finder": "Выпущено: Finder",
   "Signed contract — Mail": "Подписано соглашение — Почта",
-  "Sort Lines": "Сортировать линии",
+  "Sort Lines": "Сортировать строки",
   "Sort into folders by": "Сортировать в папки по",
   "Spanish": "Испанский",
   "Spreadsheets": "Электронные таблицы",
@@ -772,13 +772,13 @@
   "Quick Visuals workflow (interactive demo with sample data)": "Процесс Quick Visuals (интерактивная демонстрация с тестовыми данными)",
   "Choose {0}.": "Выберите {0}.",
   "Copy": "Копировать",
-  "Generate": "Создать",
-  "Recognize": "Распознать",
-  "Paste puts the image right where you were working.": "Вставка помещает изображение туда, где вы работали.",
   "Press ⌥V. Smart Paste recognizes the table and offers Instant Chart.": "Нажмите ⌥V. Smart Paste распознаёт таблицу и предлагает Instant Chart.",
   "Press ⌥V. Smart Paste recognizes the steps and offers Instant Flow.": "Нажмите ⌥V. Smart Paste распознаёт шаги и предлагает Instant Flow.",
   "Select a table and copy it.": "Выделите таблицу и скопируйте её.",
   "Select a list of steps and copy it.": "Выделите список шагов и скопируйте его.",
-  "Team update": "Новости команды"
+  "Team update": "Новости команды",
+  "Chart": "Диаграмма",
+  "Flow": "Схема",
+  "Paste the image into your document.": "Вставьте изображение в документ."
  }
 }

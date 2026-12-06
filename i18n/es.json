@@ -593,7 +593,7 @@
   "September": "Septiembre",
   "Shown in Finder": "Shown in Finder",
   "Signed contract — Mail": "Contrato firmado — Correo",
-  "Sort Lines": "Líneas de clasificación",
+  "Sort Lines": "Ordenar líneas",
   "Sort into folders by": "Ordenar en carpetas por",
   "Spanish": "Español",
   "Spreadsheets": "Hojas de cálculo",
@@ -772,13 +772,13 @@
   "Quick Visuals workflow (interactive demo with sample data)": "Flujo de trabajo de Quick Visuals (demostración interactiva con datos de ejemplo)",
   "Choose {0}.": "Elige {0}.",
   "Copy": "Copiar",
-  "Generate": "Generar",
-  "Recognize": "Reconocer",
-  "Paste puts the image right where you were working.": "Pegar coloca la imagen justo donde estabas trabajando.",
   "Press ⌥V. Smart Paste recognizes the table and offers Instant Chart.": "Pulsa ⌥V. Smart Paste reconoce la tabla y ofrece Instant Chart.",
   "Press ⌥V. Smart Paste recognizes the steps and offers Instant Flow.": "Pulsa ⌥V. Smart Paste reconoce los pasos y ofrece Instant Flow.",
   "Select a table and copy it.": "Selecciona una tabla y cópiala.",
   "Select a list of steps and copy it.": "Selecciona una lista de pasos y cópiala.",
-  "Team update": "Actualización del equipo"
+  "Team update": "Actualización del equipo",
+  "Chart": "Gráfico",
+  "Flow": "Flujo",
+  "Paste the image into your document.": "Pega la imagen en tu documento."
  }
 }

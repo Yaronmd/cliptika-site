@@ -7,6 +7,10 @@ Status, 2026-12-04:
 - **33 frames are pending genuine captures** from Codex's VM. The request is in `screenshot-kit/README.md`.
 - Captions now come from the website's reviewed catalogs, so the listing matches the site. This replaces the draft caption table below, so the es/ru caption review is no longer needed. It is built on the frame table in `APP_STORE_METADATA_0.8.0.md`, under "Premium screenshot strategy".
 
+## Pricing rule (2026-12-06)
+
+No App Store frame or metadata field may reference pricing, including "Free forever", free uses, "Upgrade to Pro" or "Get Pro…", in any language. Captures showing such in-app UI are held back by `REJECTED` in `gen080.py` and recaptured (see `CAPTURE_REQUEST_2_FOR_CODEX.md` in Launch-Prep), never cropped.
+
 ## How frames are made (same method as the shipped 0.7.0 set)
 
 - **Real app UI only.** UI comes from live captures of the frozen candidate C review build (`qv-rc-0.8.0-c`, CFBundleVersion 15.8.1, isolated bundle ID). Captions, wallpaper and chips are composited offline at 2880×1800 sRGB, 8-bit, with no alpha.
@@ -28,7 +32,7 @@ Status, 2026-12-04:
 | 7 | Capture Stack Review with 3 shots | Use the Free limit of 3 |
 | 8 | History browser with filters | Synthetic history |
 | 9 | Organize Folder preview with Undo | Use a synthetic folder |
-| 10 | Free/Pro comparison | Vector composition. Limits must be verified against code at the `qv-rc-0.8.0-c` tag, including the Quick Visuals rows exactly as the Pro page shows them. No price appears |
+| 10 | Toolkit: the four pillars | Vector composition of the site's reviewed pillar lines. No pricing (0.7 review feedback, 2026-12-06): the Free/Pro comparison stays on the website |
 
 ## Captions
 
@@ -48,7 +52,7 @@ Sources and review status:
 | 7 | Several screenshots, one paste. | Mehrere Bildschirmfotos, einmal einsetzen. | כמה צילומי מסך, הדבקה אחת. | Varias capturas, un solo pegado. | Несколько снимков — одна вставка. |
 | 8 | Everything you copied, searchable. | Alles Kopierte, durchsuchbar. | כל מה שהעתקתם, זמין לחיפוש. | Todo lo que copiaste, con búsqueda. | Всё скопированное — с поиском. |
 | 9 | See where your files will go. | Sehen, wohin Ihre Dateien kommen. | רואים לאן הקבצים יעברו. | Mira adónde irán tus archivos. | Посмотрите, куда попадут файлы. |
-| 10 | Free forever. Pro, paid once. | Dauerhaft kostenlos. Pro als Einmalkauf. | חינם לתמיד. Pro בתשלום חד-פעמי. | Gratis para siempre. Pro, un solo pago. | Бесплатно навсегда. Pro — один платёж. |
+| 10 | Make more of what you copy. | Machen Sie mehr aus dem, was Sie kopieren. | יותר אפשרויות עם מה שהעתקתם. | Saca más partido a lo que copias. | Больше возможностей для всего, что вы копируете. |
 
 ¹ **Open consistency item for Codex.** In Russian, the app says «…для того, что вы копируете», while the website's meta text says «…для всего, что вы копируете». Both are reviewed. One wording should be chosen for all three surfaces (app, site and listing). If the app wording changes, candidate C must be rebuilt.
 

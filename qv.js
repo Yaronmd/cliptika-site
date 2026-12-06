@@ -227,7 +227,10 @@
      result with no autoplay. Any click on a step, a mode or a control stops the autoplay. */
   const reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
   const calm = () => reduceMQ.matches || /[?&]motion=reduce\b/.test(location.search);
-  const STEP_NAMES = () => [L('Copy'), L('Recognize'), L('Choose'), L('Generate'), L('Paste')];
+  // Three visible steps; Transform holds three phases of the scene (recognize, choose, generate).
+  const STEP_NAMES = () => [L('Copy'), L('Transform'), L('Paste')];
+  const STEP_PHASE = [1, 2, 5];                 // the phase each visible step opens on
+  const VISIBLE = (p) => (p === 1 ? 1 : p === 5 ? 3 : 2);
   const STEP_MS = [2300, 1900, 1500, 2700];
   const SMART_MARK = '<svg class="qvw-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M79.73 23.24A40 40 0 1 1 33.73 13.46"/><path d="M27.92 62.75A25.5 25.5 0 0 1 62.75 27.92"/><circle cx="50" cy="50" r="8.5"/></svg>';
   const ROW_ICON = {
@@ -251,9 +254,13 @@
     const btns = STEP_NAMES().map((label, i) => {
       const li = document.createElement('li'), b = document.createElement('button');
       b.type = 'button'; b.dataset.step = String(i + 1);
-      b.innerHTML = `<span class="qvw-n">${i + 1}</span><span class="qvw-l"></span>`;
+      b.innerHTML = `<span class="qvw-n">${i + 1}</span><span class="qvw-l"></span>${i === 1 ? '<span class="qvw-sub" aria-hidden="true"><i></i><i></i><i></i></span>' : ''}`;
       b.querySelector('.qvw-l').textContent = label.charAt(0).toLocaleUpperCase(lang) + label.slice(1);   // labels shared with mid-sentence uses
-      b.addEventListener('click', () => { settle(); stop(); go(i + 1); });
+      b.addEventListener('click', () => {
+        settle(); stop();
+        if (i === 1 && !calm()) play(2, 4);        // Transform plays its three phases, then rests on the result
+        else go(i === 1 ? 4 : STEP_PHASE[i]);
+      });
       li.appendChild(b); list.appendChild(li);
       return b;
     });
@@ -265,21 +272,23 @@
     nav.appendChild(list); nav.appendChild(replay);
 
     const name = () => (st.mode === 'chart' ? 'Instant Chart' : 'Instant Flow');
+    const rowName = () => (st.mode === 'chart' ? L('Chart') : L('Flow'));   // Smart Paste's row labels (HaloAction menuLabel)
     function stepCaption() {
       const chart = st.mode === 'chart';
       switch (step) {
         case 1: return chart ? L('Select a table and copy it.') : L('Select a list of steps and copy it.');
         case 2: return chart ? L('Press ⌥V. Smart Paste recognizes the table and offers Instant Chart.') : L('Press ⌥V. Smart Paste recognizes the steps and offers Instant Flow.');
-        case 3: return L('Choose {0}.', name());
+        case 3: return L('Choose {0}.', rowName());
         case 4: return editorCaption();
-        default: return L('Paste puts the image right where you were working.');
+        default: return L('Paste the image into your document.');
       }
     }
     function buildHud() {
       const chart = st.mode === 'chart';
-      const rows = [[chart ? ROW_ICON.chart : ROW_ICON.flow, name(), true], [ROW_ICON.text, L('Paste Plain')], [ROW_ICON.sort, L('Sort Lines')]];
+      // The panel as Candidate C shows it for a confident table or flow: Chart / Flow first, then the line tools.
+      const rows = [[chart ? ROW_ICON.chart : ROW_ICON.flow, rowName(), true], [ROW_ICON.text, L('Trim')], [ROW_ICON.sort, L('Sort Lines')]];
       hud.innerHTML = `<div class="qvw-hud-h">${SMART_MARK}<span>Smart Paste</span></div><div class="qvw-rows">${rows.map((r, i) =>
-        `<div class="qvw-row${r[2] ? ' is-qv' : ''}"><span class="qvw-rn">${i + 1}</span>${r[0]}<span class="qvw-rt" translate="${r[2] ? 'no' : 'yes'}"></span></div>`).join('')}</div>`;
+        `<div class="qvw-row${r[2] ? ' is-qv' : ''}"><span class="qvw-rn">${i + 1}</span>${r[0]}<span class="qvw-rt"></span></div>`).join('')}</div>`;
       hud.querySelectorAll('.qvw-rt').forEach((t, i) => { t.textContent = rows[i][1]; });
     }
     function buildDoc() {
@@ -298,9 +307,10 @@
       scene.dataset.step = String(step);
       scene.classList.toggle('is-playing', playing);
       btns.forEach((b, i) => {
-        const n = i + 1;
-        if (n === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
-        b.classList.toggle('is-done', n < step);
+        const n = i + 1, v = VISIBLE(step);
+        if (n === v) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+        b.classList.toggle('is-done', n < v);
+        if (n === 2) b.dataset.phase = step >= 2 && step <= 4 ? String(step - 1) : step > 4 ? '3' : '0';
       });
       keys.innerHTML = (KEYS[step] || []).map((k) => `<span class="qvw-k">${k}</span>`).join('');
       if (ed) { if (step === 4) ed.removeAttribute('inert'); else ed.setAttribute('inert', ''); }
@@ -311,13 +321,13 @@
       clearTimeout(timer); timer = 0;
       if (playing) { playing = false; if (cap) cap.setAttribute('aria-live', 'polite'); scene.classList.remove('is-playing'); }
     }
-    function play() {
+    function play(from = 1, to = 5) {
       stop();
-      if (calm()) { go(5); return; }
+      if (calm()) { go(to); return; }
       playing = true; if (cap) cap.setAttribute('aria-live', 'off');
-      go(1);
+      go(from);
       const next = () => {
-        if (step >= 5) { stop(); paint(); return; }
+        if (step >= to) { stop(); paint(); return; }
         timer = setTimeout(() => { go(step + 1); next(); }, STEP_MS[step - 1]);
       };
       next();

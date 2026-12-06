@@ -1,6 +1,6 @@
 # 0.8.0 App Store screenshot kit
 
-- `gen080.py` renders the frames (2880×1800, 10 per locale) from genuine captures. It uses the site's reviewed catalogs for every caption and Free/Pro line.
+- `gen080.py` renders the frames (2880×1800, 10 per locale) from genuine captures. It uses the site's reviewed catalogs for every caption and pillar line. No frame references pricing; captures with upsell UI are listed in `REJECTED` and reported, never rendered.
 - `make_fixtures.mjs` writes the per-locale sample data that the captures are taken with.
 - Frames are rendered outside git, in `~/Documents/Cliptika-Launch-Prep/0.8.0-screenshots/`, as `frames/<lang>/NN.png` plus `frames/contact-sheet.png`.
 

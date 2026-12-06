@@ -800,13 +800,13 @@
   "Quick Visuals workflow (interactive demo with sample data)": "Quick-Visuals-Ablauf (interaktive Demo mit Beispieldaten)",
   "Choose {0}.": "Wählen Sie {0}.",
   "Copy": "Kopieren",
-  "Generate": "Erstellen",
-  "Recognize": "Erkennen",
-  "Paste puts the image right where you were working.": "„Einfügen“ setzt das Bild genau dort ein, wo Sie gerade arbeiten.",
   "Press ⌥V. Smart Paste recognizes the table and offers Instant Chart.": "Drücken Sie ⌥V. Smart Paste erkennt die Tabelle und bietet Instant Chart an.",
   "Press ⌥V. Smart Paste recognizes the steps and offers Instant Flow.": "Drücken Sie ⌥V. Smart Paste erkennt die Schritte und bietet Instant Flow an.",
   "Select a table and copy it.": "Markieren Sie eine Tabelle und kopieren Sie sie.",
   "Select a list of steps and copy it.": "Markieren Sie eine Liste von Schritten und kopieren Sie sie.",
-  "Team update": "Team-Update"
+  "Team update": "Team-Update",
+  "Chart": "Diagramm",
+  "Flow": "Ablauf",
+  "Paste the image into your document.": "Fügen Sie das Bild in Ihr Dokument ein."
  }
 }

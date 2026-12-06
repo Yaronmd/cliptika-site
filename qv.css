@@ -215,7 +215,7 @@
 @keyframes qvw-press{50%{transform:scale(.93);filter:brightness(1.15)}}
 /* Step list + Replay */
 .qvw-nav{display:flex;align-items:center;gap:12px}
-.qvw-steps{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none;counter-reset:none}
+.qvw-steps{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
 .qvw-steps button{appearance:none;display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:11px;background:color-mix(in srgb,var(--surface) 70%,transparent);color:var(--text2);font:inherit;font-size:.84rem;font-weight:600;text-align:start;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
 .qvw-steps button:hover{color:var(--text);border-color:var(--border-strong)}
 .qvw-steps button:focus-visible,.qvw-replay:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -242,10 +242,11 @@
 .qv-mini .qvw-steps{display:flex;gap:5px}
 .qv-mini .qvw-steps li{flex:1;min-width:0}
 .qv-mini .qvw-steps button{flex-direction:row;justify-content:center;gap:6px;height:34px;padding:0 8px;font-size:.8rem;border-radius:999px}
-.qv-mini .qvw-steps .qvw-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.qv-mini .qvw-steps .qvw-l{font-size:.76rem}
+.qv-mini .qvw-steps .qvw-sub{display:none}
 .qv-mini .qvw-replay{height:34px;padding:0 11px;font-size:.78rem}
 .qv-mini .qvw .qv-cap{text-align:start;font-size:.86rem}
-@media(max-width:1020px){.qvw-steps button{flex-direction:column;gap:4px;font-size:.76rem;text-align:center;padding:7px 4px}}
+
 @media(prefers-reduced-motion:reduce){.qvw-scene>*,.qvw-chip,.qvw-img,.qvw-steps button{transition:none!important}.qvw-scene *{animation:none!important}}
 /* Phones: the scene never grows past the card; the copied table tightens to fit. */
 .qv-mini .qvw,.qv-mini .qvw-scene{width:100%;min-width:0;max-width:100%}
@@ -254,3 +255,17 @@
 .qv-mini .qvw-src .qv-grid th,.qv-mini .qvw-src .qv-grid td{padding:6px 7px}
 .qv-mini .qvw-src pre{font-size:.68rem;padding:10px}
 .qvw-src pre{max-height:none!important;overflow:visible}
+/* Transform: three quiet dots for its phases (recognize, choose, generate) */
+.qvw-sub{display:inline-flex;gap:4px;margin-inline-start:auto}
+.qvw-sub i{width:6px;height:6px;border-radius:50%;background:var(--border-strong);transition:background .25s}
+.qvw-steps [data-phase="1"] .qvw-sub i:nth-child(-n+1),.qvw-steps [data-phase="2"] .qvw-sub i:nth-child(-n+2),.qvw-steps [data-phase="3"] .qvw-sub i{background:var(--accent)}
+/* Phones: three labelled steps across the full row (no number badges); Replay sits under them */
+.qv-mini .qvw-nav{flex-wrap:wrap;row-gap:8px}
+.qv-mini .qvw-steps{flex:1 1 100%}
+.qv-mini .qvw-steps .qvw-n{display:none}
+.qv-mini .qvw-steps button{padding:0 6px}
+.qv-mini .qvw-steps .qvw-l{font-size:.78rem;letter-spacing:-.01em}
+.qv-mini .qvw-replay{margin-inline-start:auto}
+.qv-mini .qvw-steps button{height:auto;min-height:34px;padding:5px 6px;border-radius:12px}
+.qv-mini .qvw-steps .qvw-l{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15;text-align:center;-webkit-hyphens:auto;hyphens:auto}
+.qvw-keys{direction:ltr}   /* shortcuts always read ⌘C, ⌥V, even on right-to-left pages */
