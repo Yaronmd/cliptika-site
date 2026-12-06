@@ -11,6 +11,7 @@ Rules (see ../SCREENSHOT_PRODUCTION_0.8.0.md):
 Usage: python3 gen080.py --captures DIR --out DIR [--lang en,de] [--slots 01,10]
 Renders with Playwright's chromium headless shell (no browser profile, nothing on screen).
 """
+import hashlib
 import argparse, glob, html, json, os, re, shutil, subprocess, sys
 
 KIT = os.path.dirname(os.path.abspath(__file__))
@@ -59,13 +60,20 @@ FRAMES = {
 # 2026-12-06): the Free/Pro comparison stays on the website.
 # Genuine captures that must not ship: they show pricing or upsell UI (0.7 review feedback) or do not match the caption.
 # A rejected capture is reported like a missing one and never edited or cropped. Remove an entry only after recapture.
+# Captures held back because they show pricing/upsell UI (0.7 review feedback). Each entry is tied to the exact rejected
+# file (SHA-256 prefix): a genuine recapture (owner decision 2026-12-06: Pro mode) has a different hash and renders
+# automatically; the rejected file itself can never render.
 REJECTED = {
-    'en/07': 'Capture Stack full banner: "Cliptika Free supports up to 3 … Upgrade to Pro"',
-    'he/07': 'Capture Stack full banner (Free limit, Upgrade to Pro)',
-    'ru/07': 'Capture Stack full banner (Free limit, Upgrade to Pro)',
-    'en/04': 'Editor shows "Get Pro…"', 'de/04': 'Editor shows "Get Pro…"', 'he/04': 'Editor shows "Get Pro…"',
-    'es/04': 'Editor shows "Get Pro…"', 'ru/04': 'Editor shows "Get Pro…"',
-    'es/09': 'Organize Folder "3 free uses left" badge', 'ru/09': 'Organize Folder "3 free uses left" badge',
+    'en/07': ('be89ac29e71ba474', 'Capture Stack full banner: "Cliptika Free supports up to 3 … Upgrade to Pro"'),
+    'he/07': ('466af29361886b0a', 'Capture Stack full banner (Free limit, Upgrade to Pro)'),
+    'ru/07': ('a7f82b3defe9b7cc', 'Capture Stack full banner (Free limit, Upgrade to Pro)'),
+    'en/04': ('dc86a76006528bc9', 'Editor shows "Get Pro…"'), 'de/04': ('5814f2e931e88cc3', 'Editor shows "Get Pro…"'),
+    'he/04': ('8b2234505b1d06e1', 'Editor shows "Get Pro…"'), 'es/04': ('40f248fcfc59720c', 'Editor shows "Get Pro…"'),
+    'ru/04': ('c74e95583c924519', 'Editor shows "Get Pro…"'),
+    'es/09': ('a3a5570830b34727', 'Organize Folder "3 free uses left" badge'),
+    'ru/09': ('576709866f2d354f', 'Organize Folder "3 free uses left" badge'),
+    'es/01': ('79ed1e7a62b4fec2', 'Quick Actions Pro lock badge on Extract Text (Free-plan tier marker)'),
+    'ru/01': ('32575a9aec222119', 'Quick Actions Pro lock badge on Extract Text (Free-plan tier marker)'),
 }
 PILLARS = [
     ('capture', 'Capture', 'Keep a searchable history of what you copy, and collect screenshots as you go.',
@@ -162,7 +170,7 @@ def main():
             cap = os.path.join(a.captures, lang, f'{slot}.png')
             if FRAMES[slot][4] != 'pillars' and not os.path.exists(cap):
                 pending.append(f'{lang}/{slot}'); continue
-            if f'{lang}/{slot}' in REJECTED:
+            if f'{lang}/{slot}' in REJECTED and hashlib.sha256(open(cap,'rb').read()).hexdigest().startswith(REJECTED[f'{lang}/{slot}'][0]):
                 rejected.append(f'{lang}/{slot}')
                 stale = os.path.join(a.out, lang, f'{slot}.png')
                 if os.path.exists(stale): os.remove(stale)   # never leave an earlier render of a rejected capture behind
@@ -187,7 +195,7 @@ def main():
     shutil.rmtree(prof, ignore_errors=True)
     print(f'rendered {len(done)}: {" ".join(done)}')
     print(f'pending capture {len(pending)}: {" ".join(pending)}')
-    print(f'rejected (recapture) {len(rejected)}: ' + '; '.join(f'{r}: {REJECTED[r]}' for r in rejected))
+    print(f'rejected (recapture) {len(rejected)}: ' + '; '.join(f'{r}: {REJECTED[r][1]}' for r in rejected))
 
 if __name__ == '__main__':
     main()
