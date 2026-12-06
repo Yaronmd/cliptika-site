@@ -221,6 +221,126 @@
     ].join('\n');
   };
 
+  /* Copy → Transform → Paste: the five-step workflow scene (index page). Steps are compositions of one scene (source
+     window, Smart Paste panel, editor, destination document) toggled by data-step; CSS does the motion. It plays once
+     when it scrolls into view and then rests on the last step; reduced motion (or ?motion=reduce) shows the finished
+     result with no autoplay. Any click on a step, a mode or a control stops the autoplay. */
+  const reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const calm = () => reduceMQ.matches || /[?&]motion=reduce\b/.test(location.search);
+  const STEP_NAMES = () => [L('Copy'), L('Recognize'), L('Choose'), L('Generate'), L('Paste')];
+  const STEP_MS = [2300, 1900, 1500, 2700];
+  const SMART_MARK = '<svg class="qvw-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M79.73 23.24A40 40 0 1 1 33.73 13.46"/><path d="M27.92 62.75A25.5 25.5 0 0 1 62.75 27.92"/><circle cx="50" cy="50" r="8.5"/></svg>';
+  const ROW_ICON = {
+    chart: '<svg class="qvw-sym" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5h11M4.5 11V8M8 11V4.5M11.5 11V6.5"/></svg>',
+    flow: '<svg class="qvw-sym" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2" width="5" height="4" rx="1"/><rect x="9.5" y="10" width="5" height="4" rx="1"/><path d="M4 6v4.5a1 1 0 0 0 1 1h4.5"/></svg>',
+    text: '<svg class="qvw-sym" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h6"/></svg>',
+    sort: '<svg class="qvw-sym" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h7M3 8h5M3 12h3M12.5 3.5v9M10.5 10.5l2 2 2-2"/></svg>'
+  };
+  const KEYS = { 1: ['⌘', 'C'], 2: ['⌥', 'V'], 3: ['↩'] };
+
+  function workflow(root, st, stageEl, editorCaption) {
+    const $ = (q) => root.querySelector(q);
+    const scene = $('[data-qvw]'), nav = $('[data-qvw-nav]'), hud = $('[data-qvw-hud]'), doc = $('[data-qvw-doc]');
+    const keys = $('[data-qvw-keys]'), file = $('[data-qvw-file]'), ed = $('[data-qvw-ed]'), cap = $('[data-qv-cap]');
+    let step = 1, timer = 0, playing = false, seen = false, io = null;
+    const settle = () => { seen = true; if (io) { io.disconnect(); io = null; } };   // the visitor took over: no autoplay later
+
+    const list = document.createElement('ol');
+    list.className = 'qvw-steps';
+    list.setAttribute('aria-label', L('Demo steps (website presentation)'));
+    const btns = STEP_NAMES().map((label, i) => {
+      const li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button'; b.dataset.step = String(i + 1);
+      b.innerHTML = `<span class="qvw-n">${i + 1}</span><span class="qvw-l"></span>`;
+      b.querySelector('.qvw-l').textContent = label;
+      b.addEventListener('click', () => { settle(); stop(); go(i + 1); });
+      li.appendChild(b); list.appendChild(li);
+      return b;
+    });
+    const replay = document.createElement('button');
+    replay.type = 'button'; replay.className = 'qvw-replay';
+    replay.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5"/><path d="M4.4 1.9v2.8h2.8"/></svg><span></span>';
+    replay.querySelector('span').textContent = L('Replay');
+    replay.addEventListener('click', () => { settle(); play(); });
+    nav.appendChild(list); nav.appendChild(replay);
+
+    const name = () => (st.mode === 'chart' ? 'Instant Chart' : 'Instant Flow');
+    function stepCaption() {
+      const chart = st.mode === 'chart';
+      switch (step) {
+        case 1: return chart ? L('Select a table and copy it.') : L('Select a list of steps and copy it.');
+        case 2: return chart ? L('Press ⌥V. Smart Paste recognizes the table and offers Instant Chart.') : L('Press ⌥V. Smart Paste recognizes the steps and offers Instant Flow.');
+        case 3: return L('Choose {0}.', name());
+        case 4: return editorCaption();
+        default: return L('Paste puts the image right where you were working.');
+      }
+    }
+    function buildHud() {
+      const chart = st.mode === 'chart';
+      const rows = [[chart ? ROW_ICON.chart : ROW_ICON.flow, name(), true], [ROW_ICON.text, L('Paste Plain')], [ROW_ICON.sort, L('Sort Lines')]];
+      hud.innerHTML = `<div class="qvw-hud-h">${SMART_MARK}<span>Smart Paste</span></div><div class="qvw-rows">${rows.map((r, i) =>
+        `<div class="qvw-row${r[2] ? ' is-qv' : ''}"><span class="qvw-rn">${i + 1}</span>${r[0]}<span class="qvw-rt" translate="${r[2] ? 'no' : 'yes'}"></span></div>`).join('')}</div>`;
+      hud.querySelectorAll('.qvw-rt').forEach((t, i) => { t.textContent = rows[i][1]; });
+    }
+    function buildDoc() {
+      doc.innerHTML = `<div class="qv-bar"><i></i><i></i><i></i><b></b></div><div class="qvw-page"><span class="qvw-ln is-h"></span><span class="qvw-ln"></span><span class="qvw-ln is-s"></span><div class="qvw-img" data-qvw-img></div><span class="qvw-ln"></span><span class="qvw-ln is-s"></span></div><span class="qvw-chip is-pasted"></span>`;
+      doc.querySelector('.qv-bar b').textContent = L('Team update');
+      doc.querySelector('.is-pasted').textContent = L('Pasted');
+    }
+    function sync() {   // the pasted image is the editor's current visual
+      const img = doc.querySelector('[data-qvw-img]'), svg = stageEl && stageEl.firstElementChild;
+      if (!img || !svg) return;
+      img.textContent = '';
+      const c = svg.cloneNode(true); c.removeAttribute('id'); c.setAttribute('aria-hidden', 'true');
+      img.appendChild(c);
+    }
+    function paint() {
+      scene.dataset.step = String(step);
+      scene.classList.toggle('is-playing', playing);
+      btns.forEach((b, i) => {
+        const n = i + 1;
+        if (n === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+        b.classList.toggle('is-done', n < step);
+      });
+      keys.innerHTML = (KEYS[step] || []).map((k) => `<span class="qvw-k">${k}</span>`).join('');
+      if (ed) { if (step === 4) ed.removeAttribute('inert'); else ed.setAttribute('inert', ''); }
+      if (cap) cap.textContent = stepCaption();
+    }
+    function go(n) { step = n; paint(); }
+    function stop() {
+      clearTimeout(timer); timer = 0;
+      if (playing) { playing = false; if (cap) cap.setAttribute('aria-live', 'polite'); scene.classList.remove('is-playing'); }
+    }
+    function play() {
+      stop();
+      if (calm()) { go(5); return; }
+      playing = true; if (cap) cap.setAttribute('aria-live', 'off');
+      go(1);
+      const next = () => {
+        if (step >= 5) { stop(); paint(); return; }
+        timer = setTimeout(() => { go(step + 1); next(); }, STEP_MS[step - 1]);
+      };
+      next();
+    }
+    function reset() {   // a new mode: rebuild the scene and start the story again (or show its result)
+      if (file) file.textContent = st.mode === 'chart' ? 'sales.csv' : 'order-steps.txt';
+      buildHud(); sync();
+      if (calm()) { stop(); go(5); } else if (seen) play(); else go(1);
+    }
+
+    buildDoc();
+    root.addEventListener('pointerdown', (e) => { if (e.target.closest('.qv-chip,.qv-swatch')) stop(); });
+    root.querySelectorAll('[data-qv-mode]').forEach((b) => b.addEventListener('click', settle, true));
+    if (calm()) { step = 5; }
+    else if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver((ents) => {
+        if (ents.some((e) => e.isIntersecting) && !seen) { settle(); play(); }
+      }, { threshold: 0.45 });
+      io.observe(scene);
+    } else { seen = true; step = 5; }
+    return { reset, sync, stop, caption: stepCaption, paint };
+  }
+
   function mount(root) {
     const compact = root.hasAttribute('data-qv-compact');
     const st = { mode: 'chart', type: 'bar', pal: 'accent' };
@@ -228,6 +348,7 @@
     const stage = $('[data-qv-stage]'), src = $('[data-qv-src]'), cap = $('[data-qv-cap]');
     const types = $('[data-qv-types]'), pals = $('[data-qv-pals]'), title = $('[data-qv-title]');
     const modeBtns = [...root.querySelectorAll('[data-qv-mode]')];
+    let wf = null;   // the Copy → Transform → Paste scene, where the page has one
 
     const proBadge = () => { const b = document.createElement('span'); b.className = 'pro'; b.textContent = L('Pro'); return b; };
     function buildControls() {
@@ -301,11 +422,11 @@
         stage.appendChild(st.mode === 'chart' ? chartSVG(st.type, st.pal, compact) : flowSVG(st.pal, compact));
         if (fromUser) { stage.classList.remove('is-fresh'); void stage.offsetWidth; stage.classList.add('is-fresh'); }
       }
-      if (cap) cap.textContent = caption();
+      if (wf) { wf.sync(); if (fromUser === 'mode') wf.reset(); else wf.paint(); } else if (cap) cap.textContent = caption();
     }
 
     modeBtns.forEach((b, i) => {
-      b.addEventListener('click', () => { st.mode = b.dataset.qvMode; render(true); });
+      b.addEventListener('click', () => { if (st.mode === b.dataset.qvMode) return; st.mode = b.dataset.qvMode; if (wf) wf.stop(); render(wf ? 'mode' : true); });
       b.addEventListener('keydown', (e) => {
         const k = e.key, dir = rtl ? -1 : 1;
         if (k !== 'ArrowRight' && k !== 'ArrowLeft') return;
@@ -315,7 +436,9 @@
       });
     });
     buildControls();
+    if (root.querySelector('[data-qvw]')) wf = workflow(root, st, stage, caption);
     render(false);
+    if (wf) wf.reset();
     const rerender = () => { buildControls(); render(false); };
     if (dark.addEventListener) dark.addEventListener('change', rerender); else if (dark.addListener) dark.addListener(rerender);
   }
