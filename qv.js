@@ -252,7 +252,7 @@
       const li = document.createElement('li'), b = document.createElement('button');
       b.type = 'button'; b.dataset.step = String(i + 1);
       b.innerHTML = `<span class="qvw-n">${i + 1}</span><span class="qvw-l"></span>`;
-      b.querySelector('.qvw-l').textContent = label;
+      b.querySelector('.qvw-l').textContent = label.charAt(0).toLocaleUpperCase(lang) + label.slice(1);   // labels shared with mid-sentence uses
       b.addEventListener('click', () => { settle(); stop(); go(i + 1); });
       li.appendChild(b); list.appendChild(li);
       return b;
