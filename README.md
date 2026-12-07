@@ -72,7 +72,8 @@ every header, `i18n/<lang>.js` (strings the demo scripts use through `window.CLI
 `python3 tools/i18n_build.py --missing de` (and `he`) for new keys, translate, then build. Never edit `de/` or `he/` by hand.
 `python3 tools/i18n_build.py --check` (run by `node tests/i18n.test.js`) fails on a missing translation, changed markup or a stale
 generated file. A language choice is remembered in localStorage (`cliptika.lang`) and applied only on the unprefixed English
-URLs; `i18n.css` holds the switch, RTL and German long-word rules. To add a language: add it to `i18n/languages.json`, create
+URLs (not on Back/Forward). Switching keeps the reader's place: the top stays the top, mid-page the section in view is carried
+over (never a stale `#hash`); `node tests/lang-switch.test.mjs` checks this with real clicks in headless Chrome. `i18n.css` holds the switch, RTL and German long-word rules. To add a language: add it to `i18n/languages.json`, create
 its catalog, build, and add its folder to the Pages workflow. App Store metadata drafts: `marketing/app-store-0.7.0/` (not deployed).
 
 ## Release update (each public release)
