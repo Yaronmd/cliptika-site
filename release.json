@@ -1,12 +1,39 @@
 {
-  "_note": "Single source for the version the website shows. Update with each public App Store release (see README › Release update). Not deployed.",
+  "_note": "Single source for every release value the website shows: version, minimum macOS, architectures, download, release notes, checkout and price. tools/i18n_build.py renders them into all five languages (see tools/distribution.py); tools/release_check.py gates the deploy. Not deployed.",
   "version": "0.8.0",
   "label": "0.8",
   "mode": "coming-soon",
-  "_mode": "coming-soon: deployable before the app is public; tools/release_check.py --deploy forbids App Store links and availability claims. Switch to live (and add the App Store links) only once the version is publicly available; then the deploy also requires Apple's lookup to show it.",
+  "_mode": "coming-soon: deployable before the app is public; every CTA is the inert 'Coming soon' one and the gate forbids download, checkout and App Store links. direct: set only after the owner publishes the signed, notarized DMG and authorizes launch; the gate then requires a working DMG URL, a Polar checkout URL (when checkout is available) and every launch verification below.",
+  "direct": {
+    "minimumMacOS": "15.2",
+    "_minimumMacOS": "From the app's MACOSX_DEPLOYMENT_TARGET (Cliptika-0.8.0-RC-B: 15.2). Confirm against the final Direct build.",
+    "architectures": ["arm64", "x86_64"],
+    "_architectures": "[\"arm64\", \"x86_64\"] = Apple silicon and Intel (universal; lipo -archs). [\"arm64\"] if the owner ships Apple silicon only.",
+    "download": {
+      "available": false,
+      "url": "",
+      "releaseNotesUrl": "",
+      "_url": "The DMG file itself on the public binary-only releases repository, e.g. https://github.com/<owner>/<releases-repo>/releases/download/v0.8.0/Cliptika-0.8.0.dmg. releaseNotesUrl: optional https page (that release); empty uses the site's What's New page."
+    },
+    "checkout": {
+      "available": false,
+      "url": "",
+      "price": "14.99",
+      "currency": "USD",
+      "priceConfirmed": false,
+      "_url": "The public Polar-hosted checkout link for the Lifetime Pro product (polar.sh). Never an access token or API key. priceConfirmed: true once the owner confirms the price; it is shown only then."
+    },
+    "verified": {
+      "notarized": false,
+      "privacyPolicy": false,
+      "licenseHelp": false,
+      "_verified": "Launch evidence, all required by the direct deploy: notarized = spctl/stapler pass on the published DMG; privacyPolicy = privacy.html matches the Direct build's real network calls (Polar license validation, update checks); licenseHelp = support.html license steps match the shipped app (and its data-pending markers are removed)."
+    }
+  },
   "appStore": {
+    "paused": true,
+    "_paused": "The App Store Edition is paused; while true the gate forbids App Store links and claims in every mode.",
     "bundleId": "YBMGDev.Cliptika",
-    "country": "us",
-    "requireLiveMatch": true
+    "country": "us"
   }
 }

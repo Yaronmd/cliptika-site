@@ -2,31 +2,59 @@
 
 Static HTML deployed by the GitHub Pages Actions workflow. This repository does not contain the Mac app.
 
-## Activate page-view tracking before the App Store launch
+## Activate page-view tracking before launch
 
-Analytics is disabled until both GitHub Actions variables are configured. Create a free [Umami Cloud Hobby account](https://cloud.umami.is/signup?plan=hobby), choose the data region, add a website for `cliptika.app`, and open its settings → Tracking code. Copy the website ID and the script URL from that code. In GitHub, open Settings → Secrets and variables → Actions → Variables and set `UMAMI_WEBSITE_ID` and `UMAMI_SCRIPT_URL`. These values appear in the public website and are not secrets; never put API keys or credentials here. Page views can be enabled before the App Store listing exists: after the PR is approved, confirm the GitHub Pages source is Actions, set both variables, and deploy the approved site only with owner approval. Once deployed, visit cliptika.app and check Umami → Websites → Cliptika → Overview or Realtime for the page view. An empty variable leaves tracking off. The tracker loads only on cliptika.app and www.cliptika.app. Local files, previews and other domains do not send production traffic.
+Analytics is disabled until both GitHub Actions variables are configured. Create a free [Umami Cloud Hobby account](https://cloud.umami.is/signup?plan=hobby), choose the data region, add a website for `cliptika.app`, and open its settings → Tracking code. Copy the website ID and the script URL from that code. In GitHub, open Settings → Secrets and variables → Actions → Variables and set `UMAMI_WEBSITE_ID` and `UMAMI_SCRIPT_URL`. These values appear in the public website and are not secrets; never put API keys or credentials here. Page views can be enabled before the download is live: after the PR is approved, confirm the GitHub Pages source is Actions, set both variables, and deploy the approved site only with owner approval. Once deployed, visit cliptika.app and check Umami → Websites → Cliptika → Overview or Realtime for the page view. An empty variable leaves tracking off. The tracker loads only on cliptika.app and www.cliptika.app. Local files, previews and other domains do not send production traffic.
 
 The Hobby plan's limits and retention can change; see [pricing](https://umami.is/pricing). Each page view, event and event property consumes usage. Verify the account's retention and region and review the privacy disclosure before enabling. Do not put personal information into campaign URLs. Umami may collect URLs, referrers and UTM values; it processes IP addresses to create anonymous rotating identifiers. Do Not Track is honored where supported. Analytics may be blocked by browsers and is an estimate.
 
-## App Store launch checklist
+## Direct launch (Cliptika 0.8): download and Lifetime Pro
 
-**CTA tracking: NOT TESTED.** There are currently zero App Store links; the site says “Coming soon.” Integration remains pending until the official listing URL exists. Once the official listing exists, replace the appropriate launch CTAs with ordinary direct links to that exact listing. On each link use the following attributes, with placement one of `hero`, `navigation`, `pricing`, or `footer`:
+Cliptika 0.8 Direct is distributed from cliptika.app: a signed, notarized DMG on a public binary-only GitHub Releases
+repository, and Lifetime Pro through a Polar-hosted checkout. The App Store Edition is paused (`release.json` →
+`appStore.paused`), so the gate forbids App Store links and mentions in every mode. There is no backend and no payment
+code here: the site only links to the two URLs the owner configures.
 
-```html
-<a href="OFFICIAL_APP_STORE_URL" data-umami-event="app_store_click" data-umami-event-placement="hero">Download on the Mac App Store</a>
-```
+**Every launch value lives in `release.json`** and is rendered by `tools/i18n_build.py` (through `tools/distribution.py`)
+into all five languages: `version`, `direct.minimumMacOS`, `direct.architectures`, `direct.download.{available,url,releaseNotesUrl}`,
+`direct.checkout.{available,url,price,currency,priceConfirmed}` and the launch evidence in `direct.verified`. Pages carry
+`<!-- dist:NAME -->` blocks (header CTA, hero, bottom CTA, pricing cards, Download page, Support status, JSON-LD) and value
+spans (`<span data-version|data-macos|data-price|data-arch>`); never hardcode these values. Every state's text is in the
+catalogs already, and the build fails if a translation for any state is missing.
 
-Do not add an additional JavaScript click handler for the same event. This records clicks, not downloads or installs. Navigation remains a direct link and is not delayed; events can be missed if the tracker is blocked, has not loaded, or navigation interrupts delivery. Run `python3 tests/check_analytics.py` after adding links; verify the destination against the official listing and manually test mouse, keyboard and mobile navigation and a single event per click.
+States: the download is **live** only when `mode` is `"direct"` and `direct.download.available` is true with a URL; until
+then every CTA is the inert "Coming soon". Checkout is live only after the download, when `direct.checkout.available` is
+true with a URL; the price is shown only once `priceConfirmed` is true. `support.html`, `privacy.html` and `download.html`
+contain `data-pending` notes where the app's final license behaviour and network calls are not verified yet; the direct
+gate fails until they are replaced with verified text.
+
+**Switching to launch (owner only, after the DMG is published):**
+
+1. In `release.json`: `mode: "direct"`; `direct.download`: `available: true`, `url` = the DMG file URL,
+   `releaseNotesUrl` = the GitHub release page (optional); `direct.checkout`: `priceConfirmed: true`, then `available: true`
+   and `url` = the Polar checkout link when checkout opens; confirm `minimumMacOS` and `architectures` against the build.
+2. Replace the `data-pending` notes with verified copy (license activation/recovery on Support and Download; the license
+   validation and update-check disclosure in Privacy), translate, and set `direct.verified.*` to true.
+3. `python3 tools/i18n_build.py && python3 tools/release_check.py --online && python3 tests/distribution_test.py`.
+   `--online` requests both URLs; `--deploy` (the Pages workflow) runs the same checks.
+
+Tracked links use Umami attributes only (no extra JavaScript, so one click = one event; this records clicks, not
+downloads, installs or purchases): `download_click` and `buy_click`, each with `data-umami-event-placement` =
+`navigation`, `hero`, `cta`, `pricing`, `download-page` or `support`. `python3 tests/check_analytics.py` checks that every
+tracked link points to exactly the URL in `release.json`.
+
+Preview the launched site locally without real URLs: `python3 tools/preview_launch.py` builds `_preview/launch/`
+(gitignored, placeholder `.invalid` URLs) → http://localhost:4880/_preview/launch/ with `python3 tools/serve-local.py 4880`.
 
 ## Dashboard and definitions
 
-Sign in to Umami Cloud, open Websites and select Cliptika. Overview shows page views, visitors, referrers, countries and devices; Growth → UTM shows campaigns. Events → `app_store_click` shows click totals, and the Properties tab breaks down `placement`. There is no separate Pricing page: it is the `#free-pro` section on Home, so normal page views do not measure visits to that section. Hashes are excluded; do not interpret Home views as Pricing views.
+Sign in to Umami Cloud, open Websites and select Cliptika. Overview shows page views, visitors, referrers, countries and devices; Growth → UTM shows campaigns. Events → `download_click` and `buy_click` show click totals, and the Properties tab breaks down `placement`. There is no separate Pricing page: it is the `#free-pro` section on Home, so normal page views do not measure visits to that section. Hashes are excluded; do not interpret Home views as Pricing views.
 
-For the requested conversion measure, define a website visitor session as an Umami anonymous session with at least one page view during the selected date range, and a click session as one of those sessions with at least one `app_store_click` in that same range. Conversion is 100 × click sessions / page-view sessions. Multiple clicks in one session count once; total event count divided by visits is not this conversion. Umami's Goals report describes a conversion of users/sessions, not visits; its denominator must be checked against the page-view-session definition before relying on it. Use an export or a verified report that deduplicates session IDs and filters both sets to page views and the same time range; Hobby API access is not included. Umami identifiers can merge people sharing IP/browser, split people across rotating salts or devices, and may be affected by blockers, so these numbers are estimates. See [metric definitions](https://docs.umami.is/docs/metric-definitions), [Goals](https://docs.umami.is/docs/goals), and [data export](https://docs.umami.is/docs/cloud/export-data).
+For the requested conversion measure, define a website visitor session as an Umami anonymous session with at least one page view during the selected date range, and a click session as one of those sessions with at least one `download_click` (or, for purchase intent, `buy_click`) in that same range. Conversion is 100 × click sessions / page-view sessions. Multiple clicks in one session count once; total event count divided by visits is not this conversion. Umami's Goals report describes a conversion of users/sessions, not visits; its denominator must be checked against the page-view-session definition before relying on it. Use an export or a verified report that deduplicates session IDs and filters both sets to page views and the same time range; Hobby API access is not included. Umami identifiers can merge people sharing IP/browser, split people across rotating salts or devices, and may be affected by blockers, so these numbers are estimates. See [metric definitions](https://docs.umami.is/docs/metric-definitions), [Goals](https://docs.umami.is/docs/goals), and [data export](https://docs.umami.is/docs/cloud/export-data).
 
 ## Validation
 
-Run `python3 tests/check_analytics.py` and `node tests/analytics-loader.test.js`. Validate page views independently before the App Store launch. Once official CTAs exist, use a test Umami website and an authorized preview hostname (temporarily adjusted in a local test copy, never production config) to confirm one event with the expected placement for every CTA. Verify the official direct destinations, mobile layout, privacy wording and absence of duplicate tracking before owner-approved deployment.
+Run `python3 tests/check_analytics.py`, `node tests/analytics-loader.test.js` and `python3 tests/distribution_test.py`. Validate page views independently before launch. Once official CTAs exist, use a test Umami website and an authorized preview hostname (temporarily adjusted in a local test copy, never production config) to confirm one event with the expected placement for every CTA. Verify the official direct destinations, mobile layout, privacy wording and absence of duplicate tracking before owner-approved deployment.
 
 ## Local preview
 
@@ -47,20 +75,19 @@ generated file. A language choice is remembered in localStorage (`cliptika.lang`
 URLs; `i18n.css` holds the switch, RTL and German long-word rules. To add a language: add it to `i18n/languages.json`, create
 its catalog, build, and add its folder to the Pages workflow. App Store metadata drafts: `marketing/app-store-0.7.0/` (not deployed).
 
-## Release update (each public App Store release)
+## Release update (each public release)
 
-The version the website shows comes from one place, `release.json` (`version`, and `label` as shown, e.g. 0.7). Every
-"New in …" link, eyebrow and the What's New title in all languages are filled from it by `tools/i18n_build.py`;
-translations contain no version number. For a new public release:
+The version the website shows comes from one place, `release.json` (`version`, and `label` as shown, e.g. 0.8). Every
+"New in …" link, eyebrow, the What's New title and the download version in all languages are filled from it by
+`tools/i18n_build.py`; translations contain no version number. For a new public release:
 
-1. Update `release.json` and the English What's New page (`whats-new.html`), then run
-   `python3 tools/i18n_build.py --missing de` / `he`, add the new German and Hebrew strings to `i18n/*.json`, and build.
-2. `python3 tools/release_check.py` checks that every page shows only that version.
-3. The Pages workflow runs `tools/release_check.py --deploy` before assembling the site. What it requires depends on
-   `release.json` `"mode"`:
-   - `"coming-soon"` (now): the site may be deployed before the app is public. The gate (offline) fails on any App Store
-     link, any availability claim ("Available now", "Download on the Mac App Store", "Jetzt verfügbar", "זמין עכשיו", …) in
-     every page and script of every language, and on any header CTA that is not the inert "Coming soon" one.
-   - `"live"`: set it only after the version is publicly available, together with the App Store links. The gate then asks
-     Apple's public lookup API for the live version (`--app-store`) and fails if it differs from `release.json`, or if any
-     "Coming soon" CTA is left.
+1. Update `release.json` (version, label, DMG URL, release notes URL) and the English What's New page (`whats-new.html`),
+   then run `python3 tools/i18n_build.py --missing <lang>` for de, he, es and ru, add the new strings to `i18n/*.json`,
+   and build.
+2. `python3 tools/release_check.py` checks that every page shows only that version and matches the configured state.
+3. The Pages workflow runs `tools/release_check.py --deploy` before assembling the site:
+   - `"coming-soon"` (now): deployable before the app is public. The gate (offline) fails on any download, checkout or App
+     Store link, any availability claim ("Available now", "Download now", "Jetzt verfügbar", "זמין עכשיו", …) in every
+     page and script of every language, and on any header CTA that is not the inert "Coming soon" one.
+   - `"direct"`: requires the DMG URL, every `direct.verified` flag, no `data-pending` note, a download link in every
+     page's header, no "Coming soon" CTA, and (online) that the DMG and checkout URLs answer.

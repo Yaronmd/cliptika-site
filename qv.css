@@ -182,12 +182,15 @@
 .qvw-doc{position:relative;justify-self:center;align-self:center;width:min(92%,620px);border-radius:14px;background:var(--win-bg,#fff);box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 18px 50px rgba(30,28,46,.2);overflow:hidden;transform:translateY(12px)}
 @media(prefers-color-scheme:dark){.qvw-doc{box-shadow:0 0 0 .5px rgba(255,255,255,.14),0 18px 50px rgba(0,0,0,.55)}}
 .qvw-doc .qv-bar b{color:var(--text2);font-weight:600}
-.qvw-page{display:flex;flex-direction:column;gap:9px;padding:20px 28px 24px}
-.qvw-ln{display:block;height:8px;border-radius:4px;background:var(--surface2);width:100%}
-.qvw-ln.is-h{width:42%;height:13px;background:color-mix(in srgb,var(--text) 18%,transparent);margin-bottom:4px}
-.qvw-ln.is-s{width:64%}
+.qvw-page{display:flex;flex-direction:column;gap:6px;padding:18px 28px 22px;font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;text-align:start}
+.qvw-h{margin:0;color:var(--text);font-size:17px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.qvw-p{margin:0;color:var(--text2);max-width:62ch}
+.qvw-p.is-after{color:var(--text3)}
 .qvw-img{margin:6px 0;padding:6px;border-radius:8px;outline:2px solid transparent;transition:outline-color .6s}
 .qvw-img .qv-svg{max-height:210px;margin-inline:auto}
+.qvw-src{position:relative}
+.qvw-chip.is-copied{top:6px;inset-inline-end:10px;transition:opacity .3s,transform .3s}
+.qvw-scene[data-step="1"] .qvw-chip.is-copied{opacity:1;transform:none;transition-delay:1.5s}
 .qvw-chip{position:absolute;inset-inline-end:14px;top:40px;padding:3px 10px;border-radius:999px;background:var(--accent);color:var(--on,#fff);font-size:.74rem;font-weight:650;opacity:0;transform:translateY(-4px);transition:opacity .3s .5s,transform .3s .5s}
 .qvw-keys{justify-self:center;align-self:end;display:flex;gap:6px;margin-bottom:6px;z-index:3;transform:translateY(6px)}
 .qvw-k{display:inline-grid;place-items:center;min-width:38px;height:38px;padding:0 10px;border-radius:9px;background:rgba(30,30,34,.86);color:#fff;font:600 17px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25)}
@@ -234,7 +237,9 @@
 .qv-mini .qvw-scene{min-height:300px}
 .qv-mini .qvw-src,.qv-mini .qvw-ed,.qv-mini .qvw-doc{width:100%;margin:0;align-self:start}
 .qv-mini .qvw-hud,[dir=rtl] .qv-mini .qvw-hud{align-self:start;width:78%;margin:96px 0 0}
-.qv-mini .qvw-page{padding:14px 16px 16px;gap:7px}
+.qv-mini .qvw-page{padding:12px 16px 14px;gap:5px;font-size:12px}
+.qv-mini .qvw-h{font-size:15px}
+.qv-mini .qvw-p.is-after{display:none}
 .qv-mini .qvw-img .qv-svg{max-height:150px}
 .qv-mini .qvw-k{min-width:32px;height:32px;font-size:15px}
 .qv-mini .qvw-nav{gap:8px}

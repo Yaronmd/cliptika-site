@@ -221,7 +221,7 @@
     ].join('\n');
   };
 
-  /* Copy → Transform → Paste: the five-step workflow scene (index page). Steps are compositions of one scene (source
+  /* Copy → Transform → Paste: the workflow scene (Home, Quick Visuals and What's New). Steps are compositions of one scene (source
      window, Smart Paste panel, editor, destination document) toggled by data-step; CSS does the motion. It plays once
      when it scrolls into view and then rests on the last step; reduced motion (or ?motion=reduce) shows the finished
      result with no autoplay. Any click on a step, a mode or a control stops the autoplay. */
@@ -291,10 +291,17 @@
         `<div class="qvw-row${r[2] ? ' is-qv' : ''}"><span class="qvw-rn">${i + 1}</span>${r[0]}<span class="qvw-rt"></span></div>`).join('')}</div>`;
       hud.querySelectorAll('.qvw-rt').forEach((t, i) => { t.textContent = rows[i][1]; });
     }
-    function buildDoc() {
-      doc.innerHTML = `<div class="qv-bar"><i></i><i></i><i></i><b></b></div><div class="qvw-page"><span class="qvw-ln is-h"></span><span class="qvw-ln"></span><span class="qvw-ln is-s"></span><div class="qvw-img" data-qvw-img></div><span class="qvw-ln"></span><span class="qvw-ln is-s"></span></div><span class="qvw-chip is-pasted"></span>`;
-      doc.querySelector('.qv-bar b').textContent = L('Team update');
-      doc.querySelector('.is-pasted').textContent = L('Pasted');
+    function buildDoc() {   // a real destination document: the visual lands between two paragraphs of a team update
+      const chart = st.mode === 'chart';
+      doc.innerHTML = `<div class="qv-bar"><i></i><i></i><i></i><b></b></div><div class="qvw-page"><p class="qvw-h"></p><p class="qvw-p"></p><div class="qvw-img" data-qvw-img></div><p class="qvw-p is-after"></p></div><span class="qvw-chip is-pasted"></span>`;
+      const t = (q, v) => { doc.querySelector(q).textContent = v; };
+      t('.qv-bar b', chart ? L('Team update') : L('Order handling'));
+      t('.qvw-h', chart ? L('First-half results') : L('How we handle an order'));
+      t('.qvw-p', chart
+        ? L('Revenue rose from {0} in {1} to {2} in {3}, while costs grew more slowly.', money(REVENUE[0]), months[0], money(REVENUE[5]), months[5])
+        : L('Every order follows the same path. When an item is back-ordered, we tell the customer first.'));
+      t('.qvw-p.is-after', chart ? L('Next: plan the second-half budget.') : L('Questions? Ask the operations team.'));
+      t('.is-pasted', L('Pasted'));
     }
     function sync() {   // the pasted image is the editor's current visual
       const img = doc.querySelector('[data-qvw-img]'), svg = stageEl && stageEl.firstElementChild;
@@ -334,11 +341,13 @@
     }
     function reset() {   // a new mode: rebuild the scene and start the story again (or show its result)
       if (file) file.textContent = st.mode === 'chart' ? 'sales.csv' : 'order-steps.txt';
-      buildHud(); sync();
+      buildHud(); buildDoc(); sync();
       if (calm()) { stop(); go(5); } else if (seen) play(); else go(1);
     }
 
     buildDoc();
+    const srcWin = root.querySelector('.qvw-src');   // Copy ends with the selection on the clipboard
+    if (srcWin) { const ok = document.createElement('span'); ok.className = 'qvw-chip is-copied'; ok.textContent = L('Copied'); srcWin.appendChild(ok); }
     root.addEventListener('pointerdown', (e) => { if (e.target.closest('.qv-chip,.qv-swatch')) stop(); });
     root.querySelectorAll('[data-qv-mode]').forEach((b) => b.addEventListener('click', settle, true));
     if (calm()) { step = 5; }

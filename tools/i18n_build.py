@@ -33,6 +33,9 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import distribution as dist  # noqa: E402  (release.json → download/checkout blocks and value spans)
+
 ROOT = Path(__file__).resolve().parents[1]
 I18N = ROOT / 'i18n'
 CONFIG = json.loads((I18N / 'languages.json').read_text())
@@ -54,8 +57,8 @@ META_KEYS = {('name', 'description'), ('property', 'og:title'), ('property', 'og
 LETTER = re.compile(r'[^\W\d_]', re.UNICODE)
 
 
-RELEASE = json.loads((ROOT / 'release.json').read_text())
-VERSION_SPAN = re.compile(r'(<span data-release>)[^<]*(</span>)')
+RELEASE = dist.load()
+VERSION_SPAN = dist.VALUE_SPAN
 VERSION_TEXT = re.compile(r'\bCliptika \d+\.\d+\b')
 
 
@@ -63,15 +66,16 @@ def norm(s):
     """Catalog key for a piece of English text: whitespace collapsed and version-independent (the version shown comes
     from release.json, so a new release never invalidates translations)."""
     s = re.sub(r'\s+', ' ', s).strip()
-    s = VERSION_SPAN.sub(r'\1\2', s)
+    s = VERSION_SPAN.sub(r'\1\3', s)
     return VERSION_TEXT.sub('Cliptika {version}', s)
 
 
-def apply_release(src):
-    """Show release.json's version everywhere: <span data-release> in text, "Cliptika X.Y" in titles and meta tags,
-    {version} in translations."""
+def apply_release(src, strings=None):
+    """Show release.json's values everywhere: the value spans (<span data-release>, data-version, data-macos,
+    data-price, data-arch; see tools/distribution.py), "Cliptika X.Y" in titles and meta tags, {version} in
+    translations."""
     label = RELEASE['label']
-    src = VERSION_SPAN.sub(lambda m: m.group(1) + label + m.group(2), src)
+    src = dist.fill_values(src, RELEASE, strings)
     head_end = src.find('</head>')
     if head_end > 0:
         src = VERSION_TEXT.sub('Cliptika ' + label, src[:head_end]) + src[head_end:]
@@ -376,7 +380,7 @@ def build(check=False, missing_for=None):
     default = next(l for l in LANGS if l['code'] == DEFAULT)
     report = {}
     for page in PAGES:
-        en_src = (ROOT / page).read_text()
+        en_src = dist.apply_blocks((ROOT / page).read_text(), RELEASE)
         en_out = apply_release(place_blocks(en_src, default, page, {}))
         outputs[ROOT / page] = en_out
         for l in LANGS:
@@ -388,8 +392,18 @@ def build(check=False, missing_for=None):
             src = translate_page(src, l, strings, missing, invalid, page)
             src = localize_meta(src, l, page)
             src = rewrite_urls(src, l)
-            outputs[ROOT / l['path'] / page] = apply_release(src)
+            outputs[ROOT / l['path'] / page] = apply_release(src, strings)
     outputs[ROOT / 'sitemap.xml'] = sitemap()
+    problems += [f'distribution: {p}' for p in dist.validate(RELEASE)]
+    for l in LANGS:   # every download/checkout state must be translated before the owner switches to it
+        if l['code'] == DEFAULT:
+            continue
+        missing, invalid = report.setdefault(l['code'], ({}, []))
+        for frag in dist.variants(RELEASE):
+            translate_page(frag, l, catalogs[l['code']], missing, invalid, 'dist:states')
+        for k in dist.required_keys():
+            if k not in catalogs[l['code']]:
+                missing.setdefault(k, 'dist:values')
     for code, (missing, invalid) in report.items():
         for k in sorted(jskeys):
             if k not in catalogs[code]:
@@ -426,7 +440,10 @@ def build(check=False, missing_for=None):
 
 
 def used_keys(outputs, jskeys):
-    used = set(jskeys)
+    used = set(jskeys) | dist.required_keys()
+    for frag in dist.variants(RELEASE):
+        tree = Tree(frag)
+        used |= {norm(r) for _, _, r in units(tree) + attr_units(tree)}
     for page in PAGES:
         tree = Tree(outputs[ROOT / page])
         used |= {norm(r) for _, _, r in units(tree) + attr_units(tree)}

@@ -43,3 +43,52 @@
   .mnav{left:8px;right:auto;top:calc(100% + 6px);width:min(300px,calc(100% - 16px));padding:6px 8px;border:1px solid var(--border);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.16)}
   .mnav a{padding:0 8px}
 }
+/* Direct distribution (release.json → tools/distribution.py): download and Lifetime Pro actions */
+.dl-btn,.buy-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:12px;background:var(--accent);color:var(--on,#fff);font-size:15px;font-weight:680;text-decoration:none;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 28%,transparent);transition:filter .15s,transform .15s}
+.dl-btn:hover,.buy-btn:hover{filter:brightness(1.08)}
+.dl-btn:active,.buy-btn:active{transform:scale(.98)}
+.dl-btn:focus-visible,.buy-btn:focus-visible,.download:focus-visible,.hero-pro-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.dl-ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dl-btn.is-quiet{background:var(--surface);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 40%,var(--border));box-shadow:none}
+.dl-btn.is-big{min-height:52px;padding:0 28px;font-size:17px;border-radius:14px}
+.hero-dl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:4px 0 2px}
+.hero-pro-link{color:var(--accent);font-weight:650;font-size:15px;text-decoration:none}
+.hero-pro-link:hover{text-decoration:underline}
+.compat a{color:inherit}
+.plan,.mp-card{display:flex;flex-direction:column}
+.plan-buy{margin-top:auto;padding-top:18px;display:grid;gap:8px;justify-items:start}
+.plan-price{margin:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;color:var(--text2);font-size:.92rem}
+.plan-price strong{color:var(--text);font-size:1.6rem;font-weight:720;letter-spacing:-.01em}
+.plan-fine{margin:0;color:var(--text3);font-size:12.5px;line-height:1.45}
+.cta-action{display:grid;gap:8px;justify-items:end}
+.cta-action .reassurance{margin:0}
+@media(max-width:1020px){.cta-action{justify-items:start}}
+/* download page */
+.dl-main{display:grid;gap:8px;justify-items:start;margin-top:22px}
+.dl-soon{display:inline-flex;align-items:center;margin:0;padding:11px 18px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-weight:650;font-size:.96rem}
+.dl-meta{margin:0;color:var(--text2);font-size:13.5px}
+.dl-trust{margin:2px 0 0;color:var(--text3);font-size:13px}
+.dl-sec{padding:clamp(22px,3vw,34px) 0}
+.dl-sec h2{margin:0 0 12px;font-size:1.3rem}
+.dl-sec p{color:var(--text2);max-width:64ch}
+.dl-req{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.dl-req>div{padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.dl-req dt{color:var(--text3);font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.04em}
+.dl-req dd{margin:3px 0 0;color:var(--text);font-weight:600}
+.dl-steps{margin:0;padding:0;list-style:none;counter-reset:dl;display:grid;gap:10px}
+.dl-steps li{counter-increment:dl;position:relative;padding:12px 14px 12px 52px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text2);line-height:1.5}
+.dl-steps li::before{content:counter(dl);position:absolute;inset-inline-start:14px;top:12px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--on,#fff);font-size:13px;font-weight:700}
+[dir=rtl] .dl-steps li{padding:12px 52px 12px 14px}
+.dl-steps strong{color:var(--text)}
+.dl-note{margin:12px 0 0;font-size:13.5px}
+.dl-pro-buy{display:grid;gap:8px;justify-items:start;margin:14px 0}
+.dl-faq{display:grid;gap:8px}
+.dl-faq details{border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.dl-faq summary{cursor:pointer;padding:12px 14px;font-weight:650;color:var(--text);list-style-position:inside}
+.dl-faq summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:12px}
+.dl-faq details p{margin:0;padding:0 14px 14px}
+.dl-status{margin-top:-6px}
+@media(max-width:620px){.dl-req{grid-template-columns:1fr}.hero-dl .dl-btn,.dl-main .dl-btn,.plan-buy .dl-btn,.plan-buy .buy-btn{width:100%}.plan-buy,.dl-main{justify-items:stretch}}
+@media(prefers-reduced-motion:reduce){.dl-btn,.buy-btn{transition:none}}
+/* narrow layouts flatten the hero (display:contents + order): the download row takes the Coming soon badge's place */
+@media(max-width:1020px){.hero-dl{order:6;align-self:flex-start;margin-top:10px}}

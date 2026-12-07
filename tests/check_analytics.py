@@ -1,36 +1,67 @@
+"""Analytics audit: the loader is on every page (all languages), and every tracked CTA is a plain link to exactly the
+URL release.json configures, with one Umami event and a known placement.
+
+  python3 tests/check_analytics.py [SITE_ROOT]
+
+Events (data-umami-event; no extra JavaScript handlers, so one click = one event):
+  download_click  links to direct.download.url (the DMG)
+  buy_click       links to direct.checkout.url (Polar-hosted checkout)
+"""
+import json
+import sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
 
-ROOT = Path(__file__).resolve().parents[1]
-PAGES = ["index.html", "smart-paste.html", "lens.html", "capture-stack.html", "organize-folder.html", "whats-new.html", "privacy.html", "support.html"]
-PAGES += [f"{lang}/{p}" for lang in ("de", "he") for p in PAGES]   # localized pages load the same loader from ../
-PLACEMENTS = {"hero", "navigation", "pricing", "footer"}
+ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+import distribution as dist  # noqa: E402
+
+CFG = json.loads((ROOT / 'i18n' / 'languages.json').read_text())
+REL = dist.load(ROOT / 'release.json')
+ST = dist.state(REL)
+PAGES = [lang['path'] + p for lang in CFG['languages'] for p in CFG['pages']]
+EXPECT = {'download_click': REL['direct']['download'].get('url'), 'buy_click': REL['direct']['checkout'].get('url')}
+
 
 class Audit(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.scripts, self.links = [], []
+        self.scripts, self.tracked, self.store = [], [], []
+
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag == "script":
-            self.scripts.append(attrs.get("src"))
-        if tag == "a" and urlparse(attrs.get("href", "")).hostname in {"apps.apple.com", "itunes.apple.com"}:
-            self.links.append(attrs)
+        if tag == 'script' and attrs.get('src'):
+            self.scripts.append(attrs['src'])
+        if tag == 'a' and urlparse(attrs.get('href', '')).hostname in {'apps.apple.com', 'itunes.apple.com'}:
+            self.store.append(attrs)
+        if 'data-umami-event' in attrs:
+            self.tracked.append((tag, attrs))
 
-count = 0
+
+counts = {'download_click': 0, 'buy_click': 0}
 for page in PAGES:
     parser = Audit()
     parser.feed((ROOT / page).read_text())
-    up = "../" if "/" in page else ""
-    assert parser.scripts.count(up + "analytics-config.js") == 1, page
-    assert parser.scripts.count(up + "analytics.js") == 1, page
-    assert parser.scripts.index(up + "analytics-config.js") < parser.scripts.index(up + "analytics.js"), page
-    for link in parser.links:
-        assert link.get("data-umami-event") == "app_store_click", (page, link)
-        assert link.get("data-umami-event-placement") in PLACEMENTS, (page, link)
-        assert urlparse(link["href"]).scheme == "https", (page, link)
-    count += len(parser.links)
-print(f"PASS: loader on {len(PAGES)} pages; {count} App Store links checked.")
-if not count:
-    print("NOTE: no App Store links exist yet; launch CTA validation remains outstanding.")
+    up = '../' if '/' in page else ''
+    assert parser.scripts.count(up + 'analytics-config.js') == 1, page
+    assert parser.scripts.count(up + 'analytics.js') == 1, page
+    assert parser.scripts.index(up + 'analytics-config.js') < parser.scripts.index(up + 'analytics.js'), page
+    assert not parser.store, (page, 'App Store link while the App Store Edition is paused', parser.store)
+    for tag, a in parser.tracked:
+        ev = a['data-umami-event']
+        assert tag == 'a', (page, 'tracked element must be a plain link', a)
+        assert ev in EXPECT, (page, 'unknown event', ev)
+        assert a.get('data-umami-event-placement') in dist.PLACEMENTS, (page, 'placement', a)
+        assert urlparse(a.get('href', '')).scheme == 'https', (page, 'https', a)
+        assert a['href'] == EXPECT[ev], (page, f'{ev} must link to release.json\'s URL', a['href'])
+        assert 'onclick' not in a and 'target' not in a, (page, 'no handler or new window on a tracked link', a)
+        counts[ev] += 1
+    if ST['download'] == 'live':
+        assert any(a['data-umami-event'] == 'download_click' for _, a in parser.tracked), (page, 'no download link')
+if ST['download'] == 'soon':
+    assert counts['download_click'] == 0 and counts['buy_click'] == 0, counts
+if ST['checkout'] != 'live':
+    assert counts['buy_click'] == 0, counts
+print(f"PASS: loader on {len(PAGES)} pages; {counts['download_click']} download and {counts['buy_click']} checkout links checked "
+      f"(download: {ST['download']}, checkout: {ST['checkout']}).")

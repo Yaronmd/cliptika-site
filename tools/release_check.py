@@ -1,39 +1,40 @@
 #!/usr/bin/env python3
-"""Release consistency check: the website shows exactly the version in release.json, and (with --app-store) that
-version is the one publicly available in the Mac App Store.
+"""Release consistency check and deploy gate for Cliptika Direct.
 
-  python3 tools/release_check.py              every page (en/de/he) shows release.json's label and no other version
-  python3 tools/release_check.py --app-store  also asks Apple's public lookup API which version is live; fails when the
-                                              app is not live yet or the live major.minor differs from release.json
-  python3 tools/release_check.py --deploy     the gate the Pages workflow runs before every deploy; depends on
-                                              release.json "mode":
-                                                "coming-soon"  offline: no page (en/de/he) or script links to the App
-                                                               Store or says the app is available; every header CTA
-                                                               is the inert "Coming soon" one. No network needed.
-                                                "live"         the --app-store check (when "requireLiveMatch"), plus
-                                                               no "Coming soon" CTA left anywhere.
+  python3 tools/release_check.py            every page (all languages) shows release.json's version, the configuration
+                                            is valid, and the pages match the configured state (offline)
+  python3 tools/release_check.py --online   also requests the configured DMG and checkout URLs (direct mode only)
+  python3 tools/release_check.py --deploy   the gate the Pages workflow runs before every deploy; depends on
+                                            release.json "mode":
+                                              "coming-soon"  offline: no page or script links to a download, a checkout
+                                                             or the App Store, or claims the app is available; every
+                                                             header CTA is the inert "Coming soon" one.
+                                              "direct"       the download is marked available with a .dmg URL, every
+                                                             launch verification in direct.verified is true, every page
+                                                             offers the download, no "Coming soon" CTA or data-pending
+                                                             note is left, and (--online, implied) the DMG and checkout
+                                                             URLs answer.
 
-So a website that claims availability before the app is public cannot be published, and a live site cannot keep saying
-"Coming soon". No personal data is sent: only the public bundle identifier and storefront.
+So a website that offers a download before the owner publishes the release cannot be deployed, and a launched site
+cannot keep saying "Coming soon". No personal data is sent: only requests to the two URLs in release.json.
 """
 import json
 import re
 import sys
-import urllib.parse
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import distribution as dist  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
-REL = json.loads((ROOT / 'release.json').read_text())
+REL = dist.load()
 CFG = json.loads((ROOT / 'i18n' / 'languages.json').read_text())
 label = REL['label']
-mode = REL.get('mode', 'live')
-problems = []
-if mode not in ('coming-soon', 'live'):
-    problems.append(f'release.json: mode must be "coming-soon" or "live", not {mode!r}')
-
-if not REL['version'].startswith(label + '.') and REL['version'] != label:
-    problems.append(f"release.json: version {REL['version']} does not start with label {label}")
+mode = REL.get('mode')
+st = dist.state(REL)
+deploy = '--deploy' in sys.argv
+problems = list(dist.validate(REL))
 
 for lang in CFG['languages']:
     for page in CFG['pages']:
@@ -48,12 +49,15 @@ for lang in CFG['languages']:
             if m.group(1) != label:
                 problems.append(f'{path.relative_to(ROOT)}: "{m.group(0)}" does not match release.json ({label})')
 
-# Phrases that announce availability. Kept to unambiguous claims; "Coming soon to the Mac App Store" is allowed.
+# Phrases that announce availability. Kept to unambiguous claims.
 AVAILABLE = re.compile(r'(?i)download on the mac app store|available (?:now|on the mac app store|in the mac app store)|'
                        r'disponible (?:ya|ahora)|desc[aá]rga(?:lo|la) ahora|уже доступн[ао]|скачать сейчас|'
                        r'download (?:now|cliptika)|get (?:it|cliptika) (?:now|on)|buy now|jetzt (?:verfügbar|laden|herunterladen)|'
                        r'(?:im|aus dem) mac app store laden|זמינה? עכשיו|הורידו עכשיו|להורדה ב')
 STORE_LINK = re.compile(r'(?:apps|itunes)\.apple\.com|macappstore:', re.I)
+STORE_TEXT = re.compile(r'(?i)mac app store|app store\b|storekit')
+DOWNLOAD_LINK = re.compile(r'href="[^"]+\.dmg"|data-umami-event="download_click"', re.I)
+CHECKOUT_LINK = re.compile(r'href="https://[^"]*polar\.sh[^"]*"|data-umami-event="buy_click"', re.I)
 
 
 def page_sources():
@@ -67,46 +71,66 @@ def page_sources():
             yield p, p.read_text()
 
 
-if mode == 'coming-soon':
-    for path, src in page_sources():
-        rel = path.relative_to(ROOT)
-        if STORE_LINK.search(src):
-            problems.append(f'{rel}: links to the App Store while release.json mode is coming-soon')
-        text = re.sub(r'<!--.*?-->', '', src, flags=re.S)
-        for m in AVAILABLE.finditer(text):
-            problems.append(f'{rel}: "{m.group(0)}" claims availability while release.json mode is coming-soon')
-        if path.suffix == '.html':
-            ctas = re.findall(r'<(?:a|span)\b[^>]*class="download\b[^"]*"', src)
-            if not ctas:
-                problems.append(f'{rel}: no header CTA found')
-            for c in ctas:
-                if 'is-soon' not in c or c.startswith('<a'):
-                    problems.append(f'{rel}: header CTA is not the inert "Coming soon" one: {c[:80]}')
-elif '--deploy' in sys.argv:
-    for path, src in page_sources():
-        if 'is-soon' in src:
-            problems.append(f'{path.relative_to(ROOT)}: still shows a "Coming soon" CTA while release.json mode is live')
+def header_ctas(src):
+    head = src.split('<main', 1)[0]
+    return re.findall(r'<(?:a|span)\b[^>]*class="download\b[^"]*"[^>]*>', head)
 
-if '--app-store' in sys.argv or ('--deploy' in sys.argv and mode == 'live' and REL['appStore'].get('requireLiveMatch')):
-    store = REL['appStore']
-    q = urllib.parse.urlencode({'bundleId': store['bundleId'], 'country': store.get('country', 'us'), 'entity': 'macSoftware'})
-    try:
-        with urllib.request.urlopen(f'https://itunes.apple.com/lookup?{q}', timeout=20) as r:
-            data = json.load(r)
-    except Exception as e:  # network failure must not let an unverified site deploy
-        problems.append(f'App Store lookup failed: {e}')
-        data = None
-    if data is not None:
-        results = data.get('results') or []
-        if not results:
-            problems.append(f"App Store: {store['bundleId']} is not publicly available yet; the site announces {label}")
-        else:
-            live = results[0].get('version', '')
-            print(f'App Store live version: {live}')
-            if not (live == label or live.startswith(label + '.')):
-                problems.append(f'App Store has {live}; the site announces {label} (update release.json and What\'s New)')
+
+for path, src in page_sources():
+    rel = path.relative_to(ROOT)
+    text = re.sub(r'<!--.*?-->', '', src, flags=re.S)
+    if REL.get('appStore', {}).get('paused', True):
+        if STORE_LINK.search(src):
+            problems.append(f'{rel}: links to the App Store while the App Store Edition is paused')
+        for m in STORE_TEXT.finditer(re.sub(r'<script type="application/ld\+json">.*?</script>', '', text, flags=re.S)):
+            problems.append(f'{rel}: mentions "{m.group(0)}" while the App Store Edition is paused')
+            break
+    if st['download'] == 'soon':
+        if DOWNLOAD_LINK.search(src):
+            problems.append(f'{rel}: offers a download while the download is not live (release.json)')
+        for m in AVAILABLE.finditer(text):
+            problems.append(f'{rel}: "{m.group(0)}" claims availability while the download is not live')
+    if st['checkout'] != 'live' and CHECKOUT_LINK.search(src):
+        problems.append(f'{rel}: links to checkout while checkout is not live (release.json)')
+    if path.suffix == '.html':
+        ctas = header_ctas(src)
+        if not ctas:
+            problems.append(f'{rel}: no header CTA found')
+        for c in ctas:
+            soon = 'is-soon' in c and c.startswith('<span')
+            if st['download'] == 'soon' and not soon:
+                problems.append(f'{rel}: header CTA is not the inert "Coming soon" one: {c[:80]}')
+            if st['download'] == 'live' and (soon or 'download_click' not in c):
+                problems.append(f'{rel}: header CTA is not the download link: {c[:80]}')
+        if st['download'] == 'live' and 'is-soon' in src:
+            problems.append(f'{rel}: still shows a "Coming soon" CTA while the download is live')
+
+if mode == 'direct':
+    d = REL['direct']
+    if st['download'] != 'live':
+        problems.append('release.json: mode is direct but the download is not available with a URL')
+    for k, v in d.get('verified', {}).items():
+        if not k.startswith('_') and v is not True:
+            problems.append(f'release.json: direct.verified.{k} must be true before launch')
+    for lang in CFG['languages']:
+        for page in CFG['pages']:
+            src = (ROOT / lang['path'] / page).read_text()
+            if 'data-pending' in src:
+                problems.append(f'{lang["path"]}{page}: still has a data-pending note (unverified copy) in direct mode')
+
+if mode == 'direct' and ('--online' in sys.argv or deploy):
+    d = REL['direct']
+    urls = [d['download'].get('url')] + ([d['checkout']['url']] if st['checkout'] == 'live' else [])
+    for url in filter(None, urls):
+        try:
+            req = urllib.request.Request(url, method='HEAD', headers={'User-Agent': 'cliptika-site-release-check'})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                print(f'{r.status} {url}')
+        except Exception as e:  # an unverified link must not deploy
+            problems.append(f'{url} did not answer: {e}')
 
 for p in problems:
     print('FAIL', p)
-print(f'PASS release check (mode: {mode})' if not problems else f'{len(problems)} problem(s)')
+print(f'PASS release check (mode: {mode}; download: {st["download"]}; checkout: {st["checkout"]})' if not problems
+      else f'{len(problems)} problem(s)')
 sys.exit(1 if problems else 0)

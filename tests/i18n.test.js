@@ -85,33 +85,37 @@ for (const lang of ['es', 'ru']) {
 ok('Spanish and Russian demo counts follow the page locale and filenames are unchanged', true);
 
 // 5. product claims (0.7.0): languages, requirement, Free/Pro limits, OCR honesty, no prices or invented store links
-const all = (l) => PAGES.map((p) => read(l.path + p)).join('\n');
+// release.json values (version, macOS, price, architectures) are rendered into <span data-…> by the build: read through them
+const unspan = (h) => h.replace(/<span data-(?:release|version|macos|price|arch)>([^<]*)<\/span>/g, '$1');
+const all = (l) => unspan(PAGES.map((p) => read(l.path + p)).join('\n'));
+const relCfg = JSON.parse(read('release.json'));
 const [en, de, he] = LANGS.map(all);
 ok('no page still says the app is only "English and Hebrew"', !/English and Hebrew(?! ·)/.test(en.replace(/Hebrew and English/g, '')) && !/English and Hebrew</.test(en));
 ok('interface languages named: all five (0.8: English, Hebrew, German, Spanish, Russian)', /English, Hebrew, German, Spanish and Russian/.test(en) && /Deutsch, Englisch, Hebräisch, Spanisch und Russisch/.test(de) && /עברית, אנגלית, גרמנית, ספרדית ורוסית/.test(he)
    && !/English, German and Hebrew/.test(en));
 ok('macOS 15.2 or later stated in every language (D-68; no 14.6)', /macOS 15\.2 or later/.test(en) && /macOS 15\.2 oder neuer/.test(de) && /Ab macOS 15\.2/.test(de) && /macOS 15\.2 ומעלה/.test(he.replace(/[\u200e\u200f\u2060]/g, '')) && !/macOS 14\.6/.test(en + de + he));
 ok('no app requirement line still says macOS 15 without .2 (D-68)', !/For macOS 15 or later|macOS 15 or later · Apple/.test(en) && !/Ab macOS 15 ·|macOS 15 oder neuer/.test(de) && !/macOS 15 ומעלה/.test(he.replace(/[\u200e\u200f\u2060]/g, '')));
-ok('Apple silicon and Intel on the support page', [read('support.html'), read('de/support.html'), read('he/support.html')].every((s) => /Apple [Ss]ilicon/.test(s) && /Intel/.test(s)));
+ok('Apple silicon (and Intel, when release.json ships universal) on the support page', [read('support.html'), read('de/support.html'), read('he/support.html')].every((s) => /Apple [Ss]ilicon/.test(s) && (/Intel/.test(s) === relCfg.direct.architectures.includes('x86_64'))));
 ok('Extract Text: Hebrew is not claimed (support says it is not recognized, in every language)',
   /not Hebrew text/.test(read('support.html')) && /keinen hebräischen Text/.test(read('de/support.html')) && /אבל לא עברית/.test(read('he/support.html')));
 ok('Capture Stack 3 Free / 10 Pro in every language', /up to 3 images/.test(en) && /bis zu 3 Bilder/.test(de) && /עד 3 תמונות/.test(he) && /Up to 10/.test(en) && /Bis zu 10/.test(de) && /עד 10/.test(he));
 ok('Organize Folder 3 free runs and 3 Free templates in every language', /3 organizing runs/.test(en) && /3 Aufräumdurchläufe/.test(de) && /3 סידורים/.test(he) && /3 Text Templates/.test(en) && /3 Textvorlagen/.test(de) && /3 תבניות טקסט/.test(he));
 ok('one-time Lifetime purchase, no subscription, in every language', /no subscription/.test(en) && /kein Abo/.test(de) && /בלי מנוי/.test(he));
-ok('no prices and no App Store links invented', !/[$€₪]\s?\d|\d\s?[$€₪]|apps\.apple\.com|itunes\.apple\.com/.test(en + de + he));
+const priced = relCfg.direct.checkout.priceConfirmed ? (en + de + he).split('$' + relCfg.direct.checkout.price).join('') : en + de + he;
+ok('no prices except the confirmed one in release.json, and no App Store links', !/[$€₪]\s?\d|\d\s?[$€₪]|apps\.apple\.com|itunes\.apple\.com/.test(priced));
 
 // 6. analytics loader unchanged and present on every page; deploy includes the localized site
 for (const l of LANGS) for (const p of PAGES) {
   const h = read(l.path + p), up = l.path ? '../' : '';
   assert.ok(h.includes(`src="${up}analytics-config.js"`) && h.includes(`src="${up}analytics.js"`), `${l.code}/${p} analytics loader`);
 }
-ok('analytics loader (unchanged) on every page; no new tracking', !/umami/i.test(read('i18n.js')) && !/data-umami/.test(de + he));
+ok('analytics loader (unchanged) on every page; no new tracking', !/umami/i.test(read('i18n.js')) && !/data-umami-event="(?!download_click"|buy_click")/.test(de + he));
 const yml = read('.github/workflows/pages.yml');
 ok('deploy copies the localized folders, catalogs and runtime', ['i18n.js', 'i18n.css', ...LANGS.filter(l => l.path).flatMap(l => [l.code, `i18n/${l.code}.js`])].every((f) => yml.includes(f)));
 let rel = ''; try { rel = execFileSync('python3', [path.join(root, 'tools/release_check.py')], { encoding: 'utf8' }); } catch (e) { rel = e.stdout; }
 ok('every page in every language shows release.json\'s version (no stray version numbers)', /PASS release check/.test(rel));
 ok('deploy runs the release gate before assembling the site', /release_check\.py --deploy/.test(yml) && yml.indexOf('release_check.py --deploy') < yml.indexOf('Assemble the public site'));
 const gate = read('tools/release_check.py');
-ok('live mode still requires the App Store live version; coming-soon mode forbids App Store links and availability claims',
-  /'--deploy' in sys\.argv and mode == 'live' and REL\['appStore'\]\.get\('requireLiveMatch'\)/.test(gate) && /STORE_LINK/.test(gate) && /AVAILABLE/.test(gate));
+ok('direct mode requires a verified DMG (and checkout when offered); coming-soon forbids download, checkout and App Store links and availability claims',
+  /mode == 'direct'/.test(gate) && /direct\.verified/.test(gate) && /data-pending/.test(gate) && /STORE_LINK/.test(gate) && /AVAILABLE/.test(gate) && /DOWNLOAD_LINK/.test(gate) && /CHECKOUT_LINK/.test(gate));
 console.log(`=== localization: ${n} checks passed ===`);

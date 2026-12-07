@@ -52,7 +52,8 @@
     "quick-visuals.html",
     "whats-new.html",
     "privacy.html",
-    "support.html"
+    "support.html",
+    "download.html"
   ],
   "scripts": [
     "script.js",
