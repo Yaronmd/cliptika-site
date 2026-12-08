@@ -31,7 +31,7 @@
   }).join('');
   const s = p.stats, staysTotal = p.skipped.length;
   $('[data-org-stay]').textContent = L('{0} stay where they are: a folder, a hidden file, a download in progress', staysTotal);
-  $('[data-org-facts]').textContent = L('{0} files into {1} folders · Nothing replaced · Undo anytime', s.files, s.folders);
+  $('[data-org-facts]').textContent = L('{0} files into {1} folders · Nothing replaced · Undo available', s.files, s.folders);
   $('[data-org-ba-desc]').textContent = L('Before: {0} files loose in Downloads. After Organize Folder: {1}; {2} items stay where they are.',
     loose.length, p.groups.map((g) => `${FN(g.folder)} (${g.moves.length})`).join(', '), staysTotal);
 

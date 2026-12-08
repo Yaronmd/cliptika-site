@@ -150,9 +150,9 @@
   var strategy = 'type', step = 0, runsLeft = 3, organized = false, timers = [], mode = 'idle', started = false, offscreen = false;
   var SAY = [
     L('A typical Downloads folder: invoices, photos, screenshots and installers, all mixed together. In Finder, press ⌥A on the folder and choose Organize Folder….'),
-    L('Nothing moves yet. Pick how to sort and see where each file goes. A name that’s already taken gets a new one, so nothing is replaced.'),
+    L('No files have moved yet. Choose how to sort them and preview their destinations. If a name is already taken, the incoming file gets a new name, so nothing is replaced.'),
     L('One click moves every file into its folder. Files are only moved inside this folder, never replaced or deleted.'),
-    L('Changed your mind? Undo puts every file back exactly where it was.')
+    L('Changed your mind? Undo puts the files back where they were, without overwriting anything.')
   ];
   var CAL = { '01': L('January'), '02': L('February'), '03': L('March'), '04': L('April'), '05': L('May'), '06': L('June'), '07': L('July'), '08': L('August'), '09': L('September'), '10': L('October'), '11': L('November'), '12': L('December') };
   function folderLabel(path) { var p = path.split('/'); return p.length === 2 ? esc(p[0]) + ' <span class="og-sl">›</span> ' + esc(p[1]) + ' <span class="og-mo">' + CAL[p[1]] + '</span>' : esc(FN(path)); }
@@ -270,7 +270,7 @@
     if (step === 0) foot.innerHTML = '<span class="og-hint">' + L('<kbd>⌥A</kbd> on the folder → Organize Folder…') + '</span><span class="og-sp"></span><button type="button" class="og-btn og-def" data-org-go="1">' + L('Organize Folder…') + '</button>';
     if (step === 1 && proLimit) { foot.innerHTML = '<span class="og-hint">' + L('No free runs left · <span class="pro">Pro</span> organizes without limits') + '</span><span class="og-sp"></span><button type="button" class="og-btn og-def" data-org-reset-runs>' + L('Reset Demo') + '</button>'; $('[data-org-reset-runs]', foot).addEventListener('click', function () { resetBtn.click(); }); return; }
     if (step === 1) foot.innerHTML = '<span class="og-hint">' + L('Previews are free and unlimited.') + '</span><span class="og-sp"></span><button type="button" class="og-btn" data-org-go="0">' + L('Cancel') + '</button><button type="button" class="og-btn og-def" data-org-go="2">' + moveLabel(s) + '</button>';
-    if (step === 2) foot.innerHTML = '<span class="og-done"><b>' + L('Moved {0} files', s.files) + '</b> ' + L('Changed your mind? Undo puts every file back.') + '</span><span class="og-sp"></span><button type="button" class="og-btn og-def" data-org-go="3">' + L('Undo') + '</button>';
+    if (step === 2) foot.innerHTML = '<span class="og-done"><b>' + L('Moved {0} files', s.files) + '</b> ' + L('Changed your mind? Undo puts the files back.') + '</span><span class="og-sp"></span><button type="button" class="og-btn og-def" data-org-go="3">' + L('Undo') + '</button>';
     if (step === 3) foot.innerHTML = '<span class="og-done"><b>' + L('Moved {0} files back', s.files) + '</b> ' + L('The folder is back the way it was.') + '</span><span class="og-sp"></span><button type="button" class="og-btn" data-org-go="1">' + L('Preview Again') + '</button>';
     $$('[data-org-go]', foot).forEach(function (b) { b.addEventListener('click', function () { stopAuto(); started = true; go(+b.dataset.orgGo, true); }); });
   }

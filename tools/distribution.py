@@ -410,7 +410,7 @@ def render(name, placement, rel, st=None):
             if (d.get('download') or {}).get('sha256'):
                 out += '<p class="dl-sha">SHA-256: <code translate="no"><span data-sha></span></code></p>'
             if d.get('verified', {}).get('notarized'):
-                out += '<p class="dl-trust">Signed with an Apple Developer ID and notarized by Apple.</p>'
+                out += '<p class="dl-trust">Signed with a Developer ID certificate and notarized by Apple.</p>'
             return out + '</div>'
         return ('<div class="dl-main"><p class="dl-soon">Coming soon for Mac</p>'
                 '<p class="dl-meta">The download will appear here when Cliptika <span data-release></span> is released.</p></div>')
@@ -453,8 +453,8 @@ def render(name, placement, rel, st=None):
 def history(rel, hist, st):
     rows = public_releases(hist) if st['download'] == 'live' else []
     if not rows:
-        return ('<div class="rh-empty"><p class="dl-soon">Coming soon for Mac</p><p class="dl-meta">Every public version of '
-                'Cliptika will be listed here, starting with Cliptika <span data-release></span>.</p></div>')
+        return ('<div class="rh-empty"><p class="dl-soon">Coming soon for Mac</p><p class="dl-meta">Versions of Cliptika available '
+                'for download will be listed here, starting with Cliptika <span data-release></span>.</p></div>')
     out = []
     for i, r in enumerate(rows):
         latest = i == 0
@@ -470,9 +470,9 @@ def history(rel, hist, st):
             f'<p class="rh-dl">{_a(r["url"], ev, "release-history", "text-link", label + " →")}'
             f'<span class="rh-sha">SHA-256 <code translate="no">{r["sha256"]}</code></span></p></article>')
     if len(rows) > 1:
-        out.append('<p class="dl-note rh-warn">Installing an older version replaces the one you have. Cliptika keeps your '
-                   'history and settings, but data saved by a newer version may not appear in an older one, and Cliptika '
-                   'offers the latest version again when it checks for updates.</p>')
+        out.append('<p class="dl-note rh-warn">Installing an older version replaces the one you have. Your history and settings stay '
+                   'on your Mac, but an older version may not read data saved by a newer one, so back up your Mac first. '
+                   'Cliptika offers the latest version again when it checks for updates.</p>')
     return ''.join(out)
 
 

@@ -148,8 +148,8 @@ class DistributionTest(unittest.TestCase):
             self.assertEqual(audit.returncode, 0, audit.stdout + audit.stderr)
             cta = {'en': 'Download for Mac', 'de': 'Für den Mac laden', 'he': 'הורדה ל-⁠Mac', 'es': 'Descargar para Mac',
                    'ru': 'Скачать для Mac'}
-            buy = {'en': 'Get Lifetime Pro', 'de': 'Lifetime Pro kaufen', 'he': 'לרכישת Pro לכל החיים',
-                   'es': 'Obtener Pro de por vida', 'ru': 'Купить бессрочную Pro'}
+            buy = {'en': 'Get Lifetime Pro', 'de': 'Lifetime Pro kaufen', 'he': 'רכישת Pro לכל החיים',
+                   'es': 'Comprar Pro de por vida', 'ru': 'Купить бессрочную лицензию Pro'}
             for lang in LANGS:
                 for page in PAGES:
                     html = s.page(lang, page)

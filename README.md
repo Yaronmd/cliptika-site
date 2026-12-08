@@ -54,6 +54,7 @@ tracked link points to exactly the URL in `release.json`.
 
 Localization review: `python3 tools/l10n_export.py` exports every customer-facing string in all five languages to
 `WEBSITE_LOCALIZATION_REVIEW.xlsx` / `.csv` (from the generated site; verifies each translation is rendered). Not deployed.
+The independent review's corrections and verification flags are resolved in `L10N_REVIEW_RESOLUTION.md`.
 
 Preview the launched site locally without real URLs: `python3 tools/preview_launch.py` builds `_preview/launch/`
 (gitignored, placeholder `.invalid` URLs) → http://localhost:4880/_preview/launch/ with `python3 tools/serve-local.py 4880`.

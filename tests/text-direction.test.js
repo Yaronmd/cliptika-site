@@ -83,7 +83,7 @@ ok('preview = the real planner on the demo\'s own sample folder (no hand-drawn r
    && !/function plan\(/.test(ho) && /fileIcon: fileIcon, kindFolder: kindFolder, TINT: TINT/.test(read('organize.js')));
 const pl = org.plan(org.FILES, org.EXISTING, 'type');
 ok('what the preview shows is true: 12 files into 8 folders, Images already there, 3 stay, nothing replaced', pl.stats.files === 12 && pl.groups.length === 8 && pl.groups.find((g) => g.folder === 'Images').isNew === false
-   && pl.skipped.length === 3 && pl.moves.every((m) => !m.replaces) && /Nothing replaced · Undo anytime/.test(ho));
+   && pl.skipped.length === 3 && pl.moves.every((m) => !m.replaces) && /Nothing replaced · Undo available/.test(ho));
 ok('no duplicate demo: markup read from organize-folder.html, run by organize.js; same card, one close control', !/data-org-step/.test(index) && /doc\.querySelector\('\[data-org\]'\)/.test(ho)
    && /script\[src\^="organize\.js"\]/.test(ho) && /\.org-show>\.org-inline\{grid-column:1 \/ -1/.test(ocss) && /\.org-show \.org-card\{border:0/.test(ocss));
 ok('the button toggles open/close (label + aria-expanded), Escape closes, focus returns, no history entries; phones use the page', /label\.textContent = open \? 'Close the demo' : 'Try the interactive demo'/.test(ho)

@@ -243,6 +243,20 @@ Editorial review (all five languages, after the owner's Hebrew feedback):
   0 missing, 0 mismatches. Not deployed. The dormant demo-video player in `script.js` (no page uses it) has English-only
   labels; they are listed, marked "not shown".
 
+Independent localization review, resolved in one pass (`L10N_REVIEW_RESOLUTION.md`):
+- 160 proposed corrections, each matched by String ID, Key, language and current text: 119 applied (8 with a small
+  adjustment for markup, bidi marks or grammar), 16 rejected because they would rename quoted app commands (forwarded,
+  `APP_TEAM_REQUESTS.md` E3), 1 superseded, 20 LEGAL REVIEW kept pending, 4 signed release notes forwarded (E2).
+- 19 verification flags checked against the RC-D2 source. Inaccurate claims were rewritten in all five languages:
+  clipboard restore (not over a newer copy), Lens scope, Organize Folder (Undo covers the last run, never overwrites,
+  crash recovery), free limits and quota ("3 each", 20 Pins / 3 Collections), the Hebrew OCR limit, concealed vs
+  pattern-detected sensitive content, downgrade backup, Sparkle checks only if allowed, Developer ID wording, and Release
+  History "versions available for download".
+- **Owner review needed:** the privacy policy said "Nothing else is sent" to Polar. Activation also sends the Mac's name
+  and the Cliptika version, so the policy now lists them.
+- 43 site labels that quote app commands now use the app's own translations.
+- Russian social image regenerated (new tagline); the other four are unchanged.
+
 Remaining (owner accounts): Search Console / Bing verification and sitemap submission (`OWNER_SETUP.md` §5).
 
 ## 8. What's New from release metadata (review)

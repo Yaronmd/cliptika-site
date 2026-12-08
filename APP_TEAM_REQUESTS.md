@@ -24,6 +24,19 @@ last section.
 - **E1 Hebrew "לוח" alone.** About 88 Hebrew app strings call the clipboard "לוח" (e.g. "כל הלוח", "היסטוריית הלוח",
   "הגדרות ‹ לוח"). The website now always says "לוח ההעתקה", except where it quotes an exact app label. Suggest the app
   adopt "לוח ההעתקה" in 0.8.1 so the site's quoted labels can follow.
+- **E2 Signed 0.8.0 release notes (RH-0033 to RH-0036).** The reviewer proposes, for the next notes: de, use the formal
+  "Sie" form throughout ("Verwandeln Sie…", "Arbeiten Sie…"; RH-0033/34/35); he RH-0036 "רכישה אחת, עד שני מחשבי Mac,
+  ושימוש גם ללא חיבור לאינטרנט." The signed 0.8.0 notes stay as they are.
+- **E3 App labels the reviewer would rename.** The website keeps quoting the app's labels exactly, so these wait for the app:
+  - Trim: de "Kürzen" / "Zeilen kürzen", he "קיצוץ" / "קיצוץ שורות". The reviewer suggests de "Leerzeichen entfernen" and he
+    "הסרת רווחים", which describe whitespace trimming better.
+  - Recent Clipboard: de "Letzte Zwischenablage", es "Portapapeles reciente", ru "Недавнее в буфере обмена". The reviewer
+    suggests wording closer to "recent clipboard items".
+  - Export Latest…: he "ייצוא האחרונה…", de "Neuestes exportieren …", es "Exportar la más reciente…". The reviewer
+    suggests naming the object (the latest image).
+  - Stack (he): the app keeps the English "Stack". The reviewer suggests a Hebrew term.
+  See `L10N_REVIEW_RESOLUTION.md` → Rejected corrections for the exact proposals. When the app changes, the website
+  catalogs follow in the same release.
 
 ## The one open app decision: B1 (the in-app price)
 

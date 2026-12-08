@@ -239,7 +239,7 @@
   const DEV = [{ t: L('UUID'), s: 'number', out: '9F2C6B1E-4A7D-4E21-B8C3-5D0E7A1F3B92' }, { t: L('Unix Timestamp'), s: 'clock.arrow.circlepath', pro: true, out: '1794217260' }];
   // Lens actions that do not type text report what they did (website presentation), never a fake paste
   const LENS = [
-    { id: 'qi', tab: L('Quick Insert'), cap: L('Cursor in any text field, ⌥A, Date & Time. Formats follow your Mac’s language and region.'),
+    { id: 'qi', tab: L('Quick Insert'), cap: L('Cursor in a text field, ⌥A, Date & Time. Formats follow your Mac’s language and region.'),
       samples: [{ ctx: [L('Context'), L('Cursor in a Mail reply')], doc: { app: L('Signed contract — Mail'), before: L('Hi Dana,\n\nThe signed copy arrived on '), after: L('. I’ll file it today.') },
         rows: qiRoot(DT, RC, DEV), script: [['key'], ['exec'], ['exec']] }] },
     { id: 'recent', tab: L('Recent Clipboard'), cap: L('Your recent text clips, right at the cursor.'),
