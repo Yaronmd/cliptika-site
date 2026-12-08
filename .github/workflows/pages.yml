@@ -28,11 +28,17 @@ jobs:
           UMAMI_SCRIPT_URL: ${{ vars.UMAMI_SCRIPT_URL }}
         run: |
           mkdir _site
-          cp index.html privacy.html support.html download.html smart-paste.html lens.html capture-stack.html organize-folder.html quick-visuals.html whats-new.html style.css site.css showcase.css organize.css whats-new.css qv.css script.js site.js showcase.js organize.js whats-new.js home-organize.js qv.js i18n.js i18n.css analytics.js analytics-config.js favicon.png robots.txt sitemap.xml .nojekyll _site/
+          cp index.html privacy.html support.html download.html releases.html smart-paste.html lens.html capture-stack.html organize-folder.html quick-visuals.html whats-new.html style.css site.css showcase.css organize.css whats-new.css qv.css script.js site.js showcase.js organize.js whats-new.js home-organize.js qv.js i18n.js i18n.css analytics.js analytics-config.js favicon.png robots.txt sitemap.xml .nojekyll _site/
           python3 -c 'import json, os, pathlib, re; w=os.environ.get("UMAMI_WEBSITE_ID", ""); u=os.environ.get("UMAMI_SCRIPT_URL", ""); assert not w or re.fullmatch(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", w), "Invalid Umami website ID"; assert not u or u.startswith("https://"), "Invalid tracker URL"; pathlib.Path("_site/analytics-config.js").write_text("window.CLIPTIKA_ANALYTICS = " + json.dumps({"websiteId": w, "scriptUrl": u}) + ";")'
           rsync -a --exclude '*.md' assets/ _site/assets/
           mkdir -p _site/i18n && cp i18n/de.js i18n/he.js i18n/es.js i18n/ru.js _site/i18n/
           cp -R de he es ru _site/
+          # Sparkle feed + signed release notes: only once launched (release.json mode "direct"), byte-for-byte, never
+          # rewritten (their EdDSA signatures cover these bytes). Before launch the site has no feed at all.
+          if [ "$(python3 -c 'import json; print(json.load(open("release.json"))["mode"])')" = direct ]; then
+            mkdir -p _site/updates && cp updates/appcast.xml updates/*.html _site/updates/
+            cmp updates/appcast.xml _site/updates/appcast.xml
+          fi
           for f in _site/de/*.html _site/he/*.html _site/es/*.html _site/ru/*.html; do test -s "$f"; done
           test -f _site/assets/og/cliptika-og-positioning.png
           for f in _site/*.html; do grep -q "dist:header" "$f" || { echo "missing header CTA block: $f"; exit 1; }; done

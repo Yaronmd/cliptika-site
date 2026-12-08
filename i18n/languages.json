@@ -53,7 +53,8 @@
     "whats-new.html",
     "privacy.html",
     "support.html",
-    "download.html"
+    "download.html",
+    "releases.html"
   ],
   "scripts": [
     "script.js",

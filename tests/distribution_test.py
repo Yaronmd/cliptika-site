@@ -24,7 +24,8 @@ PAGES = json.loads((ROOT / 'i18n' / 'languages.json').read_text())['pages']
 DMG = 'https://github.com/example-owner/example-releases/releases/download/v0.8.0/Cliptika-0.8.0.dmg'
 CHECKOUT = 'https://buy.polar.sh/polar_cl_EXAMPLE'
 NOTES = 'https://github.com/example-owner/example-releases/releases/tag/v0.8.0'
-IGNORE = shutil.ignore_patterns('.git', 'marketing', 'qa', 'node_modules', '*.png', '*.jpg', '*.mp4', 'assets')
+IGNORE = shutil.ignore_patterns('.git', 'marketing', 'qa', 'node_modules', '_preview', '*.png', '*.jpg', '*.mp4', 'assets')
+STAGE = ROOT / 'tests' / 'fixtures' / 'release-stage'   # synthetic app release stage; its DMG URL is DMG above
 
 
 def launched(rel, checkout=True):
@@ -42,11 +43,25 @@ def launched(rel, checkout=True):
 class Site:
     """A temporary copy of the website built with a given release.json."""
 
-    def __init__(self, rel, strip_pending=False):
+    def __init__(self, rel, strip_pending=False, stage=None, history=None):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name) / 'site'
         shutil.copytree(ROOT, self.root, ignore=IGNORE)
+        if stage is not None or rel.get('mode') == 'direct':   # as the owner would: import the app's stage first
+            self.imported = self.run('tools/release_import.py', '--stage', str(stage or STAGE), '--public')
+            assert self.imported.returncode == 0, self.imported.stdout + self.imported.stderr
+            rel = json.loads(json.dumps(rel))
+            if not rel['direct']['download'].get('sha256'):
+                rel['direct']['download']['sha256'] = json.loads((self.root / 'release.json').read_text())['direct']['download']['sha256']
         (self.root / 'release.json').write_text(json.dumps(rel, indent=2))
+        if history:   # extra releases.json rows (and their notes), e.g. earlier or withdrawn versions
+            h = json.loads((self.root / 'releases.json').read_text())
+            for row in history:
+                h['releases'].append(row)
+                stem = row['url'].rsplit('/', 1)[-1][:-4]
+                for code in ('', '.de', '.he', '.es', '.ru'):
+                    (self.root / 'updates' / f'{stem}{code}.html').write_text(f'<h2>x</h2><ul><li>Notes {row["version"]}{code}</li></ul>')
+            (self.root / 'releases.json').write_text(json.dumps(h, indent=2))
         if strip_pending:   # what the owner does once the license steps and privacy text are verified
             for p in PAGES:
                 f = self.root / p
@@ -73,9 +88,14 @@ class DistributionTest(unittest.TestCase):
         self.assertEqual(self.rel['mode'], 'coming-soon', 'launch is the owner\'s switch, not a default')
         self.assertEqual(dist.state(self.rel), {'download': 'soon', 'checkout': 'none'})
         self.assertFalse(self.rel['direct']['download']['available'] or self.rel['direct']['checkout']['available'])
-        self.assertEqual(self.rel['direct']['download']['url'], '', 'no invented download URL')
-        self.assertEqual(self.rel['direct']['checkout']['url'], '', 'no invented checkout URL')
-        self.assertEqual(self.rel['direct']['checkout']['price'], '14.99')
+        self.assertEqual(self.rel['direct']['download']['url'], '', 'the DMG URL comes from the app\'s release stage at import')
+        co = self.rel['direct']['checkout']
+        self.assertRegex(co['url'], r'^https://buy\.polar\.sh/polar_cl_[A-Za-z0-9]+$', 'the handoff\'s public checkout link, inert until launch')
+        self.assertEqual(co['portalUrl'], 'https://polar.sh/ybmg-studio/portal')
+        self.assertFalse(co['priceConfirmed'], 'the owner confirms the price')
+        self.assertEqual(co['price'], '14.99')
+        self.assertEqual(dist.public_releases(dist.load_history()), [], 'no public version before launch')
+        self.assertFalse((ROOT / 'updates' / 'appcast.xml').exists(), 'no Sparkle feed in the repository before the release')
 
     def test_repository_pages_match_config(self):
         for script in ('tools/release_check.py', 'tests/check_analytics.py'):
@@ -203,6 +223,103 @@ class DistributionTest(unittest.TestCase):
             self.assertNotEqual(s.run('tools/release_check.py').returncode, 0)
         finally:
             s.close()
+
+    def test_release_history_newest_first_withdrawn_hidden_localized(self):
+        older = {'version': '0.7.9', 'status': 'public', 'date': '2026-11-02', 'minimumMacOS': '15.0', 'build': 1,
+                 'architectures': ['arm64'], 'sha256': 'a' * 64, 'bytes': 10,
+                 'url': 'https://github.com/example-owner/example-releases/releases/download/v0.7.9/Cliptika-0.7.9.dmg'}
+        bad = dict(older, version='0.7.5', status='withdrawn', url=older['url'].replace('0.7.9', '0.7.5'))
+        s = Site(launched(self.rel), strip_pending=True, history=[older, bad])
+        try:
+            self.assertEqual(s.build.returncode, 0, s.build.stdout)
+            self.assertEqual(s.run('tools/release_check.py').returncode, 0, s.run('tools/release_check.py').stdout)
+            audit = s.run('tests/check_analytics.py', str(s.root))
+            self.assertEqual(audit.returncode, 0, audit.stdout + audit.stderr)
+            en = s.page(LANGS[0], 'releases.html')
+            self.assertLess(en.index('id="v0-8-0"'), en.index('id="v0-7-9"'), 'newest first')
+            self.assertNotIn('0.7.5', en, 'a withdrawn version is suppressed')
+            self.assertIn(f'href="{DMG}" data-umami-event="download_click" data-umami-event-placement="release-history"', en)
+            self.assertIn(f'href="{older["url"]}" data-umami-event="download_previous_click" data-umami-event-placement="release-history"', en)
+            self.assertIn('<span class="rh-badge">Latest</span>', en)
+            self.assertIn('December 15, 2026', en)
+            self.assertIn('Installing an older version', en, 'downgrade warning with more than one version')
+            self.assertIn('<b>Test fixture:</b>', en)
+            self.assertNotIn('<script>alert', en, 'release notes are sanitized')
+            self.assertNotIn('onclick', en)
+            self.assertNotIn('Cliptika 0.8</h2>', en, 'the notes title is dropped (the row has its own heading)')
+            self.assertIn('macOS <bdi translate="no">15.0</bdi> or later', en)
+            de, he = s.page(LANGS[1], 'releases.html'), s.page(LANGS[2], 'releases.html')
+            self.assertIn('15. Dezember 2026', de)
+            self.assertIn('Testdaten', de)
+            self.assertIn('15 בדצמבר 2026', he)
+            self.assertIn('נתוני בדיקה', he)
+            self.assertIn('dir="rtl"', he)
+            self.assertIn('href="releases.html">Alle Versionen →</a>', s.page(LANGS[1], 'download.html'))
+            dl = s.page(LANGS[0], 'download.html')
+            self.assertIn('<span data-sha>' + '0' * 63 + '1</span>', dl, 'the download page shows the SHA-256')
+            self.assertIn('href="releases.html">All versions →</a>', dl)
+        finally:
+            s.close()
+
+    def test_coming_soon_never_lists_a_version(self):
+        s = Site(self.rel, stage=STAGE)   # imported and even marked public, but the site is not launched
+        try:
+            self.assertEqual(s.build.returncode, 0, s.build.stdout)
+            self.assertEqual(s.run('tools/release_check.py').returncode, 0)
+            for lang in LANGS:
+                html = s.page(lang, 'releases.html')
+                self.assertIn('class="rh-empty"', html)
+                self.assertNotIn(DMG, html)
+                self.assertNotIn('rh-item', html)
+        finally:
+            s.close()
+
+    def test_import_checks_the_stage(self):
+        s = Site(self.rel)
+        try:
+            def stage_with(mutate):
+                d = Path(s.tmp.name) / 'stage'
+                shutil.rmtree(d, ignore_errors=True)
+                shutil.copytree(STAGE, d)
+                mutate(d)
+                return s.run('tools/release_import.py', '--stage', str(d))
+            r = stage_with(lambda d: (d / 'updates' / 'appcast.xml').write_text((d / 'updates' / 'appcast.xml').read_text().replace('length="1234567"', 'length="1"')))
+            self.assertIn('does not offer the same DMG', r.stdout + r.stderr)
+            r = stage_with(lambda d: (d / 'updates' / 'Cliptika-0.8.0.ru.html').unlink())
+            self.assertIn('missing localized release notes', r.stdout + r.stderr)
+            r = stage_with(lambda d: None)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual((s.root / 'updates' / 'appcast.xml').read_bytes(), (STAGE / 'updates' / 'appcast.xml').read_bytes(), 'byte-for-byte')
+            row = json.loads((s.root / 'releases.json').read_text())['releases'][0]
+            self.assertEqual((row['version'], row['status'], row['date']), ('0.8.0', 'pending', '2026-12-15'))
+            rel = json.loads((s.root / 'release.json').read_text())
+            self.assertEqual((rel['mode'], rel['direct']['download']['url'], rel['direct']['download']['available']), ('coming-soon', DMG, False),
+                             'import points release.json at the DMG but never launches')
+            self.assertEqual(s.run('tools/release_import.py', '--set-status', '0.8.0', 'public').returncode, 0)
+            def resigned(d):
+                w = json.loads((d / 'website-release.json').read_text()); w['sha256'] = 'b' * 64
+                (d / 'website-release.json').write_text(json.dumps(w))
+            r = stage_with(resigned)
+            self.assertIn('never replace a published release', r.stdout + r.stderr)
+        finally:
+            s.close()
+
+    def test_launch_gate_needs_the_feed_and_the_history(self):
+        s = Site(launched(self.rel), strip_pending=True)
+        try:
+            (s.root / 'updates' / 'appcast.xml').unlink()
+            self.assertIn('updates/appcast.xml is missing', s.run('tools/release_check.py').stdout)
+            h = json.loads((s.root / 'releases.json').read_text())
+            h['releases'][0]['status'] = 'withdrawn'
+            (s.root / 'releases.json').write_text(json.dumps(h))
+            self.assertIn('no public release while the download is live', s.run('tools/release_check.py').stdout)
+        finally:
+            s.close()
+        rel = launched(self.rel)
+        problems = ' '.join(dist.validate_history(rel, {'releases': [dict(dist.SAMPLE_ROW, version='0.9.0', url=DMG.replace('0.8.0', '0.9.0'))]}))
+        self.assertIn("is not release.json's version", problems)
+        problems = ' '.join(dist.validate_history(rel, {'releases': [dict(dist.SAMPLE_ROW, url='https://example.com/x.dmg')]}))
+        self.assertIn('url must be the https GitHub release asset', problems)
 
     def test_every_state_is_translated(self):
         """A switch to any state must never meet a missing translation (the build checks every variant)."""

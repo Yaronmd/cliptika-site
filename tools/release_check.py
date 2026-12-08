@@ -34,7 +34,8 @@ label = REL['label']
 mode = REL.get('mode')
 st = dist.state(REL)
 deploy = '--deploy' in sys.argv
-problems = list(dist.validate(REL))
+HIST = dist.load_history()
+problems = list(dist.validate(REL)) + dist.validate_history(REL, HIST)
 
 for lang in CFG['languages']:
     for page in CFG['pages']:
@@ -117,6 +118,25 @@ if mode == 'direct':
             src = (ROOT / lang['path'] / page).read_text()
             if 'data-pending' in src:
                 problems.append(f'{lang["path"]}{page}: still has a data-pending note (unverified copy) in direct mode')
+
+if mode == 'direct':
+    # The signed Sparkle feed and notes ship in the same deploy as the download (app handoff §4), copied byte-for-byte.
+    appcast = ROOT / 'updates' / 'appcast.xml'
+    if not appcast.exists():
+        problems.append('updates/appcast.xml is missing: import the release stage with tools/release_import.py')
+    else:
+        feed = appcast.read_text()
+        if f'<sparkle:shortVersionString>{REL["version"]}</sparkle:shortVersionString>' not in feed:
+            problems.append(f'updates/appcast.xml does not offer {REL["version"]}')
+        if f'url="{REL["direct"]["download"].get("url")}"' not in feed:
+            problems.append('updates/appcast.xml offers a different DMG URL than release.json')
+    for r in dist.public_releases(HIST):
+        for lang in CFG['languages']:
+            f = ROOT / 'updates' / (dist.notes_stem(r) + ('' if lang['code'] == 'en' else '.' + lang['code']) + '.html')
+            if not f.exists():
+                problems.append(f'{f.relative_to(ROOT)} is missing (release notes for {r["version"]})')
+elif (ROOT / 'updates').exists() and deploy:
+    print('NOTE updates/ exists but mode is coming-soon: the workflow does not deploy it (no feed before launch)')
 
 if mode == 'direct' and ('--online' in sys.argv or deploy):
     d = REL['direct']

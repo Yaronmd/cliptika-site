@@ -12,6 +12,14 @@ from here, in every language, before translating.
     <span data-release></span>  release label (0.8)       <span data-version></span>  full version (0.8.0)
     <span data-macos></span>    minimum macOS (15.2)       <span data-price></span>    price ($14.99)
     <span data-arch></span>     "Apple silicon and Intel" or "Apple silicon", translated
+    <span data-sha></span>      SHA-256 of the current DMG (direct.download.sha256)
+
+Release History (releases.json, one entry per version the app pipeline staged; see tools/release_import.py)
+  status "pending"    imported from the app's release stage, not public yet: never shown
+         "public"     shown on releases.html, newest first; the newest public entry must be release.json's version
+         "withdrawn"  suppressed everywhere (unsafe, broken or incompatible); its notes and DMG stay where they are
+  Per row, filled per language after translation: <time datetime="…" data-date> (localized date) and
+  <div data-notes="Cliptika-X.Y.Z"> (the app's signed release notes, updates/Cliptika-X.Y.Z[.lang].html, sanitized).
 
 States
   download  "soon" until mode is "direct" AND direct.download.available AND a URL is set; then "live".
@@ -27,15 +35,44 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 MODES = ('coming-soon', 'direct')
-EVENTS = {'download': 'download_click', 'checkout': 'buy_click'}
-PLACEMENTS = {'navigation', 'hero', 'cta', 'pricing', 'download-page', 'support'}
+EVENTS = {'download': 'download_click', 'checkout': 'buy_click', 'previous': 'download_previous_click'}
+PLACEMENTS = {'navigation', 'hero', 'cta', 'pricing', 'download-page', 'support', 'release-history'}
 ARCH_TEXT = {('arm64', 'x86_64'): 'Apple silicon and Intel', ('arm64',): 'Apple silicon'}
-VALUE_SPAN = re.compile(r'(<span data-(release|version|macos|price|arch)>)[^<]*(</span>)')
+VALUE_SPAN = re.compile(r'(<span data-(release|version|macos|price|arch|sha)>)[^<]*(</span>)')
 BLOCK = re.compile(r'<!-- dist:([a-z0-9-]+)(?: ([a-z-]+))? -->.*?<!-- /dist:\1 -->', re.S)
+
+
+STATUSES = ('pending', 'public', 'withdrawn')
+MONTHS = ('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November',
+          'December')
+DATE_KEYS = tuple(f'{m} {{day}}, {{year}}' for m in MONTHS)   # catalog keys: each language's full date pattern per month
+NOTE_TAGS = {'ul', 'ol', 'li', 'p', 'b', 'strong', 'i', 'em', 'code', 'br'}
 
 
 def load(path=None):
     return json.loads(Path(path or ROOT / 'release.json').read_text())
+
+
+def load_history(root=None):
+    p = Path(root or ROOT) / 'releases.json'
+    return json.loads(p.read_text()) if p.exists() else {'releases': []}
+
+
+def vkey(v):
+    return tuple(int(x) for x in str(v).split('.'))
+
+
+def public_releases(hist):
+    return sorted((r for r in hist.get('releases', []) if r.get('status') == 'public'), key=lambda r: vkey(r['version']),
+                  reverse=True)
+
+
+def notes_stem(entry):
+    return urlparse(entry.get('url', '')).path.rsplit('/', 1)[-1][:-4]
+
+
+def anchor(version):
+    return 'v' + str(version).replace('.', '-')
 
 
 def _direct(rel):
@@ -86,7 +123,8 @@ def validate(rel):
     dl, co = d.get('download') or {}, d.get('checkout') or {}
     for label, url, need in (('direct.download.url', dl.get('url'), dl.get('available')),
                              ('direct.download.releaseNotesUrl', dl.get('releaseNotesUrl'), False),
-                             ('direct.checkout.url', co.get('url'), co.get('available'))):
+                             ('direct.checkout.url', co.get('url'), co.get('available')),
+                             ('direct.checkout.portalUrl', co.get('portalUrl'), co.get('available'))):
         if need and not url:
             p.append(f'release.json: {label} is required when it is marked available')
         if url:
@@ -99,8 +137,11 @@ def validate(rel):
         p.append('release.json: direct.download.url must point to the .dmg file itself')
     if co.get('url') and not (urlparse(co['url']).hostname or '').endswith('polar.sh'):
         p.append('release.json: direct.checkout.url must be a Polar-hosted checkout link (polar.sh)')
-    if co.get('url') and re.search(r'(?i)(?:polar_(?:oat|pat|at)_|secret|token=|api[_-]?key)', co['url']):
-        p.append('release.json: direct.checkout.url looks like it contains a credential; use the public checkout link only')
+    for k in ('url', 'portalUrl'):
+        if co.get(k) and re.search(r'(?i)(?:polar_(?:oat|pat|at)_|secret|token=|api[_-]?key)', co[k]):
+            p.append(f'release.json: direct.checkout.{k} looks like it contains a credential; use the public link only')
+    if co.get('portalUrl') and not (urlparse(co['portalUrl']).hostname or '').endswith('polar.sh'):
+        p.append('release.json: direct.checkout.portalUrl must be the Polar customer portal (polar.sh)')
     if not re.fullmatch(r'\d+(?:\.\d{2})?', str(co.get('price', ''))):
         p.append(f"release.json: direct.checkout.price {co.get('price')!r} must look like 14.99")
     if not re.fullmatch(r'[A-Z]{3}', str(co.get('currency', ''))):
@@ -110,6 +151,78 @@ def validate(rel):
     if co.get('available') and not dl.get('available'):
         p.append('release.json: checkout cannot be available before the download is (Pro unlocks the free app)')
     return p
+
+
+def validate_history(rel, hist, root=None):
+    """Problems with releases.json and its agreement with release.json (both modes)."""
+    p, seen = [], set()
+    for i, r in enumerate(hist.get('releases', [])):
+        v = str(r.get('version', ''))
+        where = f'releases.json: {v or "entry " + str(i)}'
+        if not re.fullmatch(r'\d+\.\d+\.\d+', v):
+            p.append(f'{where}: version must look like 0.8.0'); continue
+        if v in seen:
+            p.append(f'{where}: listed twice')
+        seen.add(v)
+        if r.get('status') not in STATUSES:
+            p.append(f'{where}: status must be one of {STATUSES}')
+        u = urlparse(str(r.get('url', '')))
+        if u.scheme != 'https' or u.hostname != 'github.com' or f'/releases/download/v{v}/' not in u.path \
+                or not u.path.lower().endswith('.dmg'):
+            p.append(f'{where}: url must be the https GitHub release asset …/releases/download/v{v}/….dmg')
+        if not re.fullmatch(r'[0-9a-f]{64}', str(r.get('sha256', ''))):
+            p.append(f'{where}: sha256 must be 64 lowercase hex characters')
+        if not isinstance(r.get('bytes'), int) or r['bytes'] <= 0:
+            p.append(f'{where}: bytes must be the DMG size')
+        if not re.fullmatch(r'\d+(?:\.\d+){0,2}', str(r.get('minimumMacOS', ''))):
+            p.append(f'{where}: minimumMacOS is not a macOS version')
+        if tuple(sorted(r.get('architectures') or [])) not in ARCH_TEXT:
+            p.append(f'{where}: architectures must be ["arm64", "x86_64"] or ["arm64"]')
+        if r.get('status') == 'public':
+            if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(r.get('date', ''))):
+                p.append(f'{where}: a public release needs its release date (YYYY-MM-DD)')
+            base = Path(root or ROOT) / 'updates'
+            if not (base / (notes_stem(r) + '.html')).exists():
+                p.append(f'{where}: public, but its release notes updates/{notes_stem(r)}.html are missing')
+    pub = public_releases(hist)
+    if rel.get('mode') == 'direct' and state(rel)['download'] == 'live':
+        dl = (rel.get('direct') or {}).get('download') or {}
+        if not pub:
+            p.append('releases.json: no public release while the download is live')
+        else:
+            top = pub[0]
+            if top['version'] != rel.get('version'):
+                p.append(f"releases.json: newest public release {top['version']} is not release.json's version {rel.get('version')}")
+            if top.get('url') != dl.get('url'):
+                p.append('releases.json: the newest public release and release.json link to different DMGs')
+            if dl.get('sha256') and top.get('sha256') != dl['sha256']:
+                p.append('releases.json: the newest public release and release.json disagree on the SHA-256')
+    elif pub and rel.get('mode') != 'direct':
+        pass   # allowed: coming-soon never renders the rows (state soon), so a prepared history cannot leak
+    return p
+
+
+def clean_notes(raw):
+    """The app's release notes fragment → safe markup: comments and the title heading removed, only list/paragraph/
+    emphasis tags kept, without attributes; everything else is escaped text."""
+    from html.parser import HTMLParser
+    raw = re.sub(r'<!--.*?-->', '', raw, flags=re.S)
+    raw = re.sub(r'<h[1-6][^>]*>.*?</h[1-6]>', '', raw, flags=re.S | re.I)
+    out = []
+
+    class P(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            if tag in NOTE_TAGS:
+                out.append(f'<{tag}>')
+
+        def handle_endtag(self, tag):
+            if tag in NOTE_TAGS and tag != 'br':
+                out.append(f'</{tag}>')
+
+        def handle_data(self, data):
+            out.append(html.escape(data, quote=False))
+    P(convert_charrefs=True).feed(raw)
+    return ''.join(out).strip()
 
 
 def _a(href, event, placement, cls, text, extra=''):
@@ -122,7 +235,7 @@ DL_ICON = ('<svg class="dl-ic" viewBox="0 0 16 16" aria-hidden="true" focusable=
 
 
 def notes_href(rel):
-    return (_direct(rel).get('download') or {}).get('releaseNotesUrl') or 'whats-new.html'
+    return (_direct(rel).get('download') or {}).get('releaseNotesUrl') or 'releases.html'
 
 
 def render(name, placement, rel, st=None):
@@ -173,7 +286,10 @@ def render(name, placement, rel, st=None):
             out = (f'<div class="dl-main">{dl_btn("dl-btn is-big")}'
                    '<p class="dl-meta">Version <span data-version></span> · Disk image (.dmg) · macOS <span data-macos></span> or later · '
                    '<span data-arch></span></p>'
-                   f'<p class="dl-meta"><a class="text-link" href="{html.escape(notes_href(rel), quote=True)}">Release notes →</a></p>')
+                   f'<p class="dl-meta"><a class="text-link" href="{html.escape(notes_href(rel), quote=True)}">Release notes →</a>'
+                   '<span aria-hidden="true"> · </span><a class="text-link" href="releases.html">All versions →</a></p>')
+            if (d.get('download') or {}).get('sha256'):
+                out += '<p class="dl-sha">SHA-256: <code translate="no"><span data-sha></span></code></p>'
             if d.get('verified', {}).get('notarized'):
                 out += '<p class="dl-trust">Signed with an Apple Developer ID and notarized by Apple.</p>'
             return out + '</div>'
@@ -194,10 +310,44 @@ def render(name, placement, rel, st=None):
         return '<p class="muted dl-status">Coming soon for Mac</p>'
     if name == 'jsonld':
         return jsonld(rel, st)
+    if name == 'portal':
+        if buy == 'live':
+            portal = (d.get('checkout') or {}).get('portalUrl', '')
+            return f'<p><a class="text-link" href="{html.escape(portal, quote=True)}">Open the customer portal →</a></p>'
+        return '<p class="plan-fine">The customer portal link appears here when Lifetime Pro goes on sale.</p>'
+    if name == 'release-history':
+        return history(rel, load_history(), st)
     raise SystemExit(f'unknown dist block {name!r}')
 
 
-NAMES = ('header', 'hero', 'cta-title', 'cta-action', 'free-offer', 'pro-offer', 'download-main', 'download-pro', 'status', 'jsonld')
+def history(rel, hist, st):
+    rows = public_releases(hist) if st['download'] == 'live' else []
+    if not rows:
+        return ('<div class="rh-empty"><p class="dl-soon">Coming soon for Mac</p><p class="dl-meta">Every public version of '
+                'Cliptika will be listed here, starting with Cliptika <span data-release></span>.</p></div>')
+    out = []
+    for i, r in enumerate(rows):
+        latest = i == 0
+        ev, label = ('download', 'Download') if latest else ('previous', 'Download this version')
+        badge = '<span class="rh-badge">Latest</span>' if latest else ''
+        out.append(
+            f'<article class="rh-item" id="{anchor(r["version"])}" aria-labelledby="{anchor(r["version"])}-h">'
+            f'<div class="rh-head"><h2 id="{anchor(r["version"])}-h" translate="no">{html.escape(r["version"])}</h2>{badge}</div>'
+            f'<ul class="rh-meta"><li>Released <time datetime="{r["date"]}" data-date translate="no"></time></li>'
+            f'<li>macOS <bdi translate="no">{html.escape(r["minimumMacOS"])}</bdi> or later</li>'
+            f'<li>{ARCH_TEXT[tuple(sorted(r["architectures"]))]}</li></ul>'
+            f'<div class="rh-notes" data-notes="{html.escape(notes_stem(r), quote=True)}" translate="no"></div>'
+            f'<p class="rh-dl">{_a(r["url"], ev, "release-history", "text-link", label + " →")}'
+            f'<span class="rh-sha">SHA-256 <code translate="no">{r["sha256"]}</code></span></p></article>')
+    if len(rows) > 1:
+        out.append('<p class="dl-note rh-warn">Installing an older version replaces the one you have. Cliptika keeps your '
+                   'history and settings, but data saved by a newer version may not appear in an older one, and Cliptika '
+                   'offers the latest version again when it checks for updates.</p>')
+    return ''.join(out)
+
+
+NAMES = ('header', 'hero', 'cta-title', 'cta-action', 'free-offer', 'pro-offer', 'download-main', 'download-pro', 'status', 'jsonld',
+         'release-history', 'portal')
 
 
 def all_states():
@@ -210,6 +360,7 @@ def variants(rel):
     sample = json.loads(json.dumps(rel))
     sample.setdefault('direct', {}).setdefault('verified', {})['notarized'] = True
     seen = []
+    sample.setdefault('direct', {}).setdefault('download', {})['sha256'] = '0' * 64
     for st in all_states():
         for name in NAMES:
             if name == 'jsonld':
@@ -217,7 +368,14 @@ def variants(rel):
             frag = render(name, 'cta', sample, st)
             if frag and frag not in seen:
                 seen.append(frag)
+    two = {'releases': [dict(SAMPLE_ROW, version=v, url=SAMPLE_ROW['url'].replace('0.0.1', v)) for v in ('0.0.2', '0.0.1')]}
+    seen.append(history(sample, two, {'download': 'live', 'checkout': 'none'}))
     return seen
+
+
+SAMPLE_ROW = {'version': '0.0.1', 'status': 'public', 'date': '2000-01-01', 'minimumMacOS': '15.2',
+              'architectures': ['arm64', 'x86_64'], 'sha256': '0' * 64, 'bytes': 1,
+              'url': 'https://github.com/o/r/releases/download/v0.0.1/Cliptika-0.0.1.dmg'}
 
 
 def jsonld(rel, st):
@@ -234,7 +392,7 @@ def jsonld(rel, st):
             'publisher': {'@type': 'Organization', 'name': 'YBMG Studio'}}
     if st['download'] == 'live':
         data['downloadUrl'] = d['download']['url']
-        data['releaseNotes'] = notes_href(rel) if notes_href(rel).startswith('https://') else 'https://cliptika.app/whats-new.html'
+        data['releaseNotes'] = notes_href(rel) if notes_href(rel).startswith('https://') else 'https://cliptika.app/releases.html'
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace('</', '<\\/') + '</script>'
 
 
@@ -244,14 +402,31 @@ def apply_blocks(src, rel):
                      + render(m.group(1), m.group(2), rel) + f'<!-- /dist:{m.group(1)} -->', src)
 
 
-def fill_values(src, rel, strings=None):
-    """Fill the value spans (after translation). strings: the page language's catalog, for data-arch."""
+DATE_EL = re.compile(r'(<time datetime="(\d{4})-(\d{2})-(\d{2})" data-date translate="no">)[^<]*(</time>)')
+NOTES_EL = re.compile(r'(<div class="rh-notes" data-notes="([^"]+)" translate="no">).*?(</div>)', re.S)
+
+
+def fill_values(src, rel, strings=None, lang='en', root=None):
+    """Fill the value spans, dates and release notes (after translation). strings: the page language's catalog."""
     t = (lambda s: (strings or {}).get(s, s))
     vals = {'release': rel['label'], 'version': rel['version'], 'macos': _direct(rel).get('minimumMacOS', ''),
-            'price': price_text(rel), 'arch': t(arch_key(rel))}
-    return VALUE_SPAN.sub(lambda m: m.group(1) + html.escape(vals[m.group(2)]) + m.group(3), src)
+            'price': price_text(rel), 'arch': t(arch_key(rel)),
+            'sha': (_direct(rel).get('download') or {}).get('sha256', '')}
+    src = VALUE_SPAN.sub(lambda m: m.group(1) + html.escape(vals[m.group(2)]) + m.group(3), src)
+    src = DATE_EL.sub(lambda m: m.group(1) + t(DATE_KEYS[int(m.group(3)) - 1]).replace('{day}', str(int(m.group(4))))
+                      .replace('{year}', m.group(2)) + m.group(5), src)
+
+    def notes(m):
+        base = Path(root or ROOT) / 'updates'
+        local, en = base / f'{m.group(2)}.{lang}.html', base / f'{m.group(2)}.html'
+        f = local if lang != 'en' and local.exists() else en
+        if not f.exists():
+            return m.group(0)
+        attrs = '' if f == local or lang == 'en' else ' lang="en" dir="ltr"'
+        return m.group(1)[:-1] + attrs + '>' + clean_notes(f.read_text()) + m.group(3)
+    return NOTES_EL.sub(notes, src)
 
 
 def required_keys():
     """Catalog keys the value spans need in every language."""
-    return set(ARCH_TEXT.values())
+    return set(ARCH_TEXT.values()) | set(DATE_KEYS)

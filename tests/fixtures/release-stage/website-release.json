@@ -1,0 +1,13 @@
+{
+  "version": "0.8.0",
+  "build": 1,
+  "downloadURL": "https://github.com/example-owner/example-releases/releases/download/v0.8.0/Cliptika-0.8.0.dmg",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+  "bytes": 1234567,
+  "minimumSystemVersion": "15.2",
+  "architectures": [
+    "arm64",
+    "x86_64"
+  ],
+  "releaseDate": "2026-12-15"
+}

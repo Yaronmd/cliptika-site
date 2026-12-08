@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+# Raw Sparkle release notes (the app shows them; people read them on releases.html) and local-only previews.
+Disallow: /updates/
+Disallow: /_preview/
 
 Sitemap: https://cliptika.app/sitemap.xml

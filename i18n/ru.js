@@ -199,7 +199,7 @@ window.CLIPTIKA_STRINGS = {
 "Open": "Открыть",
 "Open Terminal Here": "Открыть Терминал здесь",
 "Open URL": "Открыть URL",
-"Open menu": "Открытое меню",
+"Open menu": "Открыть меню",
 "Opens shop.example.com in your browser.": "Открывает shop.example.com в браузере.",
 "Opens the images in a Capture Stack to reorder them.": "Открывает изображения в Capture Stack, чтобы переупорядочить их.",
 "Order #48213 — Support": "Орден #48213 - Поддержка",

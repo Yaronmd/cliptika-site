@@ -70,12 +70,12 @@ def norm(s):
     return VERSION_TEXT.sub('Cliptika {version}', s)
 
 
-def apply_release(src, strings=None):
+def apply_release(src, strings=None, lang='en'):
     """Show release.json's values everywhere: the value spans (<span data-release>, data-version, data-macos,
     data-price, data-arch; see tools/distribution.py), "Cliptika X.Y" in titles and meta tags, {version} in
     translations."""
     label = RELEASE['label']
-    src = dist.fill_values(src, RELEASE, strings)
+    src = dist.fill_values(src, RELEASE, strings, lang)
     head_end = src.find('</head>')
     if head_end > 0:
         src = VERSION_TEXT.sub('Cliptika ' + label, src[:head_end]) + src[head_end:]
@@ -392,9 +392,9 @@ def build(check=False, missing_for=None):
             src = translate_page(src, l, strings, missing, invalid, page)
             src = localize_meta(src, l, page)
             src = rewrite_urls(src, l)
-            outputs[ROOT / l['path'] / page] = apply_release(src, strings)
+            outputs[ROOT / l['path'] / page] = apply_release(src, strings, l['code'])
     outputs[ROOT / 'sitemap.xml'] = sitemap()
-    problems += [f'distribution: {p}' for p in dist.validate(RELEASE)]
+    problems += [f'distribution: {p}' for p in dist.validate(RELEASE) + dist.validate_history(RELEASE, dist.load_history())]
     for l in LANGS:   # every download/checkout state must be translated before the owner switches to it
         if l['code'] == DEFAULT:
             continue

@@ -350,4 +350,39 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://cliptika.app/es/download.html"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://cliptika.app/ru/download.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://cliptika.app/download.html"/></url>
+  <url><loc>https://cliptika.app/releases.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://cliptika.app/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://cliptika.app/de/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://cliptika.app/he/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://cliptika.app/es/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://cliptika.app/ru/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cliptika.app/releases.html"/></url>
+  <url><loc>https://cliptika.app/de/releases.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://cliptika.app/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://cliptika.app/de/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://cliptika.app/he/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://cliptika.app/es/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://cliptika.app/ru/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cliptika.app/releases.html"/></url>
+  <url><loc>https://cliptika.app/he/releases.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://cliptika.app/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://cliptika.app/de/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://cliptika.app/he/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://cliptika.app/es/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://cliptika.app/ru/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cliptika.app/releases.html"/></url>
+  <url><loc>https://cliptika.app/es/releases.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://cliptika.app/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://cliptika.app/de/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://cliptika.app/he/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://cliptika.app/es/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://cliptika.app/ru/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cliptika.app/releases.html"/></url>
+  <url><loc>https://cliptika.app/ru/releases.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://cliptika.app/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://cliptika.app/de/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://cliptika.app/he/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://cliptika.app/es/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://cliptika.app/ru/releases.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cliptika.app/releases.html"/></url>
 </urlset>

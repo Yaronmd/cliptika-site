@@ -88,6 +88,26 @@
 .dl-faq summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:12px}
 .dl-faq details p{margin:0;padding:0 14px 14px}
 .dl-status{margin-top:-6px}
+.dl-sha{margin:0;color:var(--text3);font-size:12px;max-width:100%;overflow-wrap:anywhere}
+.dl-sha code,.rh-sha code{font-size:11.5px;direction:ltr;unicode-bidi:isolate}
+.dl-list{margin:0;padding-inline-start:20px;display:grid;gap:6px;color:var(--text2);max-width:64ch}
+/* Release History */
+.rh-empty{display:grid;gap:8px;justify-items:start}
+.rh-item{padding:18px 18px 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface);margin:0 0 12px}
+.rh-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rh-head h2{margin:0;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.rh-badge{padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-size:12px;font-weight:700}
+.rh-meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 10px;padding:0;list-style:none;color:var(--text3);font-size:13px}
+.rh-notes{color:var(--text2);font-size:14.5px;line-height:1.5}
+.rh-notes ul{margin:0 0 10px;padding-inline-start:20px;display:grid;gap:5px}
+.rh-notes b,.rh-notes strong{color:var(--text)}
+.rh-dl{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin:4px 0 0}
+.rh-sha{color:var(--text3);font-size:12px;min-width:0;overflow-wrap:anywhere}
+.rh-warn{margin-top:4px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.toc a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;color:var(--text2);font-size:13.5px;text-decoration:none}
+.toc a:hover{color:var(--text);border-color:var(--border-strong)}
+.legal [id]{scroll-margin-top:84px}
 @media(max-width:620px){.dl-req{grid-template-columns:1fr}.hero-dl .dl-btn,.dl-main .dl-btn,.plan-buy .dl-btn,.plan-buy .buy-btn{width:100%}.plan-buy,.dl-main{justify-items:stretch}}
 @media(prefers-reduced-motion:reduce){.dl-btn,.buy-btn{transition:none}}
 /* narrow layouts flatten the hero (display:contents + order): the download row takes the Coming soon badge's place */

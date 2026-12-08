@@ -1,0 +1,4 @@
+{
+  "_note": "Release History source: one entry per Cliptika Direct version, written by tools/release_import.py from the app's release stage (publish/website/website-release.json). Status: pending (imported, not public: never shown), public (listed on releases.html; the newest public entry must equal release.json's version and DMG), withdrawn (suppressed: unsafe, broken or incompatible). Never list internal builds or release candidates as public. Not deployed.",
+  "releases": []
+}

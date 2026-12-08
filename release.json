@@ -7,27 +7,32 @@
   "direct": {
     "minimumMacOS": "15.2",
     "_minimumMacOS": "From the app's MACOSX_DEPLOYMENT_TARGET (Cliptika-0.8.0-RC-B: 15.2). Confirm against the final Direct build.",
-    "architectures": ["arm64", "x86_64"],
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
     "_architectures": "[\"arm64\", \"x86_64\"] = Apple silicon and Intel (universal; lipo -archs). [\"arm64\"] if the owner ships Apple silicon only.",
     "download": {
       "available": false,
       "url": "",
       "releaseNotesUrl": "",
-      "_url": "The DMG file itself on the public binary-only releases repository, e.g. https://github.com/<owner>/<releases-repo>/releases/download/v0.8.0/Cliptika-0.8.0.dmg. releaseNotesUrl: optional https page (that release); empty uses the site's What's New page."
+      "_url": "Written by tools/release_import.py from the app's release stage (publish/website/website-release.json): the DMG on the public binary-only releases repository Yaronmd/cliptika-releases, e.g. https://github.com/Yaronmd/cliptika-releases/releases/download/v0.8.0/Cliptika-0.8.0.dmg, and its sha256. releaseNotesUrl: optional https page; empty uses the site's Release History entry.",
+      "sha256": ""
     },
     "checkout": {
       "available": false,
-      "url": "",
+      "url": "https://buy.polar.sh/polar_cl_rAufQ64e2CDjUR5DquKKphaUVzoUDTSPphORk23r2uR",
       "price": "14.99",
       "currency": "USD",
       "priceConfirmed": false,
-      "_url": "The public Polar-hosted checkout link for the Lifetime Pro product (polar.sh). Never an access token or API key. priceConfirmed: true once the owner confirms the price; it is shown only then."
+      "_url": "Public Polar-hosted links from the app's DIRECT_WEBSITE_HANDOFF.md (verified read-only by the app team): url = Lifetime Pro checkout, portalUrl = customer portal (find the key, manage Macs). Never an access token or API key. Both stay inert until available is true (which needs the download live and priceConfirmed). priceConfirmed: true once the owner confirms the price; it is shown only then.",
+      "portalUrl": "https://polar.sh/ybmg-studio/portal"
     },
     "verified": {
       "notarized": false,
       "privacyPolicy": false,
       "licenseHelp": false,
-      "_verified": "Launch evidence, all required by the direct deploy: notarized = spctl/stapler pass on the published DMG; privacyPolicy = privacy.html matches the Direct build's real network calls (Polar license validation, update checks); licenseHelp = support.html license steps match the shipped app (and its data-pending markers are removed)."
+      "_verified": "Launch evidence, all required by the direct deploy: notarized = spctl/stapler pass on the published DMG; privacyPolicy = privacy.html (updated 2026-12-08 from the app handoff) matches the final Direct build's real network calls (Polar license validation, update checks); licenseHelp = support.html license steps match the shipped app (and its data-pending markers are removed)."
     }
   },
   "appStore": {

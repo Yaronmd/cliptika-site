@@ -1,0 +1,12 @@
+<?xml version="1.0" standalone="yes"?><!-- TEST FIXTURE appcast, shaped like Sparkle's; the signature is fake. --><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>Cliptika</title>
+        <item>
+            <title>0.8.0</title>
+            <sparkle:version>1</sparkle:version>
+            <sparkle:shortVersionString>0.8.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.2</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/example-owner/example-releases/releases/download/v0.8.0/Cliptika-0.8.0.dmg" length="1234567" type="application/octet-stream" sparkle:edSignature="TESTFIXTURE"/>
+        </item>
+    </channel>
+</rss>
