@@ -308,7 +308,7 @@
   "Free": "Free",
   "Free &amp; Pro": "Free &amp; Pro",
   "Free and Pro": "Free und Pro",
-  "Free for <span class=\"nw\">everyday use.</span> <span class=\"nw\">Pro, paid once.</span>": "Free für <span class=\"nw\">jeden Tag.</span> <span class=\"nw\">Pro, einmal bezahlt.</span>",
+  "Free for <span class=\"nw\">everyday use.</span> <span class=\"nw\">Pro, paid once.</span>": "Free für <span class=\"nw\">jeden Tag.</span> <span class=\"nw\">Pro mit Einmalzahlung.</span>",
   "Free forever": "Für immer kostenlos",
   "Full Path": "Ganzer Pfad",
   "Generate GET": "GET erzeugen",
@@ -674,7 +674,7 @@
   "<strong>Suggestions for the app you paste into.</strong> Up to two fitting actions move to the top — Clean URL in chat, camelCase in a code editor. No extra permission.": "<strong>Vorschläge passend zur App.</strong> Bis zu zwei passende Aktionen stehen oben – „URL bereinigen“ im Chat, camelCase im Code-Editor. Ohne zusätzliche Berechtigung.",
   "Smart Paste moves up to two fitting actions to the top: Clean URL in a chat app, camelCase in a code editor. It only knows which app is in front, never what’s in it, and needs no extra permission.": "Smart Paste stellt bis zu zwei passende Aktionen nach oben: „URL bereinigen“ in einer Chat-App, camelCase im Code-Editor. Cliptika erkennt nur, welche App im Vordergrund ist – nie deren Inhalt – und braucht keine zusätzliche Berechtigung.",
   "A curated icon library grouped by use (work, code, notes, media, shopping and more) in outline or filled style, and 25 colors tuned for both Light and Dark mode, with a live preview of both.": "Eine ausgewählte Symbolbibliothek, nach Themen geordnet (Arbeit, Code, Notizen, Medien, Einkaufen und mehr), als Kontur oder gefüllt, dazu 25 Farben für helles und dunkles Erscheinungsbild – mit Live-Vorschau.",
-  "Cliptika — Productivity Toolkit &amp; Clipboard Manager for Mac": "Cliptika – Produktivitätswerkzeuge und Zwischenablage-Manager für den Mac",
+  "Cliptika — Productivity Toolkit &amp; Clipboard Manager for Mac": "Cliptika – Produktivitäts-Tools und Zwischenablage-Manager für den Mac",
   "Toolkit": "Werkzeuge",
   "Productivity Toolkit for Mac": "Produktivitätswerkzeuge für den Mac",
   "Make more of <span>what you copy.</span>": "Machen Sie mehr aus <span>dem, was Sie kopieren.</span>",
@@ -734,7 +734,7 @@
   "Palette": "Farbpalette",
   "What’s new in Cliptika {version} — Quick Visuals": "Neu in Cliptika {version} – Quick Visuals",
   "Cliptika <span data-release></span> · Quick Visuals": "Cliptika <span data-release></span> · Quick Visuals",
-  "Make a chart or a flow from what you copy.": "Ein Diagramm oder ein Ablauf aus dem, was Sie kopieren.",
+  "Make a chart or a flow from what you copy.": "Diagramme und Abläufe aus dem, was Sie kopieren.",
   "Copy a table from a spreadsheet, a web page or a note and get a chart. Copy a list of steps and get a flow diagram. Adjust it, then paste it as an image or save it. Everything is made on your Mac.": "Kopieren Sie eine Tabelle aus einer Tabellenkalkulation, einer Webseite oder einer Notiz und erhalten Sie ein Diagramm. Kopieren Sie eine Liste von Schritten und erhalten Sie ein Ablaufdiagramm. Passen Sie es an und fügen Sie es als Bild ein oder sichern Sie es. Alles entsteht auf Ihrem Mac.",
   "Copy rows and columns, with numbers. Smart Paste or Lens offers a chart right away. Choose bar, line or donut, pick colors, and fix a value in the table editor; the chart follows every change. When a column could mean two things, Cliptika asks instead of guessing.": "Kopieren Sie Zeilen und Spalten mit Zahlen. Smart Paste oder Lens bietet sofort ein Diagramm an. Wählen Sie Balken, Linie oder Ring, wählen Sie Farben und korrigieren Sie einen Wert im Tabelleneditor; das Diagramm folgt jeder Änderung. Kann eine Spalte zweierlei bedeuten, fragt Cliptika nach, statt zu raten.",
   "<span>Free</span> bar, line and donut, Accent and Graphite, up to 1,000 rows · <span class=\"pro\">Pro</span> horizontal, area and stacked, Vivid and Mono, up to 50,000 rows": "<span>Free</span> Balken, Linie und Ring, „Akzent“ und „Graphit“, bis zu 1.000 Zeilen · <span class=\"pro\">Pro</span> horizontal, Fläche und gestapelt, „Kräftig“ und „Einfarbig“, bis zu 50.000 Zeilen",
@@ -955,7 +955,7 @@
   "I already have another edition of Cliptika.": "Ich habe bereits eine andere Edition von Cliptika.",
   "Both editions are named Cliptika, so Finder asks whether to replace the one in Applications or keep both. Replacing removes the other app but not its data. The two editions keep separate history, settings and purchases, and they share the same shortcuts, so run one at a time. <a class=\"text-link\" href=\"support.html#other-edition\">Details →</a>": "Beide Editionen heißen Cliptika, daher fragt der Finder, ob die im Ordner „Programme“ ersetzt werden soll oder beide behalten werden sollen. Beim Ersetzen wird die andere App entfernt, aber nicht ihre Daten. Die beiden Editionen haben getrennte Verläufe, Einstellungen und Käufe und dieselben Tastenkürzel – verwenden Sie daher immer nur eine. <a class=\"text-link\" href=\"support.html#other-edition\">Details →</a>",
   "See <a href=\"support.html\">Support</a> or email <a href=\"mailto:support@cliptika.app\">support@cliptika.app</a>.": "Siehe <a href=\"support.html\">Support</a> oder schreiben Sie an <a href=\"mailto:support@cliptika.app\">support@cliptika.app</a>.",
-  "Cliptika for Mac: release history": "Cliptika für Mac: Versionsverlauf",
+  "Cliptika for Mac: release history": "Cliptika für den Mac: Versionsverlauf",
   "<span aria-hidden=\"true\">←</span> Download": "<span aria-hidden=\"true\">←</span> Download",
   "Every version of Cliptika": "Alle Versionen von Cliptika",
   "The newest version is always the one to download. Cliptika checks for updates about once a day and asks before installing, so you rarely need this page.": "Laden Sie immer die neueste Version. Cliptika sucht etwa einmal täglich nach Updates und fragt vor der Installation, deshalb brauchen Sie diese Seite selten.",
@@ -964,7 +964,7 @@
   "Every download here is the same signed, notarized disk image that was published for that version.": "Jeder Download hier ist dasselbe signierte, notarisierte Disk-Image, das für diese Version veröffentlicht wurde.",
   "Each version lists the macOS version it needs. A version that is no longer safe to use is removed from this page.": "Bei jeder Version steht, welche macOS-Version sie braucht. Eine Version, die nicht mehr sicher ist, wird von dieser Seite entfernt.",
   "Questions? <a href=\"support.html\">Support</a> or <a href=\"mailto:support@cliptika.app\">support@cliptika.app</a>.": "Fragen? <a href=\"support.html\">Support</a> oder <a href=\"mailto:support@cliptika.app\">support@cliptika.app</a>.",
-  "Every public version of Cliptika for Mac, newest first: release dates, release notes, macOS requirements and downloads.": "Alle öffentlichen Versionen von Cliptika für Mac, die neueste zuerst: Veröffentlichungsdaten, Versionshinweise, macOS-Voraussetzungen und Downloads.",
+  "Every public version of Cliptika for Mac, newest first: release dates, release notes, macOS requirements and downloads.": "Alle öffentlichen Versionen von Cliptika für den Mac, die neueste zuerst: Veröffentlichungsdaten, Versionshinweise, macOS-Voraussetzungen und Downloads.",
   "Versions": "Versionen",
   "SHA-256:": "SHA-256:",
   "Open the customer portal →": "Kundenportal öffnen →",
@@ -1033,6 +1033,6 @@
   "If Lifetime Pro isn't right for you, email <a href=\"mailto:support@cliptika.app\">support@cliptika.app</a> within 30 days of your purchase, from the email address you used at checkout or with your order number. You don't need to give a reason. We refund the full price through Polar to your original payment method, and the license key is revoked: Pro turns off on each Mac at its next online license check (about once a day). How long the refund takes to appear depends on your bank or card provider.": "Wenn Lifetime Pro nicht das Richtige für Sie ist, schreiben Sie innerhalb von 30 Tagen nach dem Kauf an <a href=\"mailto:support@cliptika.app\">support@cliptika.app</a>, von der beim Kauf verwendeten E-Mail-Adresse oder mit Ihrer Bestellnummer. Eine Begründung ist nicht nötig. Wir erstatten den vollen Preis über Polar auf Ihr ursprüngliches Zahlungsmittel, und der Lizenzschlüssel wird widerrufen: Pro wird auf jedem Mac bei der nächsten Online-Lizenzprüfung (etwa einmal täglich) deaktiviert. Wie lange die Gutschrift dauert, hängt von Ihrer Bank oder Ihrem Kartenanbieter ab.",
   "Cliptika can check for updates and install them with your permission. Updates may add, change or remove features. We may stop developing Cliptika; the copy you have installed keeps working. Pro never turns off because your Mac is offline, and it stays active for as long as your license key remains valid with Polar.": "Cliptika kann nach Updates suchen und sie mit Ihrer Erlaubnis installieren. Updates können Funktionen hinzufügen, ändern oder entfernen. Wir können die Entwicklung von Cliptika einstellen; Ihre installierte Kopie funktioniert weiter. Pro schaltet sich nie ab, weil Ihr Mac offline ist, und bleibt aktiv, solange Ihr Lizenzschlüssel bei Polar gültig ist.",
   "Launch offer: save <span data-offer-saving></span> until <span data-offer-until></span>. The regular price of <span data-price></span> applies after that.": "Einführungsangebot: <span data-offer-saving></span> sparen bis <span data-offer-until></span>. Danach gilt der reguläre Preis von <span data-price></span>.",
-  "Cliptika app icon and wordmark with the tagline “Productivity Toolkit &amp; Clipboard Manager for Mac”": "Cliptika-App-Symbol und Schriftzug mit dem Slogan „Produktivitätswerkzeuge und Zwischenablage-Manager für den Mac“"
+  "Cliptika app icon and wordmark with the tagline “Productivity Toolkit &amp; Clipboard Manager for Mac”": "Cliptika-App-Symbol und Schriftzug mit dem Slogan „Produktivitäts-Tools und Zwischenablage-Manager für den Mac“"
  }
 }

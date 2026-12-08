@@ -415,6 +415,9 @@ def build(check=False, missing_for=None):
                 missing.setdefault(k, 'script')
             elif tag_signature(catalogs[code][k]) != tag_signature(k) or set(re.findall(r'\{\d\}', k)) != set(re.findall(r'\{\d\}', catalogs[code][k])):
                 invalid.append(('script', k, catalogs[code][k]))
+        for k, v in catalogs[code].items():   # named placeholders ({version}) must survive translation untouched
+            if sorted(re.findall(r'\{\w*\}', k)) != sorted(re.findall(r'\{\w*\}', v)):
+                invalid.append(('catalog', k, v))
         if missing:
             problems.append(f'{code}: {len(missing)} missing translations')
         for page, k, v in invalid:

@@ -1,6 +1,6 @@
 // Localized social preview cards (1200×630): app icon, wordmark and each language's homepage tagline, rendered in
-// headless Chrome. Output: assets/og/cliptika-og-<lang>.png. The tagline is read from the generated homepage <title>
-// ("Cliptika — <tagline>"), so the cards never drift from the translations. Re-run after a homepage title changes:
+// headless Chrome. Output: assets/og/cliptika-og-<lang>.png. The tagline is the one quoted in each generated homepage's
+// og:image:alt, so the cards never drift from the translations. Re-run after that alt text changes:
 //   node --experimental-websocket tests/visual/cdp.mjs tools/og-images.mjs
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -14,8 +14,10 @@ const esc = (s) => s.replace(/&amp;/g, '&').replace(/[&<>"]/g, (c) => ({ '&': '&
 export default async ({ open, sleep }) => {
   const dir = mkdtempSync(path.join(process.env.SCRATCH || tmpdir(), 'og-'));
   for (const l of cfg.languages) {
-    const title = readFileSync(path.join(ROOT, l.path, 'index.html'), 'utf8').match(/<title>([^<]*)<\/title>/)[1];
-    const raw = title.replace(/^Cliptika\s*[—–-]\s*/, ''); const tagline = raw.charAt(0).toUpperCase() + raw.slice(1);
+    // The card's tagline is the one quoted in the homepage's og:image:alt, so the image and its alt text never disagree
+    // (it can be shorter than the <title>, e.g. Hebrew "כלי עבודה חכמים למק").
+    const alt = readFileSync(path.join(ROOT, l.path, 'index.html'), 'utf8').match(/<meta property="og:image:alt" content="([^"]*)"/)[1];
+    const tagline = alt.match(/[“„«]([^”“»]+)[”“»]\s*$/)[1];
     const page = path.join(dir, `${l.code}.html`);
     writeFileSync(page, `<!doctype html><html lang="${l.hreflang}" dir="${l.dir}"><meta charset="utf-8"><style>
       html,body{margin:0;width:1200px;height:630px;overflow:hidden}
