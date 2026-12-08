@@ -411,7 +411,7 @@
   "PINNED": "מוצמדים",
   "Paste": "הדבקה",
   "Paste Combined": "הדבקה משולבת",
-  "Paste Latest": "הדבקת האחרונה",
+  "Paste Latest": "הדבקת הפריט האחרון",
   "Paste Plain": "הדבקה כטקסט",
   "Paste Separately": "הדבקה בנפרד",
   "Paste it clean": "מדביקים נקי",
@@ -485,7 +485,7 @@
   "Russian": "רוסית",
   "Safe by design": "בטוח מהיסוד",
   "Sam — Messages": "סאם – Messages",
-  "Save text you type again and again, with fields Cliptika fills in when you insert it from Lens or find it by name in the Command Palette. Try it:": "שומרים טקסט שמקלידים שוב ושוב. שדות כמו התאריך מתמלאים אוטומטית כשמוסיפים אותו מ-⁠Lens או מוצאים אותו בלוח ההעתקה הפקודות. נסו:",
+  "Save text you type again and again, with fields Cliptika fills in when you insert it from Lens or find it by name in the Command Palette. Try it:": "שומרים טקסט שמקלידים שוב ושוב. שדות כמו התאריך מתמלאים אוטומטית כשמוסיפים אותו מ-⁠Lens או מוצאים אותו בלוח הפקודות. נסו:",
   "Save the clipboard as a file; <a class=\"text-link\" href=\"organize-folder.html\">organize folders</a> (3 free runs)": "שמירת תוכן לוח ההעתקה כקובץ; <a class=\"text-link\" href=\"organize-folder.html\">סידור תיקיות</a> (3 סידורים בחינם)",
   "Save what you copied as a file in one step: text, Markdown, JSON or an image, with a preview and the folder you pick. Nothing is written anywhere you didn’t choose, and passwords are never saved.": "שומרים את מה שהעתקתם כקובץ בצעד אחד: טקסט, Markdown,‏ JSON או תמונה, עם תצוגה מקדימה ובתיקייה שתבחרו. שום דבר לא נכתב במקום שלא בחרתם, וסיסמאות אף פעם לא נשמרות.",
   "Saves the newest image with the Save panel.": "שומר את התמונה החדשה ביותר בחלון השמירה.",
@@ -676,7 +676,7 @@
   "A curated icon library grouped by use (work, code, notes, media, shopping and more) in outline or filled style, and 25 colors tuned for both Light and Dark mode, with a live preview of both.": "ספריית סמלים נבחרת לפי נושאים (עבודה, קוד, הערות, מדיה, קניות ועוד), בקו מתאר או מלאה, ו-⁠25 צבעים שנראים טוב במצב בהיר ובמצב כהה, עם תצוגה מקדימה חיה.",
   "Cliptika — Productivity Toolkit &amp; Clipboard Manager for Mac": "Cliptika – כלי עבודה חכמים ומנהל לוח ההעתקה למק",
   "Toolkit": "כלים",
-  "Productivity Toolkit for Mac": "ערכת כלי עבודה למק",
+  "Productivity Toolkit for Mac": "כלי עבודה חכמים למק",
   "Make more of <span>what you copy.</span>": "יותר אפשרויות <span>עם מה שהעתקתם.</span>",
   "Capture, organize, transform and create with powerful everyday tools, right on your Mac.": "אספו, ארגנו, עבדו וצרו תוכן בעזרת כלים שימושיים לעבודה יומיומית, ישירות במק.",
   "Explore the toolkit": "הכירו את הכלים",
@@ -741,7 +741,7 @@
   "Copy numbered steps, a few lines with arrows, or a simple Mermaid flowchart, and get a clean diagram with decisions and labeled branches. Hebrew steps read right to left.": "מעתיקים שלבים ממוספרים, כמה שורות עם חצים או תרשים זרימה פשוט של Mermaid, ומקבלים תרשים נקי עם החלטות והסתעפויות מתויגות. שלבים בעברית נקראים מימין לשמאל.",
   "<span>Free</span> up to 25 steps · <span class=\"pro\">Pro</span> up to 200 steps": "<span>Free</span> עד 25 שלבים · <span class=\"pro\">Pro</span> עד 200 שלבים",
   "Right where you copy": "בדיוק איפה שמעתיקים",
-  "Quick Visuals appears as a card in Smart Paste (<kbd>⌥V</kbd>) and Lens (<kbd>⌥A</kbd>) when what you copied fits. You can also choose Quick Chart or Quick Flow in the Command Palette or the Menu Bar. Press Edit or <kbd>⌘E</kbd> for the full editor.": "Quick Visuals מופיע ככרטיס ב-⁠Smart Paste (<kbd>⌥V</kbd>) וב-⁠Lens (<kbd>⌥A</kbd>) כשמה שהעתקתם מתאים. אפשר גם לבחור Quick Chart או Quick Flow בלוח ההעתקה הפקודות או בשורת התפריטים. לחיצה על „עריכה” או <kbd>⌘E</kbd> פותחת את העורך המלא.",
+  "Quick Visuals appears as a card in Smart Paste (<kbd>⌥V</kbd>) and Lens (<kbd>⌥A</kbd>) when what you copied fits. You can also choose Instant Chart or Instant Flow in the Command Palette or the Menu Bar. Press Edit or <kbd>⌘E</kbd> for the full editor.": "Quick Visuals מופיע ככרטיס ב-⁠Smart Paste (<kbd>⌥V</kbd>) וב-⁠Lens (<kbd>⌥A</kbd>) כשמה שהעתקתם מתאים. אפשר גם לבחור Instant Chart או Instant Flow בלוח הפקודות או בשורת התפריטים. לחיצה על „עריכה” או <kbd>⌘E</kbd> פותחת את העורך המלא.",
   "Paste it, copy it or save it": "מדביקים, מעתיקים או שומרים",
   "Paste puts the image straight into the app you came from, then puts your clipboard back the way it was. Copy leaves the image on your clipboard. Save writes a PNG to the folder you choose, and tells you if it couldn’t.": "„הדבקה” מכניסה את התמונה ישירות ליישום שממנו הגעתם, ואז מחזירה את לוח ההעתקה שלכם למצבו. „העתקה” משאירה את התמונה בלוח ההעתקה. „שמירה” כותבת קובץ PNG לתיקייה שבחרתם, ומודיעה אם לא הצליחה.",
   "<span>Free</span> Copy, Paste and PNG · <span class=\"pro\">Pro</span> PDF and SVG too": "<span>Free</span> העתקה, הדבקה ו-⁠PNG · <span class=\"pro\">Pro</span> גם PDF ו-⁠SVG",
@@ -825,7 +825,7 @@
   "How to enter your license in Cliptika, move it to another Mac and find it again will be described here when Lifetime Pro goes on sale.": "איך מזינים את הרישיון ב-⁠Cliptika, מעבירים אותו ל-⁠Mac אחר ומוצאים אותו שוב – נתאר כאן כש-⁠Pro לכל החיים ייצא למכירה.",
   "Cliptika for Mac: download and installation": "Cliptika ל-⁠Mac: הורדה והתקנה",
   "Cliptika for Mac": "Cliptika ל-⁠Mac",
-  "The Productivity Toolkit for Mac. Make more of what you copy: free forever, with an optional one-time Lifetime Pro upgrade.": "ערכת כלי עבודה למק. יותר אפשרויות עם מה שהעתקתם: חינם לתמיד, עם שדרוג אופציונלי ל-⁠Pro לכל החיים בתשלום חד-פעמי.",
+  "The Productivity Toolkit for Mac. Make more of what you copy: free forever, with an optional one-time Lifetime Pro upgrade.": "כלי עבודה חכמים למק. עושים יותר עם מה שהעתקתם: חינם לתמיד, עם שדרוג אופציונלי ל-⁠Pro לכל החיים בתשלום חד-פעמי.",
   "The download will appear here when Cliptika <span data-release></span> is released.": "ההורדה תופיע כאן כש-⁠Cliptika <span data-release></span> תשוחרר.",
   "System requirements": "דרישות מערכת",
   "macOS": "macOS",
@@ -1033,6 +1033,7 @@
   "If Lifetime Pro isn't right for you, email <a href=\"mailto:support@cliptika.app\">support@cliptika.app</a> within 30 days of your purchase, from the email address you used at checkout or with your order number. You don't need to give a reason. We refund the full price through Polar to your original payment method, and the license key is revoked: Pro turns off on each Mac at its next online license check (about once a day). How long the refund takes to appear depends on your bank or card provider.": "אם Pro לכל החיים לא מתאימה לך, כתבו ל-⁠<a href=\"mailto:support@cliptika.app\">support@cliptika.app</a> תוך 30 יום מהרכישה, מכתובת הדוא״ל ששימשה בתשלום או עם מספר ההזמנה. אין צורך לנמק. נחזיר את מלוא המחיר דרך Polar לאמצעי התשלום המקורי, ומפתח הרישיון יבוטל: Pro תיכבה בכל Mac בבדיקת הרישיון המקוונת הבאה (בערך פעם ביום). משך הזמן עד שההחזר מופיע תלוי בבנק או בחברת האשראי.",
   "Cliptika can check for updates and install them with your permission. Updates may add, change or remove features. We may stop developing Cliptika; the copy you have installed keeps working. Pro never turns off because your Mac is offline, and it stays active for as long as your license key remains valid with Polar.": "Cliptika יכולה לבדוק אם יש עדכונים ולהתקין אותם באישורך. עדכונים עשויים להוסיף, לשנות או להסיר תכונות. ייתכן שנפסיק לפתח את Cliptika; העותק המותקן אצלך ימשיך לעבוד. Pro לעולם לא תיכבה בגלל שה-⁠Mac לא מחובר לאינטרנט, והיא תישאר פעילה כל עוד מפתח הרישיון שלך תקף ב-⁠Polar.",
   "Launch offer: save <span data-offer-saving></span> until <span data-offer-until></span>. The regular price of <span data-price></span> applies after that.": "מבצע השקה: חיסכון של <span data-offer-saving></span> עד <span data-offer-until></span>. לאחר מכן חל המחיר הרגיל של <span data-price></span>.",
-  "Cliptika app icon and wordmark with the tagline “Productivity Toolkit &amp; Clipboard Manager for Mac”": "סמל האפליקציה והכיתוב Cliptika עם הסיסמה „כלי עבודה חכמים למק”"
+  "Cliptika app icon and wordmark with the tagline “Productivity Toolkit &amp; Clipboard Manager for Mac”": "סמל האפליקציה והכיתוב Cliptika עם הסיסמה „כלי עבודה חכמים למק”",
+  "Language": "שפה"
  }
 }

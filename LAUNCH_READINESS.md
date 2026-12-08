@@ -225,6 +225,24 @@ Done in the final pass (tests enforce each):
 - a localized `404.html`: language from the path, then the reader's saved choice, then the browser; noindex; catalog
   labels; root-absolute links; served with status 404 by GitHub Pages and by `tools/serve-local.py`.
 
+Editorial review (all five languages, after the owner's Hebrew feedback):
+- Hebrew social tagline is now „כלי עבודה חכמים למק”; title, description and headings rewritten; the clipboard is
+  always "לוח ההעתקה" (exact quoted app labels such as "הגדרות ‹ לוח" keep the app's wording).
+- Russian and Spanish marketing pages and interactive demos were rewritten where they read as machine translation
+  (e.g. code samples translated, "lowercase" as "maletín", formal/informal mixing). Terminology follows the frozen app's
+  ru/es strings; Spanish uses tú throughout.
+- German: consistency fixes only.
+- What's New now names the app's real commands, Instant Chart and Instant Flow (it said Quick Chart / Quick Flow).
+- `tools/i18n_build.py` rejects a translation whose `{placeholders}` differ from the English.
+- Unused stale catalog keys are left in place (harmless; the build ignores them).
+- The language menu's accessible label ("Language: …") was English in every language; it is now translated, and
+  `i18n_build.py --check` fails if it is missing.
+- Review package for one independent editorial pass: `python3 tools/l10n_export.py` writes
+  `WEBSITE_LOCALIZATION_REVIEW.xlsx` (coverage summary + 10 area sheets) and `.csv`, from the generated site, and
+  checks every translation against the rendered output (exit 1 on a mismatch). Current export: 949 unique strings,
+  0 missing, 0 mismatches. Not deployed. The dormant demo-video player in `script.js` (no page uses it) has English-only
+  labels; they are listed, marked "not shown".
+
 Remaining (owner accounts): Search Console / Bing verification and sitemap submission (`OWNER_SETUP.md` §5).
 
 ## 8. What's New from release metadata (review)

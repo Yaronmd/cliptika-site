@@ -19,6 +19,12 @@ last section.
 | C3 | Up to 2 Macs | **App side confirmed; Polar setting unverified** | The app relies on Polar's 403 "activation limit already reached" (DL-3: 2 Macs) and shows "This license is already active on 2 Macs…". The limit itself is the Polar benefit's setting. | Owner checks the Polar benefit `limit_activations = 2` (OWNER_SETUP.md) |
 | D1–D3 | Release pipeline | **Confirmed** | `website-release.json` for RC-D2 has build 27, the DMG `…/v0.8.0/Cliptika-0.8.0.dmg`, and `releaseDate` 2026-12-08, which is the prepare date. The website passes `--date <launch day>`. | none |
 
+## Localization note for 0.8.1 (not blocking)
+
+- **E1 Hebrew "לוח" alone.** About 88 Hebrew app strings call the clipboard "לוח" (e.g. "כל הלוח", "היסטוריית הלוח",
+  "הגדרות ‹ לוח"). The website now always says "לוח ההעתקה", except where it quotes an exact app label. Suggest the app
+  adopt "לוח ההעתקה" in 0.8.1 so the site's quoted labels can follow.
+
 ## The one open app decision: B1 (the in-app price)
 
 During the 30-day offer, the app's "$14.99" matches the checkout. From day 31, checkout charges $19.99 but RC-D2 still

@@ -216,7 +216,7 @@ window.CLIPTIKA_STRINGS = {
 "Pack and ship": "אריזה ומשלוח",
 "Paste": "הדבקה",
 "Paste Combined": "הדבקה משולבת",
-"Paste Latest": "הדבקת האחרונה",
+"Paste Latest": "הדבקת הפריט האחרון",
 "Paste Plain": "הדבקה כטקסט",
 "Paste Separately": "הדבקה בנפרד",
 "Paste the image into your document.": "מדביקים את התמונה במסמך.",

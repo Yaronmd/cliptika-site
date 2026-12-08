@@ -409,6 +409,8 @@ def build(check=False, missing_for=None):
         for k in dist.required_keys():
             if k not in catalogs[l['code']]:
                 missing.setdefault(k, 'dist:values')
+        if 'Language' not in catalogs[l['code']]:   # the language menu's accessible label (switch_block)
+            missing.setdefault('Language', 'switch')
     for code, (missing, invalid) in report.items():
         for k in sorted(jskeys):
             if k not in catalogs[code]:
