@@ -1,13 +1,17 @@
 # Cliptika 0.8 Direct — website launch readiness
 
-Status: **ACTIVE: website ready for launch, waiting on the app's GO (RC-D2), owner decisions and the app team's
-confirmations.**
+Status: **FEATURE-COMPLETE. Development and localization are closed (content final at `a02cf5d`). Launch waits on:
+(1) legal approval (`OWNER_LEGAL_REVIEW.md`), (2) the outstanding browser verification (Safari QA and checks on the
+deployed site), and (3) final authorization of the app release (RC-D2 GO).** No further website work is planned before
+those.
 - Branch `claude/site-0.8` (local only, not pushed). Production stays Coming soon.
 - `.md` files are never deployed.
 - Updated 2026-12-08.
 - Companion documents:
   - `OWNER_SETUP.md` (Polar, Umami, Safari, GitHub Pages: the owner's setup in one place);
-  - `APP_TEAM_REQUESTS.md` (app-team items reconciled with the frozen RC-D2 code, with evidence).
+  - `APP_TEAM_REQUESTS.md` (app-team items reconciled with the frozen RC-D2 code, with evidence);
+  - `OWNER_LEGAL_REVIEW.md` (Terms, refund, Lifetime, Polar privacy disclosure, pending legal wording, identity fields,
+    open questions: everything legal approval needs).
 
 ## 1. How a release reaches the website
 
@@ -322,11 +326,14 @@ After
 
 ## 11. Continuation checkpoint
 
-- **Done:** pricing architecture (exact 30-day window), automated site/Polar transition, Terms kept in draft, SEO
-  (localized social images, descriptions, 404), `OWNER_SETUP.md`, app-team reconciliation, launch rehearsal; all on
-  `claude/site-0.8` (local; see `git log`).
-- **Next:** the owner items in §10. Preview with the real stage first:
-  `python3 tools/preview_launch.py --stage <stage>/publish/website [--offer-start <instant>]`, then
-  http://localhost:4880/_preview/launch/.
-- **Risks:** legal items (§3); B1 app price after the offer; es/ru notes changing after Codex's review (re-import);
-  scheduled-run delays (covered by `site.js`).
+- **State:** feature-complete; development stopped. Content final at `a02cf5d` with every suite green (§7, §9;
+  `OWNER_LEGAL_REVIEW.md` §9). The next commit adds documents only.
+- **Remaining gates (none is website development):**
+  1. Legal approval: decisions D1–D9 in `OWNER_LEGAL_REVIEW.md`. Then apply the approved wording, remove the draft
+     markers, set `legal.termsApproved: true`, and rerun the suites.
+  2. Browser verification: `tests/safari_qa.py` (owner's Safari setting) and the post-deploy checks
+     (`verify_published.py`).
+  3. App release authorization: RC-D2 GO and the B1 price decision (`APP_TEAM_REQUESTS.md`).
+- **Then:** the launch order in §4 and the owner checklist in §10. Preview with the real stage first:
+  `python3 tools/preview_launch.py --stage <stage>/publish/website [--offer-start <instant>]`.
+- Nothing is pushed or deployed.
