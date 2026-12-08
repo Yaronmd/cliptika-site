@@ -866,7 +866,6 @@
   "Release History": "Historial de versiones",
   "Press <kbd>⌥A</kbd> in any text field to insert today’s date, a timestamp or a UUID. Selected files in Finder, or text in another app? <kbd>⌥A</kbd> acts on them directly, with no copying first.": "Pulsa <kbd>⌥A</kbd> en cualquier campo de texto para insertar la fecha de hoy, una marca de tiempo o un UUID. ¿Has seleccionado archivos en Finder o texto en otra app? <kbd>⌥A</kbd> actúa sobre ellos directamente, sin copiar antes.",
   "Select → Lens → Action": "Seleccionar → Lens → Acción",
-  "Select it. Press <kbd>⌥A</kbd>. Done.": "Selecciona. Pulsa <kbd>⌥A</kbd>. Listo.",
   "Smart Paste works on what you copy. Lens works on what you’ve selected or where you are, so you don’t have to copy first.": "Smart Paste trabaja con lo que copias. Lens trabaja con lo que has seleccionado o con el lugar donde estás, así que no hace falta copiar antes.",
   "In Finder": "En Finder",
   "Select files or a folder, or just open a folder: New File, New Folder, Copy Path, Copy Folder Path, Reveal, Open Terminal Here, Organize Folder… and Save Clipboard Here….": "Selecciona archivos o una carpeta, o simplemente abre una carpeta: Nuevo archivo, Nueva carpeta, Copiar ruta, Copiar ruta de la carpeta, Mostrar, Abrir Terminal aquí, Organizar carpeta… y Guardar aquí el contenido del portapapeles….",
@@ -960,6 +959,7 @@
   "October {day}, {year}": "{day} de octubre de {year}",
   "November {day}, {year}": "{day} de noviembre de {year}",
   "December {day}, {year}": "{day} de diciembre de {year}",
-  "All versions →": "Todas las versiones →"
+  "All versions →": "Todas las versiones →",
+  "Select it. Press ⌥A. Done.": "Selecciona. Pulsa ⌥A. Listo."
  }
 }

@@ -894,7 +894,6 @@
   "Release History": "היסטוריית גרסאות",
   "Press <kbd>⌥A</kbd> in any text field to insert today’s date, a timestamp or a UUID. Selected files in Finder, or text in another app? <kbd>⌥A</kbd> acts on them directly, with no copying first.": "לוחצים <kbd>⌥A</kbd> בכל שדה טקסט כדי להוסיף את התאריך של היום, חותמת זמן או UUID. בחרתם קבצים ב-⁠Finder או טקסט באפליקציה אחרת? <kbd>⌥A</kbd> פועל עליהם ישירות, בלי להעתיק קודם.",
   "Select → Lens → Action": "בחירה ← Lens ← פעולה",
-  "Select it. Press <kbd>⌥A</kbd>. Done.": "בוחרים. לוחצים <kbd>⌥A</kbd>. וזהו.",
   "Smart Paste works on what you copy. Lens works on what you’ve selected or where you are, so you don’t have to copy first.": "Smart Paste עובד על מה שמעתיקים. Lens עובד על מה שבחרתם או על המקום שבו אתם נמצאים, כך שאין צורך להעתיק קודם.",
   "In Finder": "ב-⁠Finder",
   "Select files or a folder, or just open a folder: New File, New Folder, Copy Path, Copy Folder Path, Reveal, Open Terminal Here, Organize Folder… and Save Clipboard Here….": "בוחרים קבצים או תיקייה, או פשוט פותחים תיקייה: קובץ חדש, תיקייה חדשה, העתקת נתיב, העתקת נתיב התיקייה, הצגה, פתיחת Terminal כאן, סידור תיקייה… ושמירת הלוח כאן….",
@@ -988,6 +987,7 @@
   "October {day}, {year}": "{day} באוקטובר {year}",
   "November {day}, {year}": "{day} בנובמבר {year}",
   "December {day}, {year}": "{day} בדצמבר {year}",
-  "All versions →": "כל הגרסאות ←"
+  "All versions →": "כל הגרסאות ←",
+  "Select it. Press ⌥A. Done.": "בוחרים. לוחצים ⌥A. וזהו."
  }
 }

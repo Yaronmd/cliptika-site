@@ -18,7 +18,7 @@
 .legal h3{margin:22px 0 6px;font-size:1rem}
 /* comfortable targets for the brand and footer links (WCAG 2.2 target size) */
 .site-header .brand,.site-footer .brand,.footer-brand{min-height:44px;display:inline-flex;align-items:center}
-.footer-links a{display:inline-flex;align-items:center;min-height:32px}
+.footer-links a{display:inline-block;line-height:32px;min-height:32px;white-space:nowrap}
 .text-link{display:inline-flex;align-items:center;min-height:32px}
 .nav-links a{display:inline-flex;align-items:center;min-height:32px}
 /* header: the brand sits on a deliberate gutter instead of the window edge, with a larger mark */

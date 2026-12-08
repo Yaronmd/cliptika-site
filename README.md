@@ -22,25 +22,34 @@ into all five languages: `version`, `direct.minimumMacOS`, `direct.architectures
 spans (`<span data-version|data-macos|data-price|data-arch>`); never hardcode these values. Every state's text is in the
 catalogs already, and the build fails if a translation for any state is missing.
 
+**Release History** (`releases.html`) and the download values come from the app's release stage: `python3
+tools/release_import.py --stage <stage>/publish/website [--public] [--date YYYY-MM-DD]` checks the stage, copies the signed
+Sparkle feed and localized notes into `updates/` byte-for-byte, records the version in `releases.json` (`pending`, `public`
+or `withdrawn`) and points `release.json` at the DMG and SHA-256. Only public versions are listed, newest first, each with
+its localized date, macOS minimum, architectures, the app's release notes in the page language, SHA-256 and download
+(`download_click` for the newest, `download_previous_click` for earlier ones). The Pages workflow deploys `updates/` only in
+direct mode. Full flow, publication and rollback checklist: [LAUNCH_READINESS.md](LAUNCH_READINESS.md).
+
 States: the download is **live** only when `mode` is `"direct"` and `direct.download.available` is true with a URL; until
 then every CTA is the inert "Coming soon". Checkout is live only after the download, when `direct.checkout.available` is
 true with a URL; the price is shown only once `priceConfirmed` is true. `support.html`, `privacy.html` and `download.html`
-contain `data-pending` notes where the app's final license behaviour and network calls are not verified yet; the direct
-gate fails until they are replaced with verified text.
+now carry verified copy from the app's DIRECT_WEBSITE_HANDOFF.md; one `data-pending` note remains (the refund line on
+Support, an owner decision), and the direct gate fails until it is approved (attribute removed) or deleted.
 
 **Switching to launch (owner only, after the DMG is published):**
 
-1. In `release.json`: `mode: "direct"`; `direct.download`: `available: true`, `url` = the DMG file URL,
-   `releaseNotesUrl` = the GitHub release page (optional); `direct.checkout`: `priceConfirmed: true`, then `available: true`
-   and `url` = the Polar checkout link when checkout opens; confirm `minimumMacOS` and `architectures` against the build.
-2. Replace the `data-pending` notes with verified copy (license activation/recovery on Support and Download; the license
-   validation and update-check disclosure in Privacy), translate, and set `direct.verified.*` to true.
+1. `python3 tools/release_import.py --stage <stage>/publish/website --public --date <publication date>` (after the GitHub
+   release is public and its SHA-256 verified).
+2. In `release.json`: `mode: "direct"`, `direct.download.available: true`, `direct.checkout.priceConfirmed: true` and
+   `available: true` (the checkout and portal URLs are already set), every `direct.verified.*` true after its check; resolve
+   the refund `data-pending` note.
 3. `python3 tools/i18n_build.py && python3 tools/release_check.py --online && python3 tests/distribution_test.py`.
    `--online` requests both URLs; `--deploy` (the Pages workflow) runs the same checks.
 
 Tracked links use Umami attributes only (no extra JavaScript, so one click = one event; this records clicks, not
 downloads, installs or purchases): `download_click` and `buy_click`, each with `data-umami-event-placement` =
-`navigation`, `hero`, `cta`, `pricing`, `download-page` or `support`. `python3 tests/check_analytics.py` checks that every
+`navigation`, `hero`, `cta`, `pricing`, `download-page`, `support` or `release-history`; earlier versions on Release History
+use `download_previous_click`. `python3 tests/check_analytics.py` checks that every
 tracked link points to exactly the URL in `release.json`.
 
 Preview the launched site locally without real URLs: `python3 tools/preview_launch.py` builds `_preview/launch/`
@@ -82,7 +91,8 @@ The version the website shows comes from one place, `release.json` (`version`, a
 "New in …" link, eyebrow, the What's New title and the download version in all languages are filled from it by
 `tools/i18n_build.py`; translations contain no version number. For a new public release:
 
-1. Update `release.json` (version, label, DMG URL, release notes URL) and the English What's New page (`whats-new.html`),
+1. Import the release stage (`tools/release_import.py --stage … --public --date …`: version, label, DMG, SHA-256, notes,
+   Release History, feed) and update the English What's New page (`whats-new.html`),
    then run `python3 tools/i18n_build.py --missing <lang>` for de, he, es and ru, add the new strings to `i18n/*.json`,
    and build.
 2. `python3 tools/release_check.py` checks that every page shows only that version and matches the configured state.

@@ -206,7 +206,7 @@ def clean_notes(raw):
     """The app's release notes fragment → safe markup: comments and the title heading removed, only list/paragraph/
     emphasis tags kept, without attributes; everything else is escaped text."""
     from html.parser import HTMLParser
-    raw = re.sub(r'<!--.*?-->', '', raw, flags=re.S)
+    raw = re.sub(r'<!--.*?-->|<(script|style|template|iframe|object)\b.*?</\1\s*>', '', raw, flags=re.S | re.I)
     raw = re.sub(r'<h[1-6][^>]*>.*?</h[1-6]>', '', raw, flags=re.S | re.I)
     out = []
 

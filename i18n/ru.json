@@ -866,7 +866,6 @@
   "Release History": "История версий",
   "Press <kbd>⌥A</kbd> in any text field to insert today’s date, a timestamp or a UUID. Selected files in Finder, or text in another app? <kbd>⌥A</kbd> acts on them directly, with no copying first.": "Нажмите <kbd>⌥A</kbd> в любом текстовом поле, чтобы вставить сегодняшнюю дату, метку времени или UUID. Выделили файлы в Finder или текст в другом приложении? <kbd>⌥A</kbd> работает с ними сразу, без копирования.",
   "Select → Lens → Action": "Выделить → Lens → Действие",
-  "Select it. Press <kbd>⌥A</kbd>. Done.": "Выделите. Нажмите <kbd>⌥A</kbd>. Готово.",
   "Smart Paste works on what you copy. Lens works on what you’ve selected or where you are, so you don’t have to copy first.": "Smart Paste работает с тем, что вы копируете. Lens — с тем, что вы выделили, или с местом, где вы находитесь, так что копировать заранее не нужно.",
   "In Finder": "В Finder",
   "Select files or a folder, or just open a folder: New File, New Folder, Copy Path, Copy Folder Path, Reveal, Open Terminal Here, Organize Folder… and Save Clipboard Here….": "Выделите файлы или папку или просто откройте папку: «Новый файл», «Новая папка», «Копировать путь», «Копировать путь к папке», «Показать», «Открыть Терминал здесь», «Упорядочить папку…» и «Сохранить содержимое буфера обмена здесь…».",
@@ -960,6 +959,7 @@
   "October {day}, {year}": "{day} октября {year} г.",
   "November {day}, {year}": "{day} ноября {year} г.",
   "December {day}, {year}": "{day} декабря {year} г.",
-  "All versions →": "Все версии →"
+  "All versions →": "Все версии →",
+  "Select it. Press ⌥A. Done.": "Выделите. Нажмите ⌥A. Готово."
  }
 }

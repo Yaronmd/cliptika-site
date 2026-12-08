@@ -244,7 +244,7 @@ class DistributionTest(unittest.TestCase):
             self.assertIn('December 15, 2026', en)
             self.assertIn('Installing an older version', en, 'downgrade warning with more than one version')
             self.assertIn('<b>Test fixture:</b>', en)
-            self.assertNotIn('<script>alert', en, 'release notes are sanitized')
+            self.assertNotIn('alert(1)', en, 'release notes are sanitized, script bodies included')
             self.assertNotIn('onclick', en)
             self.assertNotIn('Cliptika 0.8</h2>', en, 'the notes title is dropped (the row has its own heading)')
             self.assertIn('macOS <bdi translate="no">15.0</bdi> or later', en)
