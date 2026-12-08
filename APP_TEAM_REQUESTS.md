@@ -1,69 +1,42 @@
-# Requests to the Cliptika app team (from the website, 2026-12-08)
+# App-team items, reconciled with the frozen candidate (RC-D2)
 
-The website was prepared without changing the app repositories. The website states the items below. Please confirm each
-one against the **final Direct build** (RC-D2 or later), or tell us what to change.
+**Reconciled on 2026-12-08.** The evidence is read-only:
+- `git show`/`git grep` at `a3a33fa` in `Cliptika-0.8.0-Direct`, which is RC-D2, 0.8.0 build 27;
+- the exported bundle `~/Documents/Cliptika-0.8.0-ReviewBuilds/Direct-RC-D2-a3a33fa/export/Cliptika.app`.
 
-Answer per item:
-- **Yes** — the website keeps the text as is; or
-- **No / different** — give the correct behaviour; the website updates its text in all five languages before launch.
+Nothing in the app repository or the candidate was changed. If a later candidate replaces RC-D2, re-run the checks in the
+last section.
 
-Until all three privacy claims (A1–A3) are confirmed, `release.json` `direct.verified.privacyPolicy` stays `false`, and the
-deploy gate blocks the direct launch.
+| # | Website claim | Verdict | Evidence in RC-D2 | Website action |
+|---|---|---|---|---|
+| A1 | "The optional Finder extension adds Cliptika actions to Finder." (Privacy) | **Confirmed** | `Contents/PlugIns/CliptikaFinderExtension.appex` is embedded, with `NSExtensionPointIdentifier` = `com.apple.FinderSync`. Onboarding checks `FIFinderSyncController.isExtensionEnabled`. | none |
+| A2 | Deactivate This Mac frees the Mac at Polar (Privacy, Support, Terms) | **Confirmed, needs internet** | `CliptikaPolarLicensing.swift`: `deactivateThisMac()` → `POST v1/customer-portal/license-keys/deactivate`. Only if Polar confirms is the local record removed and the Mac returns to Free. If offline it fails and the licence stays on this Mac (check "deactivate offline → licence kept on this Mac"). | Support now says it needs an internet connection |
+| A3 | Lens reads the selection once when opened; never password fields; never stored (Privacy) | **Confirmed** | `LensContextResolver.resolve()` → `DirectSelectedText.read(pid)`, called from `LensWindowController.show()` (Lens invoked). It also runs when the user grants Finder access inside the open Lens. `AXSecureTextField` (role or subrole) returns nil. The text lives only in the Lens session context. | none |
+| B1 | Price in the app | **Mismatch after day 30** | `CliptikaPolarConfig.displayPrice = "$14.99"` feeds the Lifetime card on the Pro page (line 373). The app's Buy button opens the same Polar checkout link as the website. | Owner/app decision below |
+| B2 | A discounted purchase needs no app change | **Confirmed** | The licence key comes from the Polar product benefit, whatever the price paid. The app validates keys, never prices. The discount is preset on the checkout link, so in-app purchases get it too. | none |
+| C1 | When Polar can't be reached | **Partly as drafted** | Offline, timeouts, 429 and 5xx never remove Pro (DL-5, "offline access indefinitely"). Only an *authoritative* Polar answer removes it: revoked, disabled, expired, activation gone, or 404 unknown key. So Pro keeps working for as long as the key stays valid at Polar. It would stop if the Polar organisation or key were deleted while the app can still reach Polar. | Terms clause reworded to match (still pending owner approval) |
+| C2 | Refunds | **Confirmed, with a delay** | Refund with "revoke benefits" → the next successful validation (every 24 h, retry after 6 h) returns "no longer active" → Pro is removed. A refunded customer who stays offline keeps Pro until they are next online (accepted limitation in the source). | Terms refund paragraph says "at its next online license check (about once a day)" |
+| C3 | Up to 2 Macs | **App side confirmed; Polar setting unverified** | The app relies on Polar's 403 "activation limit already reached" (DL-3: 2 Macs) and shows "This license is already active on 2 Macs…". The limit itself is the Polar benefit's setting. | Owner checks the Polar benefit `limit_activations = 2` (OWNER_SETUP.md) |
+| D1–D3 | Release pipeline | **Confirmed** | `website-release.json` for RC-D2 has build 27, the DMG `…/v0.8.0/Cliptika-0.8.0.dmg`, and `releaseDate` 2026-12-08, which is the prepare date. The website passes `--date <launch day>`. | none |
 
-## Privacy claims (privacy.html, all five languages)
+## The one open app decision: B1 (the in-app price)
 
-| # | Website text (English) | Question for the app team | Evidence seen so far |
-|---|---|---|---|
-| A1 | "The optional Finder extension adds Cliptika actions to Finder." (Privacy › Permissions) | Does the Finder extension ship and work in the **Direct** build, i.e. Developer ID with no App Store sandbox? If it does not ship, we remove the sentence. | Not verified in the Direct build. |
-| A2 | "Deactivate This Mac" frees that Mac's activation with Polar (Privacy › License checks; Support › Move to another Mac; Terms › Your license). | Does choosing **Deactivate This Mac** call Polar to release the activation, so the seat becomes available at once? Or does it only clear the key locally, so the customer must free the Mac in the Polar portal? | The menu label exists in `Localizable.xcstrings`; the network behaviour has not been verified. |
-| A3 | "When you open Lens, Cliptika also uses [Accessibility] to read the text selected in the app you're using, once, so Lens can offer actions on it; it never reads password fields and doesn't store that text." | Is the selected text read **only** when the user invokes Lens (⌥A or the menu)? Is it never read from secure text fields, and never persisted or logged? | `Cliptika-0.8.0-Direct/Halo/Halo/Context/DirectSelectedText.swift` doc comment says exactly this. Please confirm for the shipped code path. |
+During the 30-day offer, the app's "$14.99" matches the checkout. From day 31, checkout charges $19.99 but RC-D2 still
+shows $14.99. The checkout page shows the real price before payment, but the mismatch is misleading.
 
-## Pricing (launch offer)
+The website cannot fix this, and RC-D2 is frozen. Options:
+1. **Recommended: ship 0.8.1 before the offer ends.** Show no fixed price in the app (for example "Buy Lifetime Pro", where
+   the price is shown at checkout), or show $19.99. Sparkle delivers it to Direct users. The website's Release History and
+   feed take it through `release_import.py` as usual.
+2. Launch with a candidate that already has this change instead of RC-D2. This needs a new candidate and QA.
+3. Accept the mismatch for users who never update, and say in Terms or Support that the checkout price applies. This is
+   not recommended.
 
-**B1 — the hardcoded price in the app.**
-- `Cliptika-0.8.0-Direct/Halo/Halo/Entitlements/Direct/CliptikaPolarLicensing.swift:47` has `static let displayPrice = "$14.99"`.
-- The owner's pricing is:
-  - $19.99 regular;
-  - $14.99 launch offer for the first 30 days after the public launch.
-- After day 30 the app would still show $14.99, while the website and Polar checkout show $19.99.
+## Re-check commands (read-only) for a newer candidate
 
-Please choose one option:
-- (a) Show no price in the app, for example "Get Lifetime Pro" opening the website or the checkout. This is the simplest
-  option and is never stale.
-- (b) Show "$19.99", and leave the offer to the website and checkout.
-- (c) Ship a build before day 30 that changes it.
-
-The website team recommends (a).
-
-**B2 — the offer timing.**
-- The launch offer is a time-limited Polar discount on the same Lifetime Pro product. It needs no app change.
-- Please confirm that the app needs no new product ID and no special handling for discounted purchases. The license key
-  should be identical.
-
-## Licensing behaviour the Terms draft relies on
-
-**C1 — when Polar cannot be reached.**
-- The draft Terms say: "We may stop developing Cliptika; the copy you have installed keeps working, and Lifetime Pro stays
-  active on Macs where it is activated."
-- Support says: "Pro keeps working without an internet connection."
-- What does the app do when the daily license check fails, whether for a few days or permanently (for example, if the Polar
-  account ends)? Is there a grace period? Does Pro ever turn off on its own?
-- The clause stays marked as pending until you answer.
-
-**C2 — refunds.**
-- The draft refund policy says a refund "stops the license key working on all Macs". Polar revokes the license key when a
-  refund is issued with "revoke benefits", which is preselected for one-time purchases.
-- When does an already-activated Mac notice? At the next daily check? Is Pro then disabled?
-
-**C3 — activation limit.**
-- Lifetime Pro is "up to 2 Macs at a time" (Support, Download FAQ, Terms).
-- Please confirm that the Polar license key's activation limit is 2 in the final product configuration.
-
-## Release pipeline (already in LAUNCH_READINESS.md §4)
-
-- **D1**: `website-release.json.releaseDate` is the prepare date. The website passes the publication date with `--date`.
-- **D2**: Build numbers must increase with every release. The website importer now refuses a stage whose build is not
-  above every imported build, because Sparkle would never offer it.
-- **D3**: Keep these file names:
-  - `Cliptika-X.Y.Z.dmg`, under `/releases/download/vX.Y.Z/`;
-  - `Cliptika-X.Y.Z.html` and `Cliptika-X.Y.Z.<lang>.html` for the notes.
+```bash
+cd ~/Documents/Cliptika-0.8.0-Direct; R=<candidate commit>
+git grep -n "displayPrice\|revalidationInterval" $R -- Halo/Halo/Entitlements/Direct/CliptikaPolarLicensing.swift
+git grep -n "DirectSelectedText.read" $R -- '*.swift'
+ls <ReviewBuilds>/<candidate>/export/Cliptika.app/Contents/PlugIns/
+```

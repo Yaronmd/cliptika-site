@@ -26,7 +26,7 @@ CHECKOUT = 'https://buy.polar.sh/polar_cl_EXAMPLE'
 NOTES = 'https://github.com/example-owner/example-releases/releases/tag/v0.8.0'
 IGNORE = shutil.ignore_patterns('.git', 'marketing', 'qa', 'node_modules', '_preview', '*.png', '*.jpg', '*.mp4', 'assets')
 STAGE = ROOT / 'tests' / 'fixtures' / 'release-stage'   # synthetic app release stage; its DMG URL is DMG above
-LAUNCH = '2027-01-04'   # example public launch date: the launch offer runs 2027-01-04 … 2027-02-02 (30 days, UTC)
+LAUNCH = '2027-01-04T15:30:00Z'   # example public launch instant: the offer ends exactly 30 × 24 h later, 2027-02-03T15:30:00Z
 TODAY = '2027-01-10'    # every Site builds as if on this UTC date (CLIPTIKA_BUILD_DATE), unless a test says otherwise
 
 
@@ -160,18 +160,18 @@ class DistributionTest(unittest.TestCase):
                 self.assertIn(cta[lang['code']], home)
                 self.assertIn(f'href="{CHECKOUT}" data-umami-event="buy_click" data-umami-event-placement="pricing">{buy[lang["code"]]}</a>', home)
                 self.assertIn('<span data-offer-price>$14.99</span></strong> <s><span data-price>$19.99</span></s>', home)
-                self.assertIn('data-offer-ends="2027-02-03T00:00:00Z"', home)
+                self.assertIn('data-offer-ends="2027-02-03T15:30:00Z"', home)
                 self.assertIn('<div class="plan-regular" data-offer-regular hidden>', home)
-                self.assertIn('<span data-offer-until>' + {'en': 'February 2, 2027', 'de': '2. Februar 2027'}.get(lang['code'], ''),
-                              home)
+                self.assertIn('<span data-offer-until>' + {'en': 'February 3, 2027, 15:30 UTC', 'de': '3. Februar 2027, 15:30 UTC'}
+                              .get(lang['code'], ''), home)
                 self.assertIn('<span data-offer-saving>' + ('25%' if lang['code'] in ('en', 'he') else '25 %') + '</span>', home)
-                self.assertIn('data-offer-ends="2027-02-03T00:00:00Z"', s.page(lang, 'download.html'))
+                self.assertIn('data-offer-ends="2027-02-03T15:30:00Z"', s.page(lang, 'download.html'))
                 self.assertIn('<span data-version>0.8.0</span>', home)
                 self.assertIn('<span data-macos>15.2</span>', home)
                 ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', home, re.S).group(1))
                 self.assertEqual(ld['downloadUrl'], DMG)
                 self.assertEqual([o['price'] for o in ld['offers']], ['0', '14.99'])
-                self.assertEqual(ld['offers'][1]['priceValidUntil'], '2027-02-02')
+                self.assertEqual(ld['offers'][1]['priceValidUntil'], '2027-02-03')
                 dl = s.page(lang, 'download.html')
                 self.assertIn('data-umami-event-placement="download-page"', dl)
                 self.assertIn(f'href="{NOTES}"', dl)
@@ -197,11 +197,19 @@ class DistributionTest(unittest.TestCase):
         finally:
             s.close()
 
-    def test_launch_offer_ends_on_day_31(self):
-        for today, state in (('2027-01-03', 'pending'), ('2027-01-04', 'active'), ('2027-02-02', 'active'),
-                             ('2027-02-03', 'ended')):
-            self.assertEqual(dist.offer_state(launched(self.rel), dist.datetime.date.fromisoformat(today)), state, today)
-        s = Site(launched(self.rel), strip_pending=True, today='2027-02-03')
+    def test_launch_offer_lasts_exactly_30_days(self):
+        rel = launched(self.rel)
+        for now, state in (('2027-01-04T15:29:59Z', 'pending'), ('2027-01-04T15:30:00Z', 'active'),
+                           ('2027-02-03T15:29:59Z', 'active'), ('2027-02-03T15:30:00Z', 'ended')):
+            self.assertEqual(dist.offer_state(rel, dist.parse_instant(now)), state, now)
+        start, end = dist.offer_window(rel)
+        self.assertEqual(end - start, dist.datetime.timedelta(hours=720))
+        # the Pages schedule redeploys only in the 48 h after a boundary
+        for now, run in (('2027-01-04T15:00:00Z', False), ('2027-01-05T00:07:00Z', True), ('2027-01-20T00:07:00Z', False),
+                         ('2027-02-04T00:07:00Z', True), ('2027-02-05T16:00:00Z', False)):
+            self.assertEqual(dist.offer_boundary_recent(rel, dist.parse_instant(now)), run, now)
+        self.assertFalse(dist.offer_boundary_recent(self.rel), 'production: no offer start, the schedule never deploys')
+        s = Site(launched(self.rel), strip_pending=True, today='2027-02-04T00:07:00Z')
         try:
             self.assertEqual(s.build.returncode, 0, s.build.stdout)
             for lang in LANGS:
@@ -226,8 +234,8 @@ class DistributionTest(unittest.TestCase):
                     self.assertNotIn('href="terms.html', (ROOT / lang['path'] / page).read_text(), f'{lang["code"]}/{page}')
             self.assertNotIn('Refunds.', (ROOT / lang['path'] / 'support.html').read_text().replace('Refunds.</strong>', ''))
         self.assertNotIn('terms.html', (ROOT / 'sitemap.xml').read_text())
-        workflow = (ROOT / '.github' / 'workflows' / 'pages.yml').read_text()
-        self.assertIn('rm -f _site/terms.html', workflow, 'the Pages workflow drops the draft')
+        self.assertIn('python3 tools/assemble_site.py _site', (ROOT / '.github' / 'workflows' / 'pages.yml').read_text())
+        self.assertIn('if not dist.terms_approved(rel):', (ROOT / 'tools' / 'assemble_site.py').read_text(), 'the assembly drops the draft')
         rel = launched(self.rel, checkout=False)
         rel['legal']['termsApproved'] = True
         s = Site(rel)   # approved, but the draft notes are still in terms.html
@@ -286,7 +294,7 @@ class DistributionTest(unittest.TestCase):
             'must be below the regular price': lambda d: d['checkout']['launchOffer'].update(price='19.99'),
             'launchOffer.days': lambda d: d['checkout']['launchOffer'].update(days=0),
             'launchOffer.start (the public launch date) must be set': lambda d: d['checkout']['launchOffer'].update(start=''),
-            'must be YYYY-MM-DD': lambda d: d['checkout']['launchOffer'].update(start='4 Jan 2027'),
+            'must be the public launch instant in UTC': lambda d: d['checkout']['launchOffer'].update(start='4 Jan 2027'),
         }
         for expected, mutate in cases.items():
             rel = json.loads(json.dumps(base))

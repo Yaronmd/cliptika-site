@@ -7,7 +7,7 @@ const root = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 let n = 0; const ok = (name, cond) => { assert.ok(cond, name); n += 1; console.log('PASS  ' + name); };
 const index = read('index.html'), sp = read('smart-paste.html'), js = read('showcase.js').replace(/\bL\('((?:[^'\\]|\\.)*)'\)/g, "'$1'"),   /* i18n: L('…') wraps the same English labels */ css = read('showcase.css'), wn = read('whats-new.html');
-const pages = read('.github/workflows/pages.yml'), deployed = pages.split('cp ')[1].split('\n')[0];
+const deployed = read('tools/assemble_site.py').split("FILES = '''")[1].split("'''")[0];   // the published file list
 const between = (s, a, b) => { const i = s.indexOf(a); return i < 0 ? '' : s.slice(i, s.indexOf(b, i + a.length)); };
 const lines = js.split('\n');
 

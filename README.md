@@ -58,19 +58,20 @@ Preview the launched site locally without real URLs: `python3 tools/preview_laun
 ## Pricing, launch offer, Terms and publication check
 
 - **Price**: `direct.checkout.price` is the regular Lifetime Pro price ($19.99). `direct.checkout.launchOffer`
-  (`price` $14.99, `days` 30, `start`) is the introductory offer. `start` is set to the actual public launch date (UTC)
-  on launch day.
+  (`price` $14.99, `days` 30, `start`) is the introductory offer. `start` is the public launch instant in UTC
+  (e.g. `2027-01-04T15:30:00Z`), set at launch; the offer lasts exactly 30 × 24 h from it.
 - **Offer display**: the site shows the offer from `start` to `start + days`. `site.js` switches to the regular price at
   the end instant, and the Pages workflow's daily schedule rebuilds on the boundary days.
-- **Polar**: the discount on the checkout link must use the same window. See LAUNCH_READINESS.md §2.
-- **Build date**: `CLIPTIKA_BUILD_DATE=YYYY-MM-DD python3 tools/i18n_build.py` builds as of another date. The preview
-  accepts `--offer-start`.
+- **Polar**: the discount on the checkout link must use the same window. See OWNER_SETUP.md §0–§1.
+- **Build date**: `CLIPTIKA_BUILD_DATE=<YYYY-MM-DD or instant> python3 tools/i18n_build.py` builds as of another time.
+  The preview accepts `--offer-start <instant>`. `tools/assemble_site.py` assembles the deploy exactly as the workflow does.
 - **Terms** (`terms.html`, with the 30-day refund policy) is a draft until the owner sets `legal.termsApproved` (§3).
   Until then it is noindex, unlinked, out of the sitemap and dropped from the deploy, and checkout cannot go live.
 - **After a deploy**: run `python3 tools/verify_published.py`. It compares every published file byte for byte with the
   commit and waits out GitHub Pages' 10-minute cache. Exit 0 means current, 2 means still within the cache window,
   1 means the deploy differs.
-- Umami goals and funnels: `ANALYTICS_GOALS.md`. Questions for the app team: `APP_TEAM_REQUESTS.md`.
+- Owner setup (Polar, Umami goals and funnels, Safari testing, GitHub Pages): `OWNER_SETUP.md`. App-team items and
+  their evidence: `APP_TEAM_REQUESTS.md`. Launch rehearsal: `python3 tests/launch_sequence_test.py`.
 
 ## Dashboard and definitions
 

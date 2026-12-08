@@ -33,6 +33,21 @@ class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
 
+    def send_error(self, code, message=None, explain=None):
+        # Like GitHub Pages: a missing address gets the site's /404.html, with status 404
+        page = os.path.join(self.directory, '404.html')
+        if code == 404 and os.path.exists(page):
+            body = open(page, 'rb').read()
+            self.send_response(404)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            if self.command != 'HEAD':
+                self.wfile.write(body)
+            return
+        super().send_error(code, message, explain)
+
+
 class IPv6Server(http.server.ThreadingHTTPServer):
     address_family = socket.AF_INET6
 

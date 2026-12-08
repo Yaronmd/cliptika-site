@@ -51,7 +51,7 @@ ok('Lens page and Home link to the demo (0.8 What’s New covers Quick Visuals o
 const toolkit = home.split('id="work"')[1].split('</section>')[0];
 ok('desktop keeps the inline demo and the toolkit links to the full page on phones',
    /class="work org-sec d-only"/.test(home) && toolkit.includes('href="organize-folder.html"') && !home.includes('data-org '));
-const yml = fs.readFileSync(path.join(root, '.github/workflows/pages.yml'), 'utf8');
+const yml = fs.readFileSync(path.join(root, '.github/workflows/pages.yml'), 'utf8') + fs.readFileSync(path.join(root, 'tools/assemble_site.py'), 'utf8');   // workflow + its assembly step
 ok('deploy list includes the new page and its files (and What’s New)', ['organize-folder.html', 'organize.css', 'organize.js', 'whats-new.html', 'whats-new.css', 'whats-new.js'].every((f) => yml.includes(f)));
 ok('deploy runs only from main (staging is never published by a push to site/0.7.0)', /branches: \[main\]/.test(yml));
 console.log(`=== Organize Folder demo: ${n} checks passed ===`);

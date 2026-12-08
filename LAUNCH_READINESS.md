@@ -6,8 +6,8 @@ confirmations.**
 - `.md` files are never deployed.
 - Updated 2026-12-08.
 - Companion documents:
-  - `APP_TEAM_REQUESTS.md` (questions to the app team);
-  - `ANALYTICS_GOALS.md` (Umami goals and funnels).
+  - `OWNER_SETUP.md` (Polar, Umami, Safari, GitHub Pages: the owner's setup in one place);
+  - `APP_TEAM_REQUESTS.md` (app-team items reconciled with the frozen RC-D2 code, with evidence).
 
 ## 1. How a release reaches the website
 
@@ -36,7 +36,7 @@ The configuration lives in `release.json` › `direct.checkout`. Production curr
 
 ```json
 "price": "19.99",                                        regular Lifetime Pro price (one-time, lifetime, no subscription)
-"launchOffer": {"price": "14.99", "days": 30, "start": ""}   start = the actual public launch date (UTC), set on launch day
+"launchOffer": {"price": "14.99", "days": 30, "start": ""}   start = the public launch instant in UTC, set at launch
 ```
 
 **What the site shows**, on the home pricing card and the Download page, in five languages:
@@ -44,44 +44,38 @@ The configuration lives in `release.json` › `direct.checkout`. Production curr
 | State | Display |
 |---|---|
 | `start` empty (before launch, price confirmed) | **$19.99** one-time purchase · "Launch offer: $14.99 instead of $19.99 for the first 30 days after release." |
-| Offer running | **$14.99** ~~$19.99~~ one-time purchase · "Launch offer: save 25% through ‹last day› (UTC). The regular price of $19.99 applies after that." |
+| Offer running | **$14.99** ~~$19.99~~ one-time purchase · "Launch offer: save 25% until ‹end date, HH:MM UTC›. The regular price of $19.99 applies after that." |
 | After the offer | **$19.99** one-time purchase |
 
 - The saving is computed and rounded down (19.99 → 14.99 is 25.01%, shown as 25%).
-- The last day is localized like the Release History dates.
+- The end date is localized like the Release History dates, with the time in UTC.
 - JSON-LD shows the current price, plus `priceValidUntil` while the offer runs.
 
-**Window.** The offer runs from `start` 00:00 UTC to `start + 30 days` 00:00 UTC. Example: start 2027-01-04 means the last
-offer day is 2027-02-02 and the regular price applies from 2027-02-03 00:00 UTC.
-- If launch happens late in the UTC day, buyers get slightly less than 30 × 24 hours.
-- Set `days: 31` if the owner wants at least 30 full days from the launch moment.
+**Window: exactly 30 days.** `start` is the launch instant, e.g. `2027-01-04T15:30:00Z` (a bare date means 00:00 UTC).
+The offer ends at `start` + 30 × 24 h = `2027-02-03T15:30:00Z`, to the second, on the site and in Polar alike
+(`distribution.offer_window`; tested in `distribution_test.test_launch_offer_lasts_exactly_30_days`).
 
 **Automatic transition (no extra infrastructure).**
 1. Polar applies the discount until its `ends_at`, then ignores it, so checkout charges $19.99 from that instant. Polar
    docs: "A discount that no longer applies is ignored."
 2. The site's `site.js` hides the offer and shows the regular price at the same instant (`data-offer-ends`). This works
    even before any rebuild.
-3. The Pages workflow has a daily schedule (00:07 UTC). It rebuilds and deploys only on the offer's start day, end day and
-   the day after. This bakes the regular price into the HTML, all translations and the JSON-LD.
+3. The Pages workflow has a daily schedule (00:07 UTC). It rebuilds and deploys only within 48 h after the offer's start
+   or end instant (`offer_boundary_recent`), so one late or skipped run is covered. This bakes the regular price into
+   the HTML, all translations and the JSON-LD.
    - Scheduled runs work only from `main`.
    - GitHub can delay them.
    - Step 2 covers that gap.
 
 Existing customers keep Lifetime Pro: price changes on Polar affect only new purchases, and Terms › Buying Lifetime Pro says so.
 
-**Polar configuration** (owner, in the Polar dashboard; nothing here was changed):
-1. Lifetime Pro product price: **$19.99**. The handoff's current display price is $14.99, so change it before launch.
-   Polar: "You can change the amount of a fixed price at any time"; existing orders are unaffected.
-2. Discount "Launch offer":
-   - fixed amount **$5.00 USD**, rather than 25%, so the result is exactly $14.99;
-   - limited to the Lifetime Pro product;
-   - `starts_at` = `start`T00:00:00Z;
-   - `ends_at` = (`start` + 30 days)T00:00:00Z;
-   - no redemption limit.
-3. Checkout link (the one in `release.json` › `checkout.url`):
-   - preset that discount;
-   - turn **off** "Allow discount codes", so the preset can't be swapped or removed.
-4. Once the discount has been redeemed its terms are locked. To change the window, create a new discount and preset that.
+**Polar configuration**: `OWNER_SETUP.md` §1 (product $19.99, $5.00 fixed discount with the same `starts_at`/`ends_at`,
+preset on the checkout link with discount codes off, activation limit 2, refunds with "Revoke benefits"). Nothing in
+Polar was changed.
+
+**App display price (B1).** The frozen RC-D2 shows a hardcoded `$14.99` on its Pro page
+(`CliptikaPolarLicensing.swift:47`). Correct during the offer, wrong after it. Recommendation: ship 0.8.1 with $19.99
+(or no price) before the offer ends; the RC-D2 candidate is not modified.
 
 ## 3. Terms of Service and the 30-day refund policy (drafts, not approved)
 
@@ -120,7 +114,7 @@ line then appear in all languages.
 | `legal-entity` | Legal name, form and address of the seller behind "YBMG Studio", plus any registration or VAT number to show |
 | `lifetime-definition` | Confirm "lifetime" = no renewal fee, for as long as Cliptika is offered (not every future product or edition) |
 | `refund-policy` | Approve: 30 days, no reason needed, full refund through Polar, licence revoked on all Macs |
-| `end-of-development` | Approve "installed copy keeps working, Pro stays active", after the app team answers C1 |
+| `end-of-development` | Approve "installed copy keeps working; Pro never turns off for being offline and stays active while the key is valid with Polar" (matches the app's behaviour, C1) |
 | `liability` | Warranty disclaimer and liability wording (legal review) |
 | `governing-law` | Governing law and courts |
 | `terms-approval` | The draft banner itself |
@@ -145,12 +139,13 @@ line then appear in all languages.
 2. **GitHub release** public, and its SHA-256 matches (`publish-plan` steps 1–2).
 3. **Polar ready, not advertised:**
    - product price $19.99;
-   - launch discount with `starts_at` = launch day 00:00 UTC;
+   - launch discount with `starts_at` = the launch instant, `ends_at` = + 30 days (`OWNER_SETUP.md` §0–§1);
    - preset on the checkout link, discount codes off;
    - product active.
    Open the checkout link in a private window: it must show Cliptika Lifetime Pro at **$14.99** (from $19.99). Close the
    page without paying. Also open the customer portal link.
-4. **Terms approved** (§3) and app confirmations A1–A3 and B1 settled (`APP_TEAM_REQUESTS.md`).
+4. **Terms approved** (§3). App items: all confirmed in the frozen code except B1 (display price, §2) and the Polar
+   activation-limit setting (C3) — see `APP_TEAM_REQUESTS.md`.
 5. **Website commit**, on `claude/site-0.8`:
    1. `python3 tools/release_import.py --stage <stage>/publish/website --public --date <launch day>`
    2. Edit `release.json`:
@@ -158,17 +153,21 @@ line then appear in all languages.
       - `download.available: true`;
       - `checkout.priceConfirmed: true`;
       - `checkout.available: true`;
-      - `checkout.launchOffer.start: "<launch day>"`;
+      - `checkout.launchOffer.start: "<launch instant, e.g. 2027-01-04T15:30:00Z>"`;
       - `legal.termsApproved: true`;
       - `verified.notarized`, `verified.privacyPolicy` and `verified.licenseHelp` set to `true`.
    3. `python3 tools/i18n_build.py && python3 tools/release_check.py --deploy --online`.
       `--online` checks that the DMG and checkout links answer.
    4. Run the suites in §9 and look at http://localhost:4880/ (`python3 tools/serve-local.py 4880`).
-   5. Commit. Merge to `main` and push on the launch day itself, which must be the same UTC date as `start`.
+   5. Commit. Merge to `main` and push at the launch instant (not before: until `start` the site shows no running offer).
 6. **After the Pages run is green:**
    - `python3 tools/verify_published.py` must reach PASS. It polls up to 15 minutes because of the 10-minute cache.
    - Then run `Tools/release-direct.sh verify-published --stage <stage>`.
 7. Only now announce the launch.
+
+The whole sequence (coming soon → import → checkout blocked without price/Terms → launch → stale edge → current → offer
+end → rollback) is rehearsed by `python3 tests/launch_sequence_test.py` in a throwaway repository with a local Pages
+stand-in, using `tools/assemble_site.py` — the same assembly the workflow runs.
 
 Alternative, if Polar can't be ready on the launch day: deploy step 5 with `checkout.available: false`. The site then
 shows the download and the price, but no buy button. Repeat steps 3–6 later, with `start` set to the day sales open.
@@ -198,6 +197,7 @@ copy.
 - exits 0 when all files match;
 - exits 2 if a file still differs within the 11-minute cache window ("run again");
 - exits 1 if a file still differs after the window, the draft Terms are reachable, or a DMG/checkout link fails.
+- The scheduled offer-end rebuild and a rollback are subject to the same window; both are covered by the rehearsal.
 
 No CDN or extra infrastructure was added.
 
@@ -218,14 +218,14 @@ Fixed in this pass:
 - Terms had Privacy's social title and description;
 - What's New `<title>` was stale ("— Quick Visuals") and didn't match its social title.
 
-Remaining gaps, all optional:
-- (1) 8 localized meta descriptions are longer than 170 characters and may be cut in results:
-  - de: quick-visuals, whats-new;
-  - es: smart-paste, lens, quick-visuals, whats-new;
-  - ru: quick-visuals, whats-new.
-- (2) One English og:image for every page and language.
-- (3) No custom `404.html`, so GitHub's default page is shown.
-- (4) Search Console / Bing Webmaster verification and sitemap submission need the owner's accounts.
+Done in the final pass (tests enforce each):
+- localized social images `assets/og/cliptika-og-{en,de,he,es,ru}.png` (1200×630, `tools/og-images.mjs`), og:image and
+  twitter:image per language, translated alt text;
+- every description ≤170 characters (de/es/ru shortened);
+- a localized `404.html`: language from the path, then the reader's saved choice, then the browser; noindex; catalog
+  labels; root-absolute links; served with status 404 by GitHub Pages and by `tools/serve-local.py`.
+
+Remaining (owner accounts): Search Console / Bing verification and sitemap submission (`OWNER_SETUP.md` §5).
 
 ## 8. What's New from release metadata (review)
 
@@ -240,6 +240,8 @@ Recommendation:
 - If releases become frequent, add an optional `highlights` list (5 languages) to the app's `website-release.json`. The
   importer could render it as a short "Also new" block.
 - Not needed for 0.8.
+- Enforced: `tests/launch_sequence_test.py` checks that a launch adds the version to Release History in every language
+  and changes nothing in What's New outside its generated blocks.
 
 ## 9. Verification on 2026-12-08 (this branch)
 
@@ -248,76 +250,51 @@ Recommendation:
 | `python3 tools/i18n_build.py --check` | PASS (60 pages: 12 × 5 languages) |
 | `python3 tools/release_check.py` | PASS (coming-soon) |
 | `python3 tests/check_analytics.py` | PASS (0 tracked links before launch) |
-| `python3 tests/distribution_test.py` | 15 OK (pricing and offer states, offer end on day 31, Terms draft and approval, import, gate) |
-| `python3 tests/release_flow_test.py` | 2 OK (temporary git repo: 0.8.0 → 0.8.1 pending/public, downgrade refused, stale build refused, revert rollback, withdrawals) |
-| `python3 tests/verify_published_test.py` | 4 OK (local stand-in for Pages: current, stale edge then current, stale at timeout, wrong deploy and published draft) |
-| `python3 tests/seo_test.py` | 3 OK, plus the note in §7 |
+| `python3 tests/distribution_test.py` | 15 OK (prices and offer states, exact 30 × 24 h window and boundary schedule, Terms draft/approval, import, gate) |
+| `python3 tests/release_flow_test.py` | 2 OK (0.8.0 → 0.8.1, downgrade and stale build refused, revert rollback, withdrawals) |
+| `python3 tests/launch_sequence_test.py` | 1 OK: the full launch rehearsal (§4) incl. stale edge, offer end and rollback |
+| `python3 tests/verify_published_test.py` | 4 OK |
+| `python3 tests/seo_test.py` | 4 OK (incl. localized og:image, descriptions ≤170, localized 404) |
 | `node tests/i18n.test.js` / `organize` / `screenshot-model` / `text-direction` / `analytics-loader` | 23 / 31 / 13 / 32 / PASS |
 | `node tests/lang-switch.test.mjs` | 148 checks |
-| `node tests/launch-qa.test.mjs` | 3,557 checks: all pages × 5 languages × 3 widths × coming-soon and launch (now also layout width); launch-offer display and expiry swap |
-| `node tests/umami-delivery.test.mjs` | 7 checks: real Umami Cloud tracker, sends captured locally (see `ANALYTICS_GOALS.md`) |
+| `node tests/launch-qa.test.mjs` | 3,725 checks (pages × 5 languages × 3 widths, coming-soon and launch; offer display and expiry swap; localized 404 at 1440 and 390 px) |
+| `node tests/umami-delivery.test.mjs` | 7 checks (real Umami Cloud tracker; sends captured locally, none reached Umami) |
 
-- **Fixed while testing:** on phones the footer links could not wrap. The page laid out 430–588 px wide on a 390 px
-  screen, depending on language and state. The overflow check missed it because the browser widens the layout viewport.
-  Now the links wrap, and launch QA also checks the layout width.
-- **Safari:** `tests/safari_qa.py` is ready but did **not** run. safaridriver refuses until Safari › Settings ›
-  Developer › "Allow remote automation" is on. That is the owner's setting and was not changed.
-- **Not verified:**
-  - real GitHub, Polar and Umami online;
-  - the Polar discount in checkout;
-  - a real Sparkle update from the deployed feed;
-  - the scheduled workflow on GitHub (it runs only from `main`).
-- **One stray request:** during debugging, one unintercepted pageview with an all-zero test website ID reached
-  `gateway.umami.is`. It was rejected with HTTP 400, so no account received data.
+- **Fixed in this pass:** the workflow's header-block check would have failed on the new `404.html`; the assembly
+  moved to `tools/assemble_site.py` (byte-identical output to the old shell step, compared) and exempts it.
+- **Not run:** `tests/safari_qa.py` (needs the owner's Safari switch, `OWNER_SETUP.md` §3).
+- **Not verifiable from here:** real GitHub, Polar and Umami online; the Polar discount in checkout; a real Sparkle
+  update from the deployed feed; the scheduled workflow on GitHub (runs only from `main`).
 
-## 10. Final consolidated checklist
+## 10. Final owner checklist
 
-**Owner decisions**
-- [ ] O1 Launch GO (RC-D2) and the launch date. This date is also `launchOffer.start` and the Polar discount `starts_at`.
-- [ ] O2 Confirm the prices: regular $19.99, launch $14.99 for 30 days (`days: 30`, or 31 for 30 full days from launch).
-      Set Polar's product price to $19.99.
-- [ ] O3 Create the Polar discount: $5.00 off Lifetime Pro, the `starts_at`/`ends_at` window from §2, preset on the
-      checkout link, discount codes off.
-- [ ] O4 Approve or edit the Terms and refund policy (§3). Provide the legal entity and address, the governing law and
-      courts, the liability wording and the "lifetime" definition. Check EU/UK withdrawal wording with Polar or a lawyer.
-      Then remove the draft markers and set `legal.termsApproved: true`.
-- [ ] O5 Optional: create the Umami variables (`UMAMI_WEBSITE_ID`, `UMAMI_SCRIPT_URL`) and the goals in `ANALYTICS_GOALS.md`.
-- [ ] O6 Enable Safari's "Allow remote automation" once and run `python3 tests/safari_qa.py`, or test Safari by hand.
-- [ ] O7 Optional SEO: shorten the 8 long descriptions, add localized OG images and a 404 page, set up Search Console.
-- [ ] O8 Merge `claude/site-0.8` to `main` and push on the launch day (§4 order).
+Before launch day
+- [ ] Approve or edit the Terms and refund policy (§3): legal entity and address, governing law, liability wording,
+      "lifetime" definition, EU/UK withdrawal wording (Polar or a lawyer). Then remove the draft markers and set
+      `legal.termsApproved: true`.
+- [ ] Decide B1: ship 0.8.1 with the app's Pro-page price at $19.99 (or none) before the offer ends.
+- [ ] Polar (`OWNER_SETUP.md` §1): product $19.99, activation limit 2, discount $5.00 with the launch window, preset on
+      the checkout link, codes off. Don't activate anything early; don't buy.
+- [ ] Optional: Umami variables and goals (§2), Safari QA (§3), Search Console (§5).
 
-**Application-team confirmations** (`APP_TEAM_REQUESTS.md`)
-- [ ] A1 The Finder extension ships in Direct.
-- [ ] A2 Deactivate This Mac releases the activation at Polar.
-- [ ] A3 Lens reads selected text only when invoked; never from secure fields; never stored.
-- [ ] B1 The app's hardcoded `displayPrice "$14.99"`: remove it, or show $19.99.
-- [ ] B2 No app change is needed for a discounted purchase.
-- [ ] C1 What Pro does when the license check can't reach Polar (for the Terms clause).
-- [ ] C2 When a refunded (revoked) key stops Pro on activated Macs.
-- [ ] C3 The Polar activation limit is 2.
+Launch (in this order, §4)
+- [ ] RC-D2 GO; GitHub release public; DMG SHA-256 matches the stage.
+- [ ] Checkout link in a private window shows $14.99 after `starts_at`; close without paying.
+- [ ] Import the stage, set `release.json` (launch instant in `launchOffer.start`), `release_check.py --deploy --online`
+      PASS, suites PASS; merge to `main` and push at the launch instant.
+- [ ] Pages run green → `python3 tools/verify_published.py` exit 0 → `Tools/release-direct.sh verify-published` → announce.
 
-**Real-publication verification** (launch day, in order)
-- [ ] GitHub release public; `curl -sL <DMG> | shasum -a 256` equals the stage's SHA-256.
-- [ ] Polar checkout link opens in a private window showing $14.99 (from $19.99); close it without paying. The portal
-      link opens.
-- [ ] Local: `release_check.py --deploy --online` PASS, and all suites in §9 pass.
-- [ ] After the push: Pages run green, `python3 tools/verify_published.py` PASS, then
-      `Tools/release-direct.sh verify-published --stage <stage>` exit 0.
-- [ ] `https://cliptika.app/terms.html` loads (approved), and `https://cliptika.app/updates/appcast.xml` offers 0.8.0.
-- [ ] Umami Realtime shows a pageview and one `download_click` with a placement.
-- [ ] Day 31, after 00:00 UTC (`start` + 30 days):
-  - the site shows $19.99 and the checkout link charges $19.99 (open it; don't pay);
-  - the 00:07 UTC scheduled Pages run deployed;
-  - `python3 tools/verify_published.py` PASS.
+After
+- [ ] At `start` + 30 days: site and checkout show $19.99; the next 00:07 UTC run deployed; `verify_published.py` exit 0.
+- [ ] If anything is wrong: `git revert <launch commit>`, push, pause the Polar product, `verify_published.py` (§5).
 
 ## 11. Continuation checkpoint
 
-- **Done:** everything above, on `claude/site-0.8` after 12b80d4 (see `git log`).
-- **Exact next step:** wait for RC-D2 GO and the owner decisions O1–O4. Then follow §4 with the real stage.
-  - Preview first: `python3 tools/preview_launch.py --stage <stage>/publish/website [--offer-start YYYY-MM-DD]`.
-  - Then open http://localhost:4880/_preview/launch/.
-- **Risks:**
-  - es/ru notes may change after Codex's review (re-import);
-  - the legal items O4;
-  - the app's hardcoded price (B1);
-  - delays in the scheduled workflow (covered by `site.js`).
+- **Done:** pricing architecture (exact 30-day window), automated site/Polar transition, Terms kept in draft, SEO
+  (localized social images, descriptions, 404), `OWNER_SETUP.md`, app-team reconciliation, launch rehearsal; all on
+  `claude/site-0.8` (local; see `git log`).
+- **Next:** the owner items in §10. Preview with the real stage first:
+  `python3 tools/preview_launch.py --stage <stage>/publish/website [--offer-start <instant>]`, then
+  http://localhost:4880/_preview/launch/.
+- **Risks:** legal items (§3); B1 app price after the offer; es/ru notes changing after Codex's review (re-import);
+  scheduled-run delays (covered by `site.js`).

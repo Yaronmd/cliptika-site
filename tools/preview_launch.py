@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Local preview of the launched (direct) website, for review before the owner flips release.json. Never deployed.
 
-  python3 tools/preview_launch.py [--no-checkout] [--offer-start YYYY-MM-DD] [--stage <stage>/publish/website]
+  python3 tools/preview_launch.py [--no-checkout] [--offer-start YYYY-MM-DDTHH:MM:SSZ] [--stage <stage>/publish/website]
 
 Builds a copy of this site into _preview/launch/ (gitignored) with release.json switched to "direct", the price confirmed
 and every launch verification marked, using placeholder URLs on the reserved .invalid domain: the buttons look and track
@@ -37,9 +37,9 @@ d['download'].update(available=True, url='https://downloads.example.invalid/Clip
 d['checkout'].update(priceConfirmed=True)
 if '--no-checkout' not in sys.argv:
     d['checkout'].update(available=True, url='https://checkout.example.invalid/cliptika-lifetime-pro')
-    # as on launch day: the 30-day launch offer starts today (UTC); --offer-start YYYY-MM-DD previews another day
+    # as at launch: the 30-day launch offer starts now (UTC); --offer-start 2027-01-04T15:00:00Z previews another instant
     i = sys.argv.index('--offer-start') + 1 if '--offer-start' in sys.argv else 0
-    d['checkout']['launchOffer']['start'] = sys.argv[i] if i else __import__('datetime').datetime.now(__import__('datetime').timezone.utc).date().isoformat()
+    d['checkout']['launchOffer']['start'] = sys.argv[i] if i else __import__('datetime').datetime.now(__import__('datetime').timezone.utc).strftime('%Y-%m-%dT%H:%M:00Z')
 rel.setdefault('legal', {})['termsApproved'] = True   # preview the Terms footer link and refund line (draft text kept)
 for k in d['verified']:
     if not k.startswith('_'):

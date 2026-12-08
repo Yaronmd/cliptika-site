@@ -322,6 +322,9 @@ def rewrite_urls(src, lang):
 def localize_meta(src, lang, page):
     src = re.sub(r'<html[^>]*>', f'<html lang="{lang["hreflang"]}" dir="{lang["dir"]}"' + (' data-site-root="../"' if lang['path'] else '') + '>', src, count=1)
     src = re.sub(r'(<meta property="og:url" content=")[^"]*(")', lambda m: m.group(1) + page_url(lang, page) + m.group(2), src)
+    # localized social card (tools/og-images.mjs renders one per language with the translated tagline)
+    if (ROOT / 'assets' / 'og' / f'cliptika-og-{lang["code"]}.png').exists():
+        src = src.replace('assets/og/cliptika-og-en.png', f'assets/og/cliptika-og-{lang["code"]}.png')
     return src
 
 

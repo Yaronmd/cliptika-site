@@ -31,8 +31,8 @@ States
   offer     direct.checkout.launchOffer, judged on the build date (UTC; env CLIPTIKA_BUILD_DATE=YYYY-MM-DD overrides):
             "none" no offer price configured · "pending" no start date yet (or it is in the future): the offer is
             announced as "for the first N days after release" · "active" start <= today < start + days · "ended".
-            The start is the actual public launch date, set at launch together with checkout.available and the
-            Polar discount (same starts_at/ends_at, 00:00 UTC). An active offer carries data-offer-ends; site.js
+            The start is the actual public launch instant (UTC), set at launch together with checkout.available; the
+            offer lasts exactly `days` × 24 h, and the Polar discount uses the same starts_at/ends_at. An active offer carries data-offer-ends; site.js
             switches to the regular price at that instant even if no rebuild has happened yet, and the Pages
             workflow's daily rebuild bakes the regular price in (see LAUNCH_READINESS.md › Launch offer).
 Nothing here fetches, charges or publishes anything; it only writes links the owner configured.
@@ -97,9 +97,27 @@ def terms_approved(rel):
     return bool((rel.get('legal') or {}).get('termsApproved'))
 
 
+UTC = datetime.timezone.utc
+
+
+def parse_instant(v):
+    """'YYYY-MM-DD' (00:00 UTC) or 'YYYY-MM-DDTHH:MM[:SS]Z' -> aware UTC datetime; ValueError otherwise."""
+    v = str(v).strip()
+    if re.fullmatch(r'\d{4}-\d{2}-\d{2}', v):
+        return datetime.datetime.combine(datetime.date.fromisoformat(v), datetime.time(), UTC)
+    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z', v):
+        raise ValueError(v)
+    return datetime.datetime.fromisoformat(v[:-1]).replace(tzinfo=UTC)
+
+
 def build_date():
+    """The instant the build represents: now (UTC), or env CLIPTIKA_BUILD_DATE (a date = 00:00 UTC, or a UTC instant)."""
     v = os.environ.get('CLIPTIKA_BUILD_DATE', '').strip()
-    return datetime.date.fromisoformat(v) if v else datetime.datetime.now(datetime.timezone.utc).date()
+    return parse_instant(v) if v else datetime.datetime.now(UTC).replace(microsecond=0)
+
+
+def iso_z(t):
+    return t.astimezone(UTC).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
 def _offer(rel):
@@ -107,19 +125,28 @@ def _offer(rel):
 
 
 def offer_window(rel):
-    """(first day, first day after) of the launch offer, or None while no start date is set."""
+    """(start, end) instants of the launch offer in UTC, end = start + exactly `days` × 24 h; None while no start is set.
+    start is the actual public launch instant ('2027-01-04T15:00:00Z'); a bare date means 00:00 UTC that day."""
     lo = _offer(rel)
     try:
-        start = datetime.date.fromisoformat(str(lo.get('start', '')))
+        start = parse_instant(lo.get('start', ''))
     except ValueError:
         return None
     return start, start + datetime.timedelta(days=int(lo.get('days') or 0))
+
+
+def offer_boundary_recent(rel, now=None, hours=48):
+    """True when the offer started or ended within the last `hours`: the Pages schedule redeploys only then."""
+    w, now = offer_window(rel), now or build_date()
+    return bool(w) and rel.get('mode') == 'direct' and any(datetime.timedelta(0) <= now - b <= datetime.timedelta(hours=hours) for b in w)
 
 
 def offer_state(rel, today=None):
     if not str(_offer(rel).get('price', '')).strip():
         return 'none'
     w, today = offer_window(rel), today or build_date()
+    if isinstance(today, datetime.date) and not isinstance(today, datetime.datetime):
+        today = datetime.datetime.combine(today, datetime.time(), UTC)
     if not w or today < w[0]:
         return 'pending'
     return 'active' if today < w[1] else 'ended'
@@ -210,7 +237,7 @@ def validate(rel):
         if not (isinstance(lo.get('days'), int) and 1 <= lo['days'] <= 90):
             p.append(f"release.json: direct.checkout.launchOffer.days {lo.get('days')!r} must be a whole number of days (1-90)")
         if lo.get('start') and not offer_window(rel):
-            p.append(f"release.json: direct.checkout.launchOffer.start {lo['start']!r} must be YYYY-MM-DD (the public launch date, UTC)")
+            p.append(f"release.json: direct.checkout.launchOffer.start {lo['start']!r} must be the public launch instant in UTC, e.g. 2027-01-04T15:00:00Z (or YYYY-MM-DD for 00:00 UTC)")
         if co.get('available') and not lo.get('start'):
             p.append('release.json: direct.checkout.launchOffer.start (the public launch date) must be set when checkout '
                      'becomes available, or remove launchOffer.price to launch without the offer')
@@ -317,12 +344,12 @@ def price_html(rel, st):
     them in at data-offer-ends, so the page is right the moment the Polar discount expires, before any rebuild."""
     offer = st.get('offer', 'none')
     if offer == 'active':
-        ends = offer_window(rel)[1].isoformat() + 'T00:00:00Z'
+        ends = iso_z(offer_window(rel)[1])
         return (f'<div class="plan-offer" data-offer-ends="{ends}">'
                 '<p class="plan-price"><strong><span data-offer-price></span></strong> <s><span data-price></span></s> '
                 '<span>one-time purchase</span></p>'
-                '<p class="plan-offer-note">Launch offer: save <span data-offer-saving></span> through '
-                '<span data-offer-until></span> (UTC). The regular price of <span data-price></span> applies after that.</p>'
+                '<p class="plan-offer-note">Launch offer: save <span data-offer-saving></span> until '
+                '<span data-offer-until></span>. The regular price of <span data-price></span> applies after that.</p>'
                 f'</div><div class="plan-regular" data-offer-regular hidden>{REGULAR_PRICE}</div>')
     if offer == 'pending':
         return (REGULAR_PRICE + '<p class="plan-offer-note">Launch offer: <span data-offer-price></span> instead of '
@@ -465,7 +492,7 @@ def variants(rel):
     seen = []
     sample.setdefault('direct', {}).setdefault('download', {})['sha256'] = '0' * 64
     sample.setdefault('legal', {})['termsApproved'] = True
-    sample['direct'].setdefault('checkout', {}).setdefault('launchOffer', {}).update(start='2000-01-01', days=30)
+    sample['direct'].setdefault('checkout', {}).setdefault('launchOffer', {}).update(start='2000-01-01T12:00:00Z', days=30)
     for st in all_states():
         for name in NAMES:
             if name == 'jsonld':
@@ -493,7 +520,7 @@ def jsonld(rel, st):
                  'url': co['url'], 'description': 'Cliptika Lifetime Pro'}
         if st.get('offer') == 'active':   # the daily rebuild drops this the day the offer ends
             offer.update(price=str(co['launchOffer']['price']),
-                         priceValidUntil=(offer_window(rel)[1] - datetime.timedelta(days=1)).isoformat())
+                         priceValidUntil=(offer_window(rel)[1] - datetime.timedelta(seconds=1)).date().isoformat())
         offers.append(offer)
     data = {'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'Cliptika',
             'applicationCategory': 'UtilitiesApplication', 'operatingSystem': f"macOS {d.get('minimumMacOS', '')} or later",
@@ -524,9 +551,10 @@ def fill_values(src, rel, strings=None, lang='en', root=None):
             'offer-saving': t(PERCENT_KEY).replace('{n}', str(offer_saving(rel))), 'offer-until': '',
             'sha': (_direct(rel).get('download') or {}).get('sha256', '')}
     w = offer_window(rel)
-    if w:
-        last = w[1] - datetime.timedelta(days=1)
-        vals['offer-until'] = t(DATE_KEYS[last.month - 1]).replace('{day}', str(last.day)).replace('{year}', str(last.year))
+    if w:   # the exact end instant: "<localized date>, HH:MM UTC"
+        end = w[1]
+        vals['offer-until'] = (t(DATE_KEYS[end.month - 1]).replace('{day}', str(end.day)).replace('{year}', str(end.year))
+                               + end.strftime(', %H:%M UTC'))
     src = VALUE_SPAN.sub(lambda m: m.group(1) + html.escape(vals[m.group(2)]) + m.group(3), src)
     src = DATE_EL.sub(lambda m: m.group(1) + t(DATE_KEYS[int(m.group(3)) - 1]).replace('{day}', str(int(m.group(4))))
                       .replace('{year}', m.group(2)) + m.group(5), src)

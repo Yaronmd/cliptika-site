@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#121116" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#fcfcfb" media="(prefers-color-scheme: light)"><title>Page not found — Cliptika</title>
+<!-- GitHub Pages serves this one file, from the site root, for every missing address (/x, /de/x, /he/old/page…), so all
+     links and assets are root-absolute. Language: the address prefix (/de/ …), else the visitor's saved choice
+     (localStorage "cliptika.lang", set by the language menu), else the browser's languages, else English. Without
+     JavaScript the English text and links to every language's homepage are shown. Hand-written: the translations below
+     match the site catalogs (i18n/*.json) for Home, Download, Release History and Support; tests/seo_test.py checks them. -->
+<link rel="icon" href="/favicon.png" type="image/png" sizes="32x32"><link rel="stylesheet" href="/style.css?v=preview-19"><link rel="stylesheet" href="/site.css?v=s20"><script defer src="/analytics-config.js"></script><script defer src="/analytics.js"></script>
+<style>.nf{padding:clamp(56px,12vh,120px) 0 80px}.nf h1{font-size:clamp(2.2rem,6vw,3.4rem);letter-spacing:-.02em;margin:0 0 10px}.nf p{color:var(--text2);font-size:1.05rem;margin:0 0 26px;max-width:560px}.nf-links{display:flex;flex-wrap:wrap;gap:10px 22px;margin:0 0 34px;padding:0;list-style:none}.nf-links a{font-weight:620}.nf-langs{color:var(--text3);font-size:.92rem}.nf-langs a{margin-inline-end:14px;color:inherit}[data-nf]{display:none}[data-nf].on{display:block}</style></head><body>
+<header class="site-header"><div class="container nav-shell"><a class="brand" href="/" data-nf-home><img src="/assets/icons/cliptika-app-icon-64.png" alt="" width="30" height="30">Cliptika</a></div></header>
+<main id="main" class="container nf">
+<section data-nf="en" lang="en" dir="ltr" class="on"><h1>Page not found</h1><p>The page you’re looking for doesn’t exist or has moved.</p><ul class="nf-links"><li><a href="/">Home</a></li><li><a href="/download.html">Download</a></li><li><a href="/releases.html">Release History</a></li><li><a href="/support.html">Support</a></li></ul></section>
+<section data-nf="de" lang="de" dir="ltr"><h1>Seite nicht gefunden</h1><p>Die gesuchte Seite gibt es nicht oder sie wurde verschoben.</p><ul class="nf-links"><li><a href="/de/">Startseite</a></li><li><a href="/de/download.html">Download</a></li><li><a href="/de/releases.html">Versionsverlauf</a></li><li><a href="/de/support.html">Support</a></li></ul></section>
+<section data-nf="he" lang="he" dir="rtl"><h1>הדף לא נמצא</h1><p>הדף שחיפשת לא קיים או שהועבר למקום אחר.</p><ul class="nf-links"><li><a href="/he/">דף הבית</a></li><li><a href="/he/download.html">הורדה</a></li><li><a href="/he/releases.html">היסטוריית גרסאות</a></li><li><a href="/he/support.html">תמיכה</a></li></ul></section>
+<section data-nf="es" lang="es" dir="ltr"><h1>Página no encontrada</h1><p>La página que buscas no existe o se ha movido.</p><ul class="nf-links"><li><a href="/es/">Inicio</a></li><li><a href="/es/download.html">Descargar</a></li><li><a href="/es/releases.html">Historial de versiones</a></li><li><a href="/es/support.html">Soporte</a></li></ul></section>
+<section data-nf="ru" lang="ru" dir="ltr"><h1>Страница не найдена</h1><p>Такой страницы нет или она была перемещена.</p><ul class="nf-links"><li><a href="/ru/">Домой</a></li><li><a href="/ru/download.html">Скачать</a></li><li><a href="/ru/releases.html">История версий</a></li><li><a href="/ru/support.html">Поддержка</a></li></ul></section>
+<p class="nf-langs"><a href="/" hreflang="en" lang="en">English</a><a href="/de/" hreflang="de" lang="de">Deutsch</a><a href="/he/" hreflang="he" lang="he">עברית</a><a href="/es/" hreflang="es" lang="es">Español</a><a href="/ru/" hreflang="ru" lang="ru">Русский</a></p>
+</main>
+<script>
+(() => {
+  const LANGS = { en: ['Page not found — Cliptika', 'ltr'], de: ['Seite nicht gefunden — Cliptika', 'ltr'], he: ['הדף לא נמצא — Cliptika', 'rtl'],
+    es: ['Página no encontrada — Cliptika', 'ltr'], ru: ['Страница не найдена — Cliptika', 'ltr'] };
+  const fromPath = (location.pathname.match(/^\/(de|he|es|ru)(?:\/|$)/) || [])[1];
+  let saved = null;
+  try { saved = localStorage.getItem('cliptika.lang'); } catch (e) {}
+  const fromBrowser = (navigator.languages || [navigator.language || '']).map((l) => String(l).slice(0, 2).toLowerCase()).find((l) => LANGS[l]);
+  const lang = fromPath || (LANGS[saved] ? saved : null) || fromBrowser || 'en';
+  document.documentElement.lang = lang; document.documentElement.dir = LANGS[lang][1]; document.title = LANGS[lang][0];
+  document.querySelectorAll('[data-nf]').forEach((s) => s.classList.toggle('on', s.dataset.nf === lang));
+  document.querySelector('[data-nf-home]').href = lang === 'en' ? '/' : `/${lang}/`;
+})();
+</script></body></html>

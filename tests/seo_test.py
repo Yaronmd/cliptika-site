@@ -5,8 +5,9 @@
 Checks per page: one non-empty <title> and meta description (unique per language), lang/dir, canonical = the page's own
 URL, hreflang alternates for all five languages plus x-default (reciprocal, same set on every language version),
 Open Graph and Twitter tags that match the page's title/description/URL/locale, an existing 1200×630 og:image, at most
-one valid JSON-LD block. Site-wide: sitemap.xml lists exactly the published pages with the same alternates, robots.txt
-points to it and keeps /updates/ and /_preview/ out, and the draft Terms are noindex and unlisted.
+one valid JSON-LD block, descriptions ≤170 characters, the language's own og image. Site-wide: sitemap.xml lists exactly the published pages with the same alternates, robots.txt
+points to it and keeps /updates/ and /_preview/ out, the draft Terms are noindex and unlisted, and 404.html is
+localized (five sections, catalog labels, root-absolute links) and noindex.
 """
 import html
 import json
@@ -34,9 +35,6 @@ def meta(head, attr, key):
     return [html.unescape(v) for v in found]
 
 
-LONG = []
-
-
 def published(page):
     return page != 'terms.html' or dist.terms_approved(REL)
 
@@ -54,9 +52,7 @@ class SeoTest(unittest.TestCase):
                 title = html.unescape(t[0]).strip()
                 desc = meta(head, 'name', 'description')
                 self.assertTrue(title and len(desc) == 1 and len(desc[0]) >= 50, f'{tag}: title/description')
-                self.assertLessEqual(len(desc[0]), 320, f'{tag}: description is {len(desc[0])} characters')
-                if len(desc[0]) > 170:   # search results usually cut near 155-160 characters: a note, not a failure
-                    LONG.append(f'{tag} ({len(desc[0])})')
+                self.assertLessEqual(len(desc[0]), 170, f'{tag}: description is {len(desc[0])} characters (search results cut near 160)')
                 titles.setdefault(lang['code'], {}).setdefault(title, []).append(page)
                 self.assertRegex(src, rf'<html lang="{lang["hreflang"]}"', tag)
                 self.assertEqual(re.findall(r'<link rel="canonical" href="([^"]+)"', head), [url(lang, page)], f'{tag}: canonical')
@@ -75,7 +71,8 @@ class SeoTest(unittest.TestCase):
                 self.assertEqual(meta(head, 'name', 'twitter:card'), ['summary_large_image'], tag)
                 img = meta(head, 'property', 'og:image')
                 self.assertEqual(len(img), 1, tag)
-                self.assertTrue(img[0].startswith(SITE + '/'), tag)
+                self.assertEqual(img[0], f'{SITE}/assets/og/cliptika-og-{lang["code"]}.png', f'{tag}: localized og:image')
+                self.assertEqual(meta(head, 'name', 'twitter:image'), img, f'{tag}: twitter:image')
                 f = ROOT / img[0][len(SITE) + 1:]
                 self.assertTrue(f.exists(), f'{tag}: og:image {f} exists')
                 w, h = struct.unpack('>II', f.read_bytes()[16:24])
@@ -106,6 +103,23 @@ class SeoTest(unittest.TestCase):
         for path in ('/updates/', '/_preview/'):
             self.assertIn(f'Disallow: {path}', robots)
 
+    def test_localized_404(self):
+        src = (ROOT / '404.html').read_text()
+        self.assertIn('<meta name="robots" content="noindex">', src)
+        self.assertNotRegex(src, r'(?:href|src)="(?!/|https://|#)', 'root-absolute links only: 404.html is served at any depth')
+        labels = ['Home', 'Download', 'Release History', 'Support']
+        for lang in LANGS:
+            code = lang['code']
+            m = re.search(rf'<section data-nf="{code}" lang="{code}" dir="{"rtl" if code == "he" else "ltr"}"[^>]*>(.*?)</section>', src, re.S)
+            self.assertTrue(m, f'404: section {code}')
+            links = re.findall(r'<a href="([^"]+)">([^<]+)</a>', m.group(1))
+            cat = {} if code == 'en' else json.loads((ROOT / 'i18n' / f'{code}.json').read_text())['strings']
+            self.assertEqual([t for _, t in links], [cat.get(k, k) for k in labels], f'404 {code}: labels follow the catalog')
+            for href, _ in links:
+                f = ROOT / href.lstrip('/')
+                self.assertTrue((f / 'index.html' if href.endswith('/') else f).exists(), f'404 {code}: {href}')
+        self.assertNotIn('404.html', (ROOT / 'sitemap.xml').read_text())
+
     def test_index_structured_data(self):
         for lang in LANGS:
             src = (ROOT / lang['path'] / 'index.html').read_text()
@@ -117,7 +131,4 @@ class SeoTest(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    r = unittest.main(exit=False).result
-    if LONG:
-        print(f'NOTE {len(LONG)} meta descriptions longer than 170 characters (may be cut in search results): ' + ', '.join(LONG))
-    sys.exit(not r.wasSuccessful())
+    unittest.main()

@@ -112,11 +112,11 @@ for (const l of LANGS) for (const p of PAGES) {
   assert.ok(h.includes(`src="${up}analytics-config.js"`) && h.includes(`src="${up}analytics.js"`), `${l.code}/${p} analytics loader`);
 }
 ok('analytics loader (unchanged) on every page; no new tracking', !/umami/i.test(read('i18n.js')) && !/data-umami-event="(?!download_click"|buy_click")/.test(de + he));
-const yml = read('.github/workflows/pages.yml');
+const yml = read('.github/workflows/pages.yml') + read('tools/assemble_site.py');   // workflow + its assembly step
 ok('deploy copies the localized folders, catalogs and runtime', ['i18n.js', 'i18n.css', ...LANGS.filter(l => l.path).flatMap(l => [l.code, `i18n/${l.code}.js`])].every((f) => yml.includes(f)));
 let rel = ''; try { rel = execFileSync('python3', [path.join(root, 'tools/release_check.py')], { encoding: 'utf8' }); } catch (e) { rel = e.stdout; }
 ok('every page in every language shows release.json\'s version (no stray version numbers)', /PASS release check/.test(rel));
-ok('deploy runs the release gate before assembling the site', /release_check\.py --deploy/.test(yml) && yml.indexOf('release_check.py --deploy') < yml.indexOf('Assemble the public site'));
+ok('deploy runs the release gate before assembling the site', /release_check\.py --deploy/.test(yml) && yml.indexOf('release_check.py --deploy') < yml.indexOf('assemble_site.py _site'));
 const gate = read('tools/release_check.py');
 ok('direct mode requires a verified DMG (and checkout when offered); coming-soon forbids download, checkout and App Store links and availability claims',
   /mode == 'direct'/.test(gate) && /direct\.verified/.test(gate) && /data-pending/.test(gate) && /STORE_LINK/.test(gate) && /AVAILABLE/.test(gate) && /DOWNLOAD_LINK/.test(gate) && /CHECKOUT_LINK/.test(gate));

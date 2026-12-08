@@ -63,6 +63,30 @@ export default async ({ open, sleep }) => {
     expect(!o.errors.length, `${tag}: errors ${o.errors.join(' | ')}`);
     await o.close();
   }
+  // Localized 404 (GitHub Pages serves /404.html for any missing address; tools/serve-local.py does the same)
+  for (const [addr, want, storage] of [['no-such-page', 'en'], ['de/old/page.html', 'de'], ['he/missing.html', 'he'], ['es/x', 'es'],
+    ['ru/nope.html', 'ru'], ['missing-root.html', 'he', 'he']]) for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const tag = `404 ${w}px /${addr}${storage ? ' (saved ' + storage + ')' : ''}`;
+    const res = await fetch(BASE + addr);
+    expect(res.status === 404, `${tag}: HTTP ${res.status}`);
+    const o = await open(BASE + addr, { width: w, height: h, mobile: w < 600, storage });
+    const r = await o.evaluate(`const on = [...document.querySelectorAll('[data-nf]')].filter((s) => s.offsetParent);
+      return { lang: document.documentElement.lang, dir: document.documentElement.dir, shown: on.map((s) => s.dataset.nf), layout: innerWidth,
+        robots: document.querySelector('meta[name=robots]')?.content, links: [...document.querySelectorAll('a[href^="/"]')].filter((a) => a.offsetParent).map((a) => a.getAttribute('href')),
+        home: document.querySelector('[data-nf-home]').getAttribute('href') }`);
+    const dir = want === 'he' ? 'rtl' : 'ltr', pre = want === 'en' ? '/' : `/${want}/`;
+    expect(r.lang === want && r.dir === dir && r.shown.join() === want, `${tag}: ${want} shown (${JSON.stringify(r.shown)} ${r.lang}/${r.dir})`);
+    expect(r.robots === 'noindex' && r.layout <= w && r.home === pre, `${tag}: noindex, fits, home ${r.home}`);
+    for (const u of r.links) {
+      if (!linkOK.has(u)) linkOK.set(u, (await fetch(BASE + u.slice(1))).ok);
+      expect(linkOK.get(u), `${tag}: broken link ${u}`);
+    }
+    const errs = o.errors.filter((e) => !e.endsWith('/' + addr));   // the page itself answers 404 by design
+    expect(!errs.length, `${tag}: errors ${errs.join(' | ')}`);
+    if (SHOTS && w === 390 && (want === 'he' || want === 'de') && !storage) await o.shot(`${SHOTS}/404-${want}-390.png`);
+    if (storage) await o.evaluate(`localStorage.removeItem('cliptika.lang'); return 1`);   // the profile is shared with later checks
+    await o.close();
+  }
   // Dark mode and keyboard on the launched Release History
   const t = await open(`${BASE}_preview/launch/releases.html`, { width: 1440, height: 900, scheme: 'dark' });
   if (SHOTS) await t.shot(`${SHOTS}/launch-en-releases-dark-1440.png`, true);
