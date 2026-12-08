@@ -22,7 +22,13 @@
     "checkout": {
       "available": false,
       "url": "https://buy.polar.sh/polar_cl_rAufQ64e2CDjUR5DquKKphaUVzoUDTSPphORk23r2uR",
-      "price": "14.99",
+      "price": "19.99",
+      "launchOffer": {
+        "price": "14.99",
+        "days": 30,
+        "start": ""
+      },
+      "_price": "price = the regular Lifetime Pro price (one-time purchase, lifetime access, no subscription); Polar's product price must equal it. launchOffer = the introductory price for the first `days` days after the actual public launch: start (YYYY-MM-DD, UTC) is set only on launch day, in the same commit that makes checkout available, and the Polar discount on the checkout link gets the same window (starts_at start 00:00 UTC, ends_at start+days 00:00 UTC). Empty start = announced as 'for the first 30 days after release'. Remove launchOffer.price to launch without an offer. Buyers keep Lifetime Pro after the price rises. See LAUNCH_READINESS.md › Launch offer.",
       "currency": "USD",
       "priceConfirmed": false,
       "_url": "Public Polar-hosted links from the app's DIRECT_WEBSITE_HANDOFF.md (verified read-only by the app team): url = Lifetime Pro checkout, portalUrl = customer portal (find the key, manage Macs). Never an access token or API key. Both stay inert until available is true (which needs the download live and priceConfirmed). priceConfirmed: true once the owner confirms the price; it is shown only then.",
@@ -40,5 +46,9 @@
     "_paused": "The App Store Edition is paused; while true the gate forbids App Store links and claims in every mode.",
     "bundleId": "YBMGDev.Cliptika",
     "country": "us"
+  },
+  "legal": {
+    "termsApproved": false,
+    "_termsApproved": "true only after the owner approves terms.html (Terms of Service with the 30-day refund policy) and removes its draft note, 'Draft for owner review' line and every data-pending marker in it. While false: terms.html is built and previewable but never deployed (the Pages workflow drops it), carries noindex, is not in the sitemap or footer, and checkout cannot become available (Polar requires published refund terms). When true: the footer links Terms, Support links the refund policy, and the gate requires a clean page."
   }
 }

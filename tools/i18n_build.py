@@ -351,6 +351,8 @@ def sitemap():
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     default = next(l for l in LANGS if l['code'] == DEFAULT)
     for page in PAGES:
+        if page == 'terms.html' and not dist.terms_approved(RELEASE):   # draft Terms: not deployed, not listed
+            continue
         for l in LANGS:
             lines.append(f'  <url><loc>{page_url(l, page)}</loc>')
             for a in LANGS:

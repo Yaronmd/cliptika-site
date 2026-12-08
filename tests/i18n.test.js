@@ -49,9 +49,11 @@ ok('English pages: no broken relative links', true);
 
 // 4. sitemap lists every page in every language with alternates
 const sm = read('sitemap.xml');
-ok('sitemap: one <url> per page and language, each with all hreflang alternates + x-default',
-  (sm.match(/<url>/g) || []).length === LANGS.length * PAGES.length && (sm.match(/hreflang="x-default"/g) || []).length === LANGS.length * PAGES.length
-  && LANGS.every((l) => PAGES.every((p) => sm.includes(`<loc>${url(l, p)}</loc>`))));
+// the draft Terms are listed only once the owner approves them (release.json legal.termsApproved)
+const LISTED = PAGES.filter((p) => p !== 'terms.html' || JSON.parse(read('release.json')).legal?.termsApproved === true);
+ok('sitemap: one <url> per published page and language, each with all hreflang alternates + x-default',
+  (sm.match(/<url>/g) || []).length === LANGS.length * LISTED.length && (sm.match(/hreflang="x-default"/g) || []).length === LANGS.length * LISTED.length
+  && LANGS.every((l) => LISTED.every((p) => sm.includes(`<loc>${url(l, p)}</loc>`))) && !LANGS.some((l) => PAGES.filter((p) => !LISTED.includes(p)).some((p) => sm.includes(`<loc>${url(l, p)}</loc>`))));
 ok('robots.txt points to the sitemap', /Sitemap: https:\/\/cliptika\.app\/sitemap\.xml/.test(read('robots.txt')));
 
 // 0.8: Quick Visuals ships (Create pillar, its page and What's New); only features in scope are advertised, and the

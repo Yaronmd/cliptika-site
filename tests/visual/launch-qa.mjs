@@ -23,13 +23,15 @@ export default async ({ open, sleep }) => {
       const d = document.documentElement;
       const wide = [...document.querySelectorAll('body *')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.right > innerWidth + 1 && getComputedStyle(e).position !== 'fixed' && !e.closest('[hidden],.sr-only,.skip,.qvw,.sc-stage,.cs-win') }).slice(0, 3).map((e) => e.tagName + '.' + e.className);
       const links = [...new Set([...document.querySelectorAll('a[href]')].map((a) => a.href).filter((u) => u.startsWith(location.origin)).map((u) => u.split('#')[0]))];
-      return { lang: d.lang, dir: d.dir, overflow: d.scrollWidth - innerWidth, wide, links,
+      return { lang: d.lang, dir: d.dir, overflow: d.scrollWidth - innerWidth, layout: innerWidth, wide, links,
         dl: document.querySelectorAll('[data-umami-event="download_click"],[data-umami-event="download_previous_click"]').length,
         buy: document.querySelectorAll('[data-umami-event="buy_click"]').length,
         rows: document.querySelectorAll('.rh-item').length, empty: !!document.querySelector('.rh-empty'),
         notes: document.querySelector('.rh-notes li')?.textContent || '' }`);
     expect(r.lang === lang.hreflang && (r.dir || 'ltr') === lang.dir, `${tag}: lang/dir ${r.lang}/${r.dir}`);
     expect(r.overflow <= 1, `${tag}: horizontal overflow ${r.overflow}px ${r.wide.join(' ')}`);
+    // a phone widens the layout viewport to fit content that cannot shrink, so overflow alone reads 0: check the width too
+    expect(r.layout <= w, `${tag}: layout is ${r.layout}px wide on a ${w}px screen ${r.wide.join(' ')}`);
     expect(!t.errors.length, `${tag}: errors ${t.errors.join(' | ')}`);
     if (mode === 'coming-soon') expect(r.dl === 0 && r.buy === 0, `${tag}: no download/checkout before launch (${r.dl}/${r.buy})`);
     else expect(r.dl > 0, `${tag}: launch offers the download`);
@@ -41,11 +43,25 @@ export default async ({ open, sleep }) => {
       if (!linkOK.has(u)) linkOK.set(u, (await fetch(u.replace(/^http:\/\/[^/]+\//, BASE))).ok);
       expect(linkOK.get(u), `${tag}: broken link ${u}`);
     }
-    if (SHOTS && w !== 768 && ((lang.code === 'en' && ['releases.html', 'download.html', 'support.html', 'lens.html'].includes(page))
-        || (lang.code === 'he' && ['releases.html', 'support.html'].includes(page)) || (lang.code === 'de' && page === 'releases.html'))) {
+    if (SHOTS && w !== 768 && ((lang.code === 'en' && ['releases.html', 'download.html', 'support.html', 'lens.html', 'terms.html'].includes(page))
+        || (lang.code === 'he' && ['releases.html', 'support.html', 'terms.html'].includes(page)) || (lang.code === 'de' && page === 'releases.html'))) {
       await t.shot(`${SHOTS}/${mode}-${lang.code}-${page.replace('.html', '')}-${w}.png`, true);
     }
     await t.close();
+  }
+  // Launch offer (the preview starts it today): offer shown, regular price hidden; at data-offer-ends site.js swaps them
+  for (const lang of cfg.languages) for (const [page, sel] of [['index.html', '.plan-buy'], ['download.html', '.dl-pro-buy']]) for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const tag = `offer ${w}px ${lang.code}/${page}`;
+    const o = await open(`${BASE}_preview/launch/${lang.path}${page}`, { width: w, height: h, mobile: w < 600 });
+    const vis = (q) => `[...document.querySelectorAll('${q}')].filter((e) => e.offsetParent).length`;
+    const before = await o.evaluate(`document.querySelector('${sel}').scrollIntoView({block: 'center'}); return { offer: ${vis('.plan-offer')}, regular: ${vis('.plan-regular')}, text: document.querySelector('${sel} .plan-offer-note')?.textContent || '' }`);
+    expect(before.offer === 1 && before.regular === 0 && /\$14\.99|\$19\.99/.test(before.text) === true, `${tag}: offer visible, regular hidden (${JSON.stringify(before)})`);
+    if (SHOTS && (lang.code === 'en' || lang.code === 'he' || (lang.code === 'de' && w === 390))) { await sleep(300); await o.shot(`${SHOTS}/launch-${lang.code}-offer-${page.replace('.html', '')}-${w}.png`); }
+    const after = await o.evaluate(`document.querySelectorAll('[data-offer-ends]').forEach((e) => e.setAttribute('data-offer-ends', '2000-01-01T00:00:00Z'));
+      eval(await (await fetch('${BASE}site.js')).text()); return { offer: ${vis('.plan-offer')}, regular: ${vis('.plan-regular')}, price: document.querySelector('${sel} .plan-regular strong')?.textContent }`);
+    expect(after.offer === 0 && after.regular === 1 && after.price === '$19.99', `${tag}: regular price after the offer ends (${JSON.stringify(after)})`);
+    expect(!o.errors.length, `${tag}: errors ${o.errors.join(' | ')}`);
+    await o.close();
   }
   // Dark mode and keyboard on the launched Release History
   const t = await open(`${BASE}_preview/launch/releases.html`, { width: 1440, height: 900, scheme: 'dark' });

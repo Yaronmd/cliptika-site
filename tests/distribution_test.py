@@ -26,14 +26,18 @@ CHECKOUT = 'https://buy.polar.sh/polar_cl_EXAMPLE'
 NOTES = 'https://github.com/example-owner/example-releases/releases/tag/v0.8.0'
 IGNORE = shutil.ignore_patterns('.git', 'marketing', 'qa', 'node_modules', '_preview', '*.png', '*.jpg', '*.mp4', 'assets')
 STAGE = ROOT / 'tests' / 'fixtures' / 'release-stage'   # synthetic app release stage; its DMG URL is DMG above
+LAUNCH = '2027-01-04'   # example public launch date: the launch offer runs 2027-01-04 … 2027-02-02 (30 days, UTC)
+TODAY = '2027-01-10'    # every Site builds as if on this UTC date (CLIPTIKA_BUILD_DATE), unless a test says otherwise
 
 
-def launched(rel, checkout=True):
+def launched(rel, checkout=True, offer_start=LAUNCH):
     rel = json.loads(json.dumps(rel))
     rel['mode'] = 'direct'
     d = rel['direct']
     d['download'].update(available=True, url=DMG, releaseNotesUrl=NOTES)
     d['checkout'].update(priceConfirmed=True, available=checkout, url=CHECKOUT if checkout else '')
+    d['checkout']['launchOffer']['start'] = offer_start if checkout else ''
+    rel.setdefault('legal', {})['termsApproved'] = checkout   # checkout needs the published Terms and refund policy
     for k in d['verified']:
         if not k.startswith('_'):
             d['verified'][k] = True
@@ -43,7 +47,8 @@ def launched(rel, checkout=True):
 class Site:
     """A temporary copy of the website built with a given release.json."""
 
-    def __init__(self, rel, strip_pending=False, stage=None, history=None):
+    def __init__(self, rel, strip_pending=False, stage=None, history=None, today=TODAY):
+        self.today = today
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name) / 'site'
         shutil.copytree(ROOT, self.root, ignore=IGNORE)
@@ -65,11 +70,15 @@ class Site:
         if strip_pending:   # what the owner does once the license steps and privacy text are verified
             for p in PAGES:
                 f = self.root / p
-                f.write_text(re.sub(r' data-pending="[^"]*"', '', f.read_text()))
+                src = re.sub(r'<p class="legal-draft"[^>]*>.*?</p>\n?', '', f.read_text())   # the owner's Terms approval
+                src = re.sub(r'<p class="muted">Draft for owner review[^<]*</p>', '', src)
+                f.write_text(re.sub(r' data-pending="[^"]*"', '', src))
         self.build = self.run('tools/i18n_build.py')
 
     def run(self, script, *args):
-        return subprocess.run([sys.executable, str(self.root / script), *args], cwd=self.root, capture_output=True, text=True)
+        env = dict(__import__('os').environ, CLIPTIKA_BUILD_DATE=self.today)
+        return subprocess.run([sys.executable, str(self.root / script), *args], cwd=self.root, capture_output=True, text=True,
+                              env=env)
 
     def page(self, lang, page):
         return (self.root / lang['path'] / page).read_text()
@@ -86,14 +95,17 @@ class DistributionTest(unittest.TestCase):
     def test_repository_config_is_valid_and_coming_soon(self):
         self.assertEqual(dist.validate(self.rel), [])
         self.assertEqual(self.rel['mode'], 'coming-soon', 'launch is the owner\'s switch, not a default')
-        self.assertEqual(dist.state(self.rel), {'download': 'soon', 'checkout': 'none'})
+        self.assertEqual(dist.state(self.rel), {'download': 'soon', 'checkout': 'none', 'offer': 'pending'})
         self.assertFalse(self.rel['direct']['download']['available'] or self.rel['direct']['checkout']['available'])
         self.assertEqual(self.rel['direct']['download']['url'], '', 'the DMG URL comes from the app\'s release stage at import')
         co = self.rel['direct']['checkout']
         self.assertRegex(co['url'], r'^https://buy\.polar\.sh/polar_cl_[A-Za-z0-9]+$', 'the handoff\'s public checkout link, inert until launch')
         self.assertEqual(co['portalUrl'], 'https://polar.sh/ybmg-studio/portal')
         self.assertFalse(co['priceConfirmed'], 'the owner confirms the price')
-        self.assertEqual(co['price'], '14.99')
+        self.assertEqual(co['price'], '19.99', 'regular Lifetime Pro price')
+        self.assertEqual(co['launchOffer'], {'price': '14.99', 'days': 30, 'start': ''},
+                         'launch offer configured but not started: its start is the actual public launch date')
+        self.assertEqual(dist.offer_saving(self.rel), 25)
         self.assertEqual(dist.public_releases(dist.load_history()), [], 'no public version before launch')
         self.assertFalse((ROOT / 'updates' / 'appcast.xml').exists(), 'no Sparkle feed in the repository before the release')
 
@@ -106,13 +118,15 @@ class DistributionTest(unittest.TestCase):
                 html = (ROOT / lang['path'] / page).read_text()
                 self.assertIn('class="download is-soon"', html, f'{lang["code"]}/{page}')
                 self.assertNotRegex(html, r'\.dmg"|href="https://[^"]*polar\.sh|data-umami-event=|apps\.apple\.com', f'{lang["code"]}/{page}')
-                self.assertNotIn('$14.99', html, 'price is shown only after the owner confirms it')
+                self.assertNotRegex(html, r'\$1[49]\.99', 'prices are shown only after the owner confirms them')
 
     def test_coming_soon_ignores_urls_until_launch(self):
         rel = json.loads(json.dumps(self.rel))
         rel['direct']['download'].update(available=True, url=DMG)
         rel['direct']['checkout'].update(available=True, url=CHECKOUT, priceConfirmed=True)
-        s = Site(rel)
+        rel['direct']['checkout']['launchOffer']['start'] = LAUNCH
+        rel['legal']['termsApproved'] = True
+        s = Site(rel, strip_pending=True)
         try:
             self.assertEqual(s.build.returncode, 0, s.build.stdout)
             for lang in LANGS:
@@ -145,12 +159,19 @@ class DistributionTest(unittest.TestCase):
                 home = s.page(lang, 'index.html')
                 self.assertIn(cta[lang['code']], home)
                 self.assertIn(f'href="{CHECKOUT}" data-umami-event="buy_click" data-umami-event-placement="pricing">{buy[lang["code"]]}</a>', home)
-                self.assertIn('<span data-price>$14.99</span>', home)
+                self.assertIn('<span data-offer-price>$14.99</span></strong> <s><span data-price>$19.99</span></s>', home)
+                self.assertIn('data-offer-ends="2027-02-03T00:00:00Z"', home)
+                self.assertIn('<div class="plan-regular" data-offer-regular hidden>', home)
+                self.assertIn('<span data-offer-until>' + {'en': 'February 2, 2027', 'de': '2. Februar 2027'}.get(lang['code'], ''),
+                              home)
+                self.assertIn('<span data-offer-saving>' + ('25%' if lang['code'] in ('en', 'he') else '25 %') + '</span>', home)
+                self.assertIn('data-offer-ends="2027-02-03T00:00:00Z"', s.page(lang, 'download.html'))
                 self.assertIn('<span data-version>0.8.0</span>', home)
                 self.assertIn('<span data-macos>15.2</span>', home)
                 ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', home, re.S).group(1))
                 self.assertEqual(ld['downloadUrl'], DMG)
                 self.assertEqual([o['price'] for o in ld['offers']], ['0', '14.99'])
+                self.assertEqual(ld['offers'][1]['priceValidUntil'], '2027-02-02')
                 dl = s.page(lang, 'download.html')
                 self.assertIn('data-umami-event-placement="download-page"', dl)
                 self.assertIn(f'href="{NOTES}"', dl)
@@ -169,7 +190,60 @@ class DistributionTest(unittest.TestCase):
                 self.assertIn('download_click', home)
                 self.assertNotIn('buy_click', home)
                 self.assertNotIn('polar.sh', home)
-                self.assertIn('<span data-price>$14.99</span>', home, 'the confirmed price is shown before checkout opens')
+                self.assertIn('<strong><span data-price>$19.99</span></strong>', home, 'the confirmed price is shown before checkout opens')
+                self.assertIn('<span data-offer-price>$14.99</span>', home, 'the launch offer is announced, not started')
+                self.assertIn('<span data-offer-days>30</span>', home)
+                self.assertNotIn('data-offer-ends', home)
+        finally:
+            s.close()
+
+    def test_launch_offer_ends_on_day_31(self):
+        for today, state in (('2027-01-03', 'pending'), ('2027-01-04', 'active'), ('2027-02-02', 'active'),
+                             ('2027-02-03', 'ended')):
+            self.assertEqual(dist.offer_state(launched(self.rel), dist.datetime.date.fromisoformat(today)), state, today)
+        s = Site(launched(self.rel), strip_pending=True, today='2027-02-03')
+        try:
+            self.assertEqual(s.build.returncode, 0, s.build.stdout)
+            for lang in LANGS:
+                for page in ('index.html', 'download.html'):
+                    html = s.page(lang, page)
+                    self.assertNotIn('data-offer', html, f'{lang["code"]}/{page}: the offer is gone after the rebuild')
+                    self.assertIn('<strong><span data-price>$19.99</span></strong>', html)
+                ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', s.page(lang, 'index.html'), re.S).group(1))
+                self.assertEqual([o['price'] for o in ld['offers']], ['0', '19.99'])
+                self.assertNotIn('priceValidUntil', ld['offers'][1])
+        finally:
+            s.close()
+
+    def test_terms_stay_a_draft_until_approved(self):
+        self.assertFalse(self.rel['legal']['termsApproved'], 'the owner approves the Terms and refund policy')
+        for lang in LANGS:
+            t = (ROOT / lang['path'] / 'terms.html').read_text()
+            self.assertIn('<meta name="robots" content="noindex">', t)
+            self.assertIn('class="legal-draft"', t)
+            for page in PAGES:
+                if page != 'terms.html':
+                    self.assertNotIn('href="terms.html', (ROOT / lang['path'] / page).read_text(), f'{lang["code"]}/{page}')
+            self.assertNotIn('Refunds.', (ROOT / lang['path'] / 'support.html').read_text().replace('Refunds.</strong>', ''))
+        self.assertNotIn('terms.html', (ROOT / 'sitemap.xml').read_text())
+        workflow = (ROOT / '.github' / 'workflows' / 'pages.yml').read_text()
+        self.assertIn('rm -f _site/terms.html', workflow, 'the Pages workflow drops the draft')
+        rel = launched(self.rel, checkout=False)
+        rel['legal']['termsApproved'] = True
+        s = Site(rel)   # approved, but the draft notes are still in terms.html
+        try:
+            self.assertIn('legal.termsApproved is true but the page still has draft notes', s.run('tools/release_check.py').stdout)
+        finally:
+            s.close()
+        s = Site(rel, strip_pending=True)
+        try:
+            self.assertEqual(s.build.returncode, 0, s.build.stdout)
+            self.assertEqual(s.run('tools/release_check.py').returncode, 0)
+            for lang in LANGS:
+                self.assertIn('<a href="terms.html">', s.page(lang, 'index.html'))
+                self.assertIn('href="terms.html#refunds"', s.page(lang, 'support.html'))
+                self.assertNotIn('noindex', s.page(lang, 'terms.html'))
+            self.assertIn('https://cliptika.app/he/terms.html', (s.root / 'sitemap.xml').read_text())
         finally:
             s.close()
 
@@ -209,6 +283,10 @@ class DistributionTest(unittest.TestCase):
             'is required when it is marked available': lambda d: d['download'].update(url=''),
             'cannot be available before the download': lambda d: d['download'].update(available=False),
             'direct.architectures': lambda d: d.update(architectures=['x86_64']),
+            'must be below the regular price': lambda d: d['checkout']['launchOffer'].update(price='19.99'),
+            'launchOffer.days': lambda d: d['checkout']['launchOffer'].update(days=0),
+            'launchOffer.start (the public launch date) must be set': lambda d: d['checkout']['launchOffer'].update(start=''),
+            'must be YYYY-MM-DD': lambda d: d['checkout']['launchOffer'].update(start='4 Jan 2027'),
         }
         for expected, mutate in cases.items():
             rel = json.loads(json.dumps(base))

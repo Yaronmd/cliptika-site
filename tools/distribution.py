@@ -10,7 +10,10 @@ from here, in every language, before translating.
     <!-- dist:NAME PLACEMENT -->…<!-- /dist:NAME -->       PLACEMENT becomes data-umami-event-placement
   Value spans (filled after translation, so catalog keys stay value-independent):
     <span data-release></span>  release label (0.8)       <span data-version></span>  full version (0.8.0)
-    <span data-macos></span>    minimum macOS (15.2)       <span data-price></span>    price ($14.99)
+    <span data-macos></span>    minimum macOS (15.2)       <span data-price></span>    regular price ($19.99)
+    <span data-offer-price></span>  launch offer price ($14.99)   <span data-offer-days></span>   offer length (30)
+    <span data-offer-saving></span> saving vs the regular price, rounded down ("25%", localized)
+    <span data-offer-until></span>  the offer's last day (UTC), localized like the Release History dates
     <span data-arch></span>     "Apple silicon and Intel" or "Apple silicon", translated
     <span data-sha></span>      SHA-256 of the current DMG (direct.download.sha256)
 
@@ -25,10 +28,20 @@ States
   download  "soon" until mode is "direct" AND direct.download.available AND a URL is set; then "live".
   checkout  "live" when download is live AND direct.checkout.available AND a URL is set; otherwise "price" when
             direct.checkout.priceConfirmed (the price is shown, no buy button), otherwise "none".
+  offer     direct.checkout.launchOffer, judged on the build date (UTC; env CLIPTIKA_BUILD_DATE=YYYY-MM-DD overrides):
+            "none" no offer price configured · "pending" no start date yet (or it is in the future): the offer is
+            announced as "for the first N days after release" · "active" start <= today < start + days · "ended".
+            The start is the actual public launch date, set at launch together with checkout.available and the
+            Polar discount (same starts_at/ends_at, 00:00 UTC). An active offer carries data-offer-ends; site.js
+            switches to the regular price at that instant even if no rebuild has happened yet, and the Pages
+            workflow's daily rebuild bakes the regular price in (see LAUNCH_READINESS.md › Launch offer).
 Nothing here fetches, charges or publishes anything; it only writes links the owner configured.
 """
+import datetime
 import html
 import json
+import math
+import os
 import re
 from pathlib import Path
 from urllib.parse import urlparse
@@ -38,7 +51,7 @@ MODES = ('coming-soon', 'direct')
 EVENTS = {'download': 'download_click', 'checkout': 'buy_click', 'previous': 'download_previous_click'}
 PLACEMENTS = {'navigation', 'hero', 'cta', 'pricing', 'download-page', 'support', 'release-history'}
 ARCH_TEXT = {('arm64', 'x86_64'): 'Apple silicon and Intel', ('arm64',): 'Apple silicon'}
-VALUE_SPAN = re.compile(r'(<span data-(release|version|macos|price|arch|sha)>)[^<]*(</span>)')
+VALUE_SPAN = re.compile(r'(<span data-(release|version|macos|price|arch|sha|offer-price|offer-days|offer-saving|offer-until)>)[^<]*(</span>)')
 BLOCK = re.compile(r'<!-- dist:([a-z0-9-]+)(?: ([a-z-]+))? -->.*?<!-- /dist:\1 -->', re.S)
 
 
@@ -46,6 +59,7 @@ STATUSES = ('pending', 'public', 'withdrawn')
 MONTHS = ('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November',
           'December')
 DATE_KEYS = tuple(f'{m} {{day}}, {{year}}' for m in MONTHS)   # catalog keys: each language's full date pattern per month
+PERCENT_KEY = '{n}%'   # catalog key: each language's percent format ("25 %" in German)
 NOTE_TAGS = {'ul', 'ol', 'li', 'p', 'b', 'strong', 'i', 'em', 'code', 'br'}
 
 
@@ -79,7 +93,39 @@ def _direct(rel):
     return rel.get('direct') or {}
 
 
-def state(rel):
+def terms_approved(rel):
+    return bool((rel.get('legal') or {}).get('termsApproved'))
+
+
+def build_date():
+    v = os.environ.get('CLIPTIKA_BUILD_DATE', '').strip()
+    return datetime.date.fromisoformat(v) if v else datetime.datetime.now(datetime.timezone.utc).date()
+
+
+def _offer(rel):
+    return (_direct(rel).get('checkout') or {}).get('launchOffer') or {}
+
+
+def offer_window(rel):
+    """(first day, first day after) of the launch offer, or None while no start date is set."""
+    lo = _offer(rel)
+    try:
+        start = datetime.date.fromisoformat(str(lo.get('start', '')))
+    except ValueError:
+        return None
+    return start, start + datetime.timedelta(days=int(lo.get('days') or 0))
+
+
+def offer_state(rel, today=None):
+    if not str(_offer(rel).get('price', '')).strip():
+        return 'none'
+    w, today = offer_window(rel), today or build_date()
+    if not w or today < w[0]:
+        return 'pending'
+    return 'active' if today < w[1] else 'ended'
+
+
+def state(rel, today=None):
     d = _direct(rel)
     dl, co = d.get('download') or {}, d.get('checkout') or {}
     download = 'live' if rel.get('mode') == 'direct' and dl.get('available') and dl.get('url') else 'soon'
@@ -89,15 +135,24 @@ def state(rel):
         checkout = 'price'
     else:
         checkout = 'none'
-    return {'download': download, 'checkout': checkout}
+    return {'download': download, 'checkout': checkout, 'offer': offer_state(rel, today)}
 
 
-def price_text(rel):
+def price_text(rel, amount=None):
     co = _direct(rel).get('checkout') or {}
-    amount, cur = str(co.get('price', '')).strip(), str(co.get('currency', 'USD')).strip().upper()
+    amount, cur = str(co.get('price', '') if amount is None else amount).strip(), str(co.get('currency', 'USD')).strip().upper()
     if not amount:
         return ''
     return f'${amount}' if cur == 'USD' else f'{amount} {cur}'
+
+
+def offer_saving(rel):
+    """Whole percent saved by the launch offer, rounded down so it is never overstated (19.99 -> 14.99: 25)."""
+    try:
+        reg, off = float(_direct(rel)['checkout']['price']), float(_offer(rel)['price'])
+    except (KeyError, TypeError, ValueError):
+        return 0
+    return math.floor((reg - off) / reg * 100 + 1e-9) if reg > 0 else 0
 
 
 def arch_key(rel):
@@ -146,6 +201,21 @@ def validate(rel):
         p.append(f"release.json: direct.checkout.price {co.get('price')!r} must look like 14.99")
     if not re.fullmatch(r'[A-Z]{3}', str(co.get('currency', ''))):
         p.append(f"release.json: direct.checkout.currency {co.get('currency')!r} must be a 3-letter code")
+    lo = co.get('launchOffer') or {}
+    if str(lo.get('price', '')).strip():
+        if not re.fullmatch(r'\d+(?:\.\d{2})?', str(lo['price'])):
+            p.append(f"release.json: direct.checkout.launchOffer.price {lo['price']!r} must look like 14.99")
+        elif re.fullmatch(r'\d+(?:\.\d{2})?', str(co.get('price', ''))) and not 0 < float(lo['price']) < float(co['price']):
+            p.append('release.json: direct.checkout.launchOffer.price must be below the regular price')
+        if not (isinstance(lo.get('days'), int) and 1 <= lo['days'] <= 90):
+            p.append(f"release.json: direct.checkout.launchOffer.days {lo.get('days')!r} must be a whole number of days (1-90)")
+        if lo.get('start') and not offer_window(rel):
+            p.append(f"release.json: direct.checkout.launchOffer.start {lo['start']!r} must be YYYY-MM-DD (the public launch date, UTC)")
+        if co.get('available') and not lo.get('start'):
+            p.append('release.json: direct.checkout.launchOffer.start (the public launch date) must be set when checkout '
+                     'becomes available, or remove launchOffer.price to launch without the offer')
+    if co.get('available') and not terms_approved(rel):
+        p.append('release.json: legal.termsApproved must be true before checkout is available (published Terms and refund policy)')
     if co.get('available') and not co.get('priceConfirmed'):
         p.append('release.json: direct.checkout.priceConfirmed must be true before checkout is available')
     if co.get('available') and not dl.get('available'):
@@ -238,6 +308,28 @@ def notes_href(rel):
     return (_direct(rel).get('download') or {}).get('releaseNotesUrl') or 'releases.html'
 
 
+REGULAR_PRICE = '<p class="plan-price"><strong><span data-price></span></strong> <span>one-time purchase</span></p>'
+CHECKOUT_FINE = 'Secure checkout by Polar, our reseller and merchant of record.'
+
+
+def price_html(rel, st):
+    """The price lines for the offer state. An active offer ships the regular-price lines too (hidden): site.js swaps
+    them in at data-offer-ends, so the page is right the moment the Polar discount expires, before any rebuild."""
+    offer = st.get('offer', 'none')
+    if offer == 'active':
+        ends = offer_window(rel)[1].isoformat() + 'T00:00:00Z'
+        return (f'<div class="plan-offer" data-offer-ends="{ends}">'
+                '<p class="plan-price"><strong><span data-offer-price></span></strong> <s><span data-price></span></s> '
+                '<span>one-time purchase</span></p>'
+                '<p class="plan-offer-note">Launch offer: save <span data-offer-saving></span> through '
+                '<span data-offer-until></span> (UTC). The regular price of <span data-price></span> applies after that.</p>'
+                f'</div><div class="plan-regular" data-offer-regular hidden>{REGULAR_PRICE}</div>')
+    if offer == 'pending':
+        return (REGULAR_PRICE + '<p class="plan-offer-note">Launch offer: <span data-offer-price></span> instead of '
+                '<span data-price></span> for the first <span data-offer-days></span> days after release.</p>')
+    return REGULAR_PRICE
+
+
 def render(name, placement, rel, st=None):
     """The English markup for one block in the given state (defaults to release.json's)."""
     st = st or state(rel)
@@ -274,9 +366,9 @@ def render(name, placement, rel, st=None):
             return f'<div class="plan-buy">{dl_btn("dl-btn is-quiet")}<p class="plan-fine">Free download. No account required.</p></div>'
         return ''
     if name == 'pro-offer':
-        price = '<p class="plan-price"><strong><span data-price></span></strong> <span>one-time purchase</span></p>'
+        price = price_html(rel, st)
         if buy == 'live':
-            return (f'<div class="plan-buy">{price}{buy_btn()}<p class="plan-fine">Secure checkout by Polar, our payment partner. '
+            return (f'<div class="plan-buy">{price}{buy_btn()}<p class="plan-fine">{CHECKOUT_FINE} '
                     'Pro upgrades the free app.</p></div>')
         if buy == 'price':
             return f'<div class="plan-buy">{price}<p class="plan-fine">Available at launch.</p></div>'
@@ -297,12 +389,23 @@ def render(name, placement, rel, st=None):
                 '<p class="dl-meta">The download will appear here when Cliptika <span data-release></span> is released.</p></div>')
     if name == 'download-pro':
         if buy == 'live':
-            return (f'<div class="dl-pro-buy"><p class="plan-price"><strong><span data-price></span></strong> <span>one-time purchase</span></p>'
-                    f'{buy_btn()}<p class="plan-fine">Secure checkout by Polar, our payment partner.</p></div>')
+            return f'<div class="dl-pro-buy">{price_html(rel, st)}{buy_btn()}<p class="plan-fine">{CHECKOUT_FINE}</p></div>'
         if buy == 'price':
-            return ('<div class="dl-pro-buy"><p class="plan-price"><strong><span data-price></span></strong> <span>one-time purchase</span></p>'
+            return (f'<div class="dl-pro-buy">{price_html(rel, st)}'
                     '<p class="plan-fine">Lifetime Pro goes on sale with the release.</p></div>')
         return '<div class="dl-pro-buy"><p class="plan-fine">Lifetime Pro goes on sale with the release.</p></div>'
+    if name == 'terms-robots':   # the draft Terms page stays out of search results until approved
+        return '' if terms_approved(rel) else '<meta name="robots" content="noindex">'
+    if name in ('footer', 'footer-short'):   # Terms joins the footer once the owner approves it
+        wn = '<a href="whats-new.html">What’s in <span data-release></span></a>' if name == 'footer' else ''
+        terms = '<a href="terms.html">Terms</a>' if terms_approved(rel) else ''
+        return ('<nav class="footer-links" aria-label="Footer navigation"><a href="download.html">Download</a>'
+                f'<a href="releases.html">Release History</a><a href="privacy.html">Privacy</a>{terms}{wn}'
+                '<a href="support.html">Support</a></nav>')
+    if name == 'refund-line':
+        line = '<strong>Refunds.</strong> Ask within 30 days of purchase by emailing support. A refund deactivates the license.'
+        # the refund promise appears only once the owner approves the Terms (and with it the refund policy)
+        return f'<li>{line} <a class="text-link" href="terms.html#refunds">Refund policy</a></li>' if terms_approved(rel) else ''
     if name == 'status':
         if live:
             return ('<p class="muted dl-status">Version <span data-version></span> · '
@@ -347,12 +450,12 @@ def history(rel, hist, st):
 
 
 NAMES = ('header', 'hero', 'cta-title', 'cta-action', 'free-offer', 'pro-offer', 'download-main', 'download-pro', 'status', 'jsonld',
-         'release-history', 'portal')
+         'release-history', 'portal', 'terms-robots', 'footer', 'footer-short', 'refund-line')
 
 
 def all_states():
-    return [{'download': d, 'checkout': c} for d in ('soon', 'live') for c in ('none', 'price', 'live')
-            if not (c == 'live' and d == 'soon')]
+    return [{'download': d, 'checkout': c, 'offer': o} for d in ('soon', 'live') for c in ('none', 'price', 'live')
+            for o in ('none', 'pending', 'active') if not (c == 'live' and d == 'soon')]
 
 
 def variants(rel):
@@ -361,6 +464,8 @@ def variants(rel):
     sample.setdefault('direct', {}).setdefault('verified', {})['notarized'] = True
     seen = []
     sample.setdefault('direct', {}).setdefault('download', {})['sha256'] = '0' * 64
+    sample.setdefault('legal', {})['termsApproved'] = True
+    sample['direct'].setdefault('checkout', {}).setdefault('launchOffer', {}).update(start='2000-01-01', days=30)
     for st in all_states():
         for name in NAMES:
             if name == 'jsonld':
@@ -384,8 +489,12 @@ def jsonld(rel, st):
                'description': 'Cliptika Free'}]
     if st['checkout'] == 'live':
         co = d['checkout']
-        offers.append({'@type': 'Offer', 'price': str(co['price']), 'priceCurrency': co['currency'],
-                       'url': co['url'], 'description': 'Cliptika Lifetime Pro'})
+        offer = {'@type': 'Offer', 'price': str(co['price']), 'priceCurrency': co['currency'],
+                 'url': co['url'], 'description': 'Cliptika Lifetime Pro'}
+        if st.get('offer') == 'active':   # the daily rebuild drops this the day the offer ends
+            offer.update(price=str(co['launchOffer']['price']),
+                         priceValidUntil=(offer_window(rel)[1] - datetime.timedelta(days=1)).isoformat())
+        offers.append(offer)
     data = {'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'Cliptika',
             'applicationCategory': 'UtilitiesApplication', 'operatingSystem': f"macOS {d.get('minimumMacOS', '')} or later",
             'softwareVersion': rel['version'], 'url': 'https://cliptika.app/', 'offers': offers,
@@ -411,7 +520,13 @@ def fill_values(src, rel, strings=None, lang='en', root=None):
     t = (lambda s: (strings or {}).get(s, s))
     vals = {'release': rel['label'], 'version': rel['version'], 'macos': _direct(rel).get('minimumMacOS', ''),
             'price': price_text(rel), 'arch': t(arch_key(rel)),
+            'offer-price': price_text(rel, _offer(rel).get('price', '')), 'offer-days': str(_offer(rel).get('days', '')),
+            'offer-saving': t(PERCENT_KEY).replace('{n}', str(offer_saving(rel))), 'offer-until': '',
             'sha': (_direct(rel).get('download') or {}).get('sha256', '')}
+    w = offer_window(rel)
+    if w:
+        last = w[1] - datetime.timedelta(days=1)
+        vals['offer-until'] = t(DATE_KEYS[last.month - 1]).replace('{day}', str(last.day)).replace('{year}', str(last.year))
     src = VALUE_SPAN.sub(lambda m: m.group(1) + html.escape(vals[m.group(2)]) + m.group(3), src)
     src = DATE_EL.sub(lambda m: m.group(1) + t(DATE_KEYS[int(m.group(3)) - 1]).replace('{day}', str(int(m.group(4))))
                       .replace('{year}', m.group(2)) + m.group(5), src)
@@ -429,4 +544,4 @@ def fill_values(src, rel, strings=None, lang='en', root=None):
 
 def required_keys():
     """Catalog keys the value spans need in every language."""
-    return set(ARCH_TEXT.values()) | set(DATE_KEYS)
+    return set(ARCH_TEXT.values()) | set(DATE_KEYS) | {PERCENT_KEY}

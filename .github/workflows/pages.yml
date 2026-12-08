@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Launch offer: rebuild on the day the offer starts or ends (and the day after, in case a run is delayed or skipped)
+  # so the static pages, translations and JSON-LD carry the right price. site.js already switches the visible price at
+  # the exact end instant; this only bakes it in. Other scheduled days stop at "Launch offer boundary?" and deploy nothing.
+  schedule:
+    - cron: '7 0 * * *'
 permissions:
   contents: read
   pages: write
@@ -20,15 +25,25 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Launch offer boundary? (scheduled runs only)
+        id: offer
+        run: |
+          if [ "${{ github.event_name }}" != schedule ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          python3 -c 'import datetime as d, sys; sys.path.insert(0, "tools"); import distribution as x; r=x.load(); w=x.offer_window(r); t=x.build_date(); print("run=" + str(bool(w and r["mode"] == "direct" and any(0 <= (t - b).days <= 1 for b in w))).lower())' >> "$GITHUB_OUTPUT"
+      - name: Build pages for today's date (UTC) — prices, offer state and translations from release.json
+        if: steps.offer.outputs.run == 'true'
+        run: python3 tools/i18n_build.py
       - name: Release gate — coming-soon (no download, checkout or App Store links) or direct (verified DMG + checkout) per release.json
+        if: steps.offer.outputs.run == 'true'
         run: python3 tools/release_check.py --deploy
       - name: Assemble the public site
+        if: steps.offer.outputs.run == 'true'
         env:
           UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
           UMAMI_SCRIPT_URL: ${{ vars.UMAMI_SCRIPT_URL }}
         run: |
           mkdir _site
-          cp index.html privacy.html support.html download.html releases.html smart-paste.html lens.html capture-stack.html organize-folder.html quick-visuals.html whats-new.html style.css site.css showcase.css organize.css whats-new.css qv.css script.js site.js showcase.js organize.js whats-new.js home-organize.js qv.js i18n.js i18n.css analytics.js analytics-config.js favicon.png robots.txt sitemap.xml .nojekyll _site/
+          cp index.html privacy.html terms.html support.html download.html releases.html smart-paste.html lens.html capture-stack.html organize-folder.html quick-visuals.html whats-new.html style.css site.css showcase.css organize.css whats-new.css qv.css script.js site.js showcase.js organize.js whats-new.js home-organize.js qv.js i18n.js i18n.css analytics.js analytics-config.js favicon.png robots.txt sitemap.xml .nojekyll _site/
           python3 -c 'import json, os, pathlib, re; w=os.environ.get("UMAMI_WEBSITE_ID", ""); u=os.environ.get("UMAMI_SCRIPT_URL", ""); assert not w or re.fullmatch(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", w), "Invalid Umami website ID"; assert not u or u.startswith("https://"), "Invalid tracker URL"; pathlib.Path("_site/analytics-config.js").write_text("window.CLIPTIKA_ANALYTICS = " + json.dumps({"websiteId": w, "scriptUrl": u}) + ";")'
           rsync -a --exclude '*.md' assets/ _site/assets/
           mkdir -p _site/i18n && cp i18n/de.js i18n/he.js i18n/es.js i18n/ru.js _site/i18n/
@@ -39,12 +54,20 @@ jobs:
             mkdir -p _site/updates && cp updates/appcast.xml updates/*.html _site/updates/
             cmp updates/appcast.xml _site/updates/appcast.xml
           fi
+          # Terms of Service: deployed only once the owner approves it (release.json legal.termsApproved; the gate above
+          # checks the approved page is clean). Until then the draft stays in the repository and the local preview.
+          if [ "$(python3 -c 'import json; print(json.load(open("release.json")).get("legal", {}).get("termsApproved") is True)')" != True ]; then
+            rm -f _site/terms.html _site/de/terms.html _site/he/terms.html _site/es/terms.html _site/ru/terms.html
+          fi
           for f in _site/de/*.html _site/he/*.html _site/es/*.html _site/ru/*.html; do test -s "$f"; done
           test -f _site/assets/og/cliptika-og-positioning.png
           for f in _site/*.html; do grep -q "dist:header" "$f" || { echo "missing header CTA block: $f"; exit 1; }; done
       - uses: actions/configure-pages@v5
+        if: steps.offer.outputs.run == 'true'
       - uses: actions/upload-pages-artifact@v3
+        if: steps.offer.outputs.run == 'true'
         with:
           path: _site
       - id: deployment
+        if: steps.offer.outputs.run == 'true'
         uses: actions/deploy-pages@v4

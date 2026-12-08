@@ -14,6 +14,8 @@ uploaded, deployed or published.
          release.json "mode" and the availability flags are not touched: launching stays the owner's switch.
 --public  Mark the entry public (do this only after the GitHub release is public and its SHA-256 is verified).
 --set-status  Change one entry: "withdrawn" removes a version from Release History (unsafe, broken, incompatible).
+Refused: importing a version older than one already imported (a downgrade; roll back with git revert instead), or a
+build number that is not above every imported build (Sparkle would never offer it).
 
 Afterwards: python3 tools/i18n_build.py && python3 tools/release_check.py, review the diff, commit. Rolling back a
 release = reverting that commit (it restores the previous appcast, Release History and download).
@@ -79,6 +81,15 @@ def import_stage(stage, public, date):
     entry = next((r for r in hist['releases'] if r.get('version') == v), None)
     if entry and entry.get('status') == 'public' and (entry['sha256'] != info['sha256'] or entry['url'] != info['downloadURL']):
         fail(f'{v} is already public with another DMG; never replace a published release, ship a new version')
+    newer = [r for r in hist['releases'] if r.get('status') in ('public', 'pending') and dist.vkey(r['version']) > dist.vkey(v)]
+    if newer:   # importing would point the site, Release History and the Sparkle feed back at an older build
+        fail(f"downgrade refused: {', '.join(r['version'] + ' (' + r['status'] + ')' for r in newer)} is newer than {v}. "
+             'To roll back a release, revert the commit that imported it (git revert); to hide a broken newer version, '
+             'revert its import and then --set-status VERSION withdrawn. Never re-import an older stage over a newer one.')
+    builds = [r.get('build') for r in hist['releases'] if r.get('version') != v and isinstance(r.get('build'), int)]
+    if isinstance(info.get('build'), int) and builds and info['build'] <= max(builds):
+        fail(f"build {info['build']} is not above the highest build already imported ({max(builds)}): Sparkle compares "
+             'build numbers (sparkle:version), so users would never be offered this update')
     dest = ROOT / 'updates'
     dest.mkdir(exist_ok=True)
     for f in sorted((stage / 'updates').iterdir()):

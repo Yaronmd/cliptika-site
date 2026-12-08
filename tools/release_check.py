@@ -106,6 +106,19 @@ for path, src in page_sources():
         if st['download'] == 'live' and 'is-soon' in src:
             problems.append(f'{rel}: still shows a "Coming soon" CTA while the download is live')
 
+# Terms of Service (with the refund policy): a draft until the owner approves it (release.json legal.termsApproved).
+for lang in CFG['languages']:
+    for page in CFG['pages']:
+        src = (ROOT / lang['path'] / page).read_text()
+        if page == 'terms.html':
+            if dist.terms_approved(REL) and re.search(r'data-pending|class="legal-draft"|name="robots" content="noindex"|Draft for owner review', src):
+                problems.append(f'{lang["path"]}terms.html: legal.termsApproved is true but the page still has draft notes '
+                                '(data-pending, the draft banner or noindex)')
+        elif not dist.terms_approved(REL) and 'href="terms.html' in src:
+            problems.append(f'{lang["path"]}{page}: links to the draft Terms (legal.termsApproved is false)')
+if not dist.terms_approved(REL) and 'terms.html' in (ROOT / 'sitemap.xml').read_text():
+    problems.append('sitemap.xml lists the draft Terms')
+
 if mode == 'direct':
     d = REL['direct']
     if st['download'] != 'live':
@@ -115,6 +128,8 @@ if mode == 'direct':
             problems.append(f'release.json: direct.verified.{k} must be true before launch')
     for lang in CFG['languages']:
         for page in CFG['pages']:
+            if page == 'terms.html' and not dist.terms_approved(REL):
+                continue   # the draft is not deployed (the Pages workflow drops it); checked below once approved
             src = (ROOT / lang['path'] / page).read_text()
             if 'data-pending' in src:
                 problems.append(f'{lang["path"]}{page}: still has a data-pending note (unverified copy) in direct mode')

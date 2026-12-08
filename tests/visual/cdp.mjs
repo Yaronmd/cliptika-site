@@ -23,7 +23,7 @@ ws.addEventListener('message', (e) => {
 });
 const send = (method, params = {}, sessionId) => new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params, sessionId })); });
 
-async function open(url, { width = 1280, height = 900, mobile = false, scheme = 'light', storage = null } = {}) {
+async function open(url, { width = 1280, height = 900, mobile = false, scheme = 'light', storage = null, setup = null } = {}) {
   const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   const s = (m, p) => send(m, p, sessionId);
@@ -39,6 +39,8 @@ async function open(url, { width = 1280, height = 900, mobile = false, scheme = 
   await s('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
   await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
   if (storage) await s('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.setItem('cliptika.lang', ${JSON.stringify(storage)})}catch(e){}` });
+  // setup(s, on): runs before the first navigation, e.g. Fetch.enable to serve or capture requests; on(fn) gets this tab's events
+  if (setup) await setup(s, (fn) => listeners.push((m) => { if (m.sessionId === sessionId) fn(m); }));
   const loaded = new Promise((r) => listeners.push((m) => { if (m.sessionId === sessionId && m.method === 'Page.loadEventFired') r(); }));
   await s('Page.navigate', { url });
   await Promise.race([loaded, sleep(8000)]); await sleep(900);

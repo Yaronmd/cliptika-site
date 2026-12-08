@@ -14,3 +14,14 @@
   document.addEventListener('click', (e) => { if (!nav.hidden && !nav.contains(e.target) && !btn.contains(e.target)) set(false); });
   matchMedia('(max-width: 760px)').addEventListener('change', (m) => { if (!m.matches) set(false); });
 })();
+
+/* Launch offer: the build bakes in the offer while it runs (tools/distribution.py); this switches to the regular price
+   at the exact instant the offer and its Polar discount end, until the next daily rebuild removes the offer markup. */
+(() => {
+  const now = Date.now();
+  document.querySelectorAll('[data-offer-ends]').forEach((el) => {
+    const end = Date.parse(el.getAttribute('data-offer-ends')), regular = el.nextElementSibling;
+    if (!(now >= end) || !regular || !regular.hasAttribute('data-offer-regular')) return;
+    el.hidden = true; regular.hidden = false;
+  });
+})();

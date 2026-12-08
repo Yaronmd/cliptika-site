@@ -17,7 +17,7 @@ code here: the site only links to the two URLs the owner configures.
 
 **Every launch value lives in `release.json`** and is rendered by `tools/i18n_build.py` (through `tools/distribution.py`)
 into all five languages: `version`, `direct.minimumMacOS`, `direct.architectures`, `direct.download.{available,url,releaseNotesUrl}`,
-`direct.checkout.{available,url,price,currency,priceConfirmed}` and the launch evidence in `direct.verified`. Pages carry
+`direct.checkout.{available,url,price,currency,priceConfirmed,launchOffer}`, `legal.termsApproved` and the launch evidence in `direct.verified`. Pages carry
 `<!-- dist:NAME -->` blocks (header CTA, hero, bottom CTA, pricing cards, Download page, Support status, JSON-LD) and value
 spans (`<span data-version|data-macos|data-price|data-arch>`); never hardcode these values. Every state's text is in the
 catalogs already, and the build fails if a translation for any state is missing.
@@ -55,6 +55,23 @@ tracked link points to exactly the URL in `release.json`.
 Preview the launched site locally without real URLs: `python3 tools/preview_launch.py` builds `_preview/launch/`
 (gitignored, placeholder `.invalid` URLs) → http://localhost:4880/_preview/launch/ with `python3 tools/serve-local.py 4880`.
 
+## Pricing, launch offer, Terms and publication check
+
+- **Price**: `direct.checkout.price` is the regular Lifetime Pro price ($19.99). `direct.checkout.launchOffer`
+  (`price` $14.99, `days` 30, `start`) is the introductory offer. `start` is set to the actual public launch date (UTC)
+  on launch day.
+- **Offer display**: the site shows the offer from `start` to `start + days`. `site.js` switches to the regular price at
+  the end instant, and the Pages workflow's daily schedule rebuilds on the boundary days.
+- **Polar**: the discount on the checkout link must use the same window. See LAUNCH_READINESS.md §2.
+- **Build date**: `CLIPTIKA_BUILD_DATE=YYYY-MM-DD python3 tools/i18n_build.py` builds as of another date. The preview
+  accepts `--offer-start`.
+- **Terms** (`terms.html`, with the 30-day refund policy) is a draft until the owner sets `legal.termsApproved` (§3).
+  Until then it is noindex, unlinked, out of the sitemap and dropped from the deploy, and checkout cannot go live.
+- **After a deploy**: run `python3 tools/verify_published.py`. It compares every published file byte for byte with the
+  commit and waits out GitHub Pages' 10-minute cache. Exit 0 means current, 2 means still within the cache window,
+  1 means the deploy differs.
+- Umami goals and funnels: `ANALYTICS_GOALS.md`. Questions for the app team: `APP_TEAM_REQUESTS.md`.
+
 ## Dashboard and definitions
 
 Sign in to Umami Cloud, open Websites and select Cliptika. Overview shows page views, visitors, referrers, countries and devices; Growth → UTM shows campaigns. Events → `download_click` and `buy_click` show click totals, and the Properties tab breaks down `placement`. There is no separate Pricing page: it is the `#free-pro` section on Home, so normal page views do not measure visits to that section. Hashes are excluded; do not interpret Home views as Pricing views.
@@ -63,7 +80,7 @@ For the requested conversion measure, define a website visitor session as an Uma
 
 ## Validation
 
-Run `python3 tests/check_analytics.py`, `node tests/analytics-loader.test.js` and `python3 tests/distribution_test.py`. Validate page views independently before launch. Once official CTAs exist, use a test Umami website and an authorized preview hostname (temporarily adjusted in a local test copy, never production config) to confirm one event with the expected placement for every CTA. Verify the official direct destinations, mobile layout, privacy wording and absence of duplicate tracking before owner-approved deployment.
+Run `python3 tests/check_analytics.py`, `node tests/analytics-loader.test.js`, `python3 tests/distribution_test.py`, `python3 tests/release_flow_test.py`, `python3 tests/verify_published_test.py`, `python3 tests/seo_test.py`, `node tests/umami-delivery.test.mjs` (real tracker, sends captured locally) and `node tests/launch-qa.test.mjs`; `python3 tests/safari_qa.py` once Safari allows remote automation. Validate page views independently before launch. Once official CTAs exist, use a test Umami website and an authorized preview hostname (temporarily adjusted in a local test copy, never production config) to confirm one event with the expected placement for every CTA. Verify the official direct destinations, mobile layout, privacy wording and absence of duplicate tracking before owner-approved deployment.
 
 ## Local preview
 
