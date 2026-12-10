@@ -12,6 +12,16 @@
 .pillar ul{display:flex;flex-wrap:wrap;gap:6px;margin:auto 0 0;padding:6px 0 0;list-style:none}
 .pillar li a{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;background:var(--surface2);color:var(--text);font-size:.82rem;font-weight:550;text-decoration:none;transition:background .2s,color .2s}
 .pillar li a:hover,.pillar li a:focus-visible{background:var(--accent-soft);color:var(--accent)}
+/* Whole card is a link: the title link covers the card; the feature chips stay separately clickable above it. */
+.pillar-link{color:inherit;text-decoration:none}
+.pillar-link::after{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit}
+.pillar-link:focus-visible{outline:none}
+.pillar-link:focus-visible::after{outline:2px solid var(--accent);outline-offset:-2px}
+.pillar h3::after{content:"→";content:"→"/"";display:inline-block;margin-inline-start:.35em;color:var(--text3);font-weight:500;transition:transform .2s var(--ease),color .2s}
+[dir=rtl] .pillar h3::after{content:"←";content:"←"/""}
+.pillar:hover h3::after{color:var(--p-c,var(--accent));transform:translateX(3px)}
+[dir=rtl] .pillar:hover h3::after{transform:translateX(-3px)}
+.pillar li a{position:relative;z-index:1}
 .pillar.is-capture{--p-c:#1971c2}.pillar.is-organize{--p-c:#2f9e44}.pillar.is-transform{--p-c:#5856d6}.pillar.is-create{--p-c:#e8590c}
 @media(prefers-color-scheme:dark){.pillar{box-shadow:none}.pillar.is-capture{--p-c:#69cef8}.pillar.is-organize{--p-c:#8ae79d}.pillar.is-transform{--p-c:#8e8cff}.pillar.is-create{--p-c:#f2b24c}}
 @media(max-width:1020px){.pillars{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -89,7 +99,7 @@
 .qv-fine{margin:14px 0 0;color:var(--text3);font-size:.84rem}
 @media(max-width:1020px){.qv-card{grid-template-columns:1fr}}
 @media(max-width:700px){.qv-demo{grid-template-columns:1fr;padding:12px}.qv-src pre{max-height:9.5em;overflow:hidden}.qv-pals{margin-inline-start:0}}
-@media(prefers-reduced-motion:reduce){.pillar,.qv-chip,.qv-modes button{transition:none}.qv-stage.is-fresh .qv-mark,.qv-stage.is-fresh .qv-node{animation:none}.pillar:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.pillar,.qv-chip,.qv-modes button{transition:none}.qv-stage.is-fresh .qv-mark,.qv-stage.is-fresh .qv-node{animation:none}.pillar:hover{transform:none}.pillar h3::after{transition:none}.pillar:hover h3::after,[dir=rtl] .pillar:hover h3::after{transform:none}}
 /* Compact card (phones, What's New): modes, then the window, then the caption. */
 .qv-card.qv-mini{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:20px;background:radial-gradient(420px 320px at 0% 100%,rgba(232,89,12,.1),transparent 70%),radial-gradient(460px 360px at 100% 0%,rgba(88,86,214,.12),transparent 70%),var(--surface)}
 .qv-mini .qv-modes{align-self:flex-start}

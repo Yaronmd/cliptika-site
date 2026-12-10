@@ -23,8 +23,10 @@ ok('desktop demos stay on the homepage', !/href="(smart-paste|lens|capture-stack
    && /<section class="work showcase d-only" id="showcase"/.test(index)
    && /<section class="work cs-sec d-only" id="capture-stack"/.test(index)
    && /<section class="work org-sec d-only" id="organize-folder"/.test(index));
-ok('all four toolkit pillars link to their matching feature pages on desktop and phones',
-   JSON.stringify([...toolkit.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1])) === JSON.stringify(['Capture', 'Organize', 'Transform', 'Create'])
+ok('each toolkit card is one link to its feature page (whole card, desktop and phones), chips stay clickable',
+   JSON.stringify([...toolkit.matchAll(/<h3><a class="pillar-link" href="([^"]+)">([^<]+)<\/a><\/h3>/g)].map((m) => m[1] + ' ' + m[2]))
+     === JSON.stringify(['capture-stack.html Capture', 'organize-folder.html Organize', 'smart-paste.html Transform', 'quick-visuals.html Create'])
+   && /\.pillar-link::after\{[^}]*position:absolute;inset:0/.test(read('qv.css')) && /\.pillar li a\{position:relative;z-index:1\}/.test(read('qv.css'))
    && ['capture-stack.html', 'organize-folder.html', 'smart-paste.html', 'quick-visuals.html', 'lens.html#what-lens-does'].every((url) => toolkit.includes(`href="${url}"`))
    && /<section class="work toolkit" id="work"/.test(index));
 ok('feature pages kept, with their nav to every feature page', ['smart-paste.html', 'lens.html', 'capture-stack.html', 'organize-folder.html', 'quick-visuals.html'].every((f) => /<nav class="nav-links"[^]*?href="smart-paste\.html"/.test(read(f))));
