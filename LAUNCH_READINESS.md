@@ -6,7 +6,19 @@ and legal decisions (`OWNER_LEGAL_REVIEW.md` D1–D9), (2) independent qualifica
 QA VM) and (3) the owner's final launch authorization. No development, redesign, localization change or repeated
 testing until then. QA evidence: §9, `WEBSITE_READINESS_RC-D3.md` (Safari 642/642) and `L10N_REVIEW_RESOLUTION.md`.
 Launch safeguards stay in force: `mode: coming-soon`, checkout off, `legal.termsApproved: false`, and the deploy gate.
-- Branch `claude/site-0.8` (local only, not pushed). Production stays Coming soon.
+
+**DEPLOYED in Coming Soon mode (owner authorization, 2026-12-10).** `origin/main` fast-forwarded `fd3f9ee` → `c8a4dab`
+(site content = `5268f36`); Pages run 48605988213 green. `verify_published.py`: PASS, 65/65 files current at
+https://cliptika.app/. Live checks: all 5 languages 200, Hebrew `dir="rtl"`, "Coming soon" download, no checkout/DMG/
+Polar links, Terms (all languages), `updates/appcast.xml`, `release.json` and every `.md`/tools/tests path answer 404;
+Umami config injected; www and http redirect to https://cliptika.app/. Website only: the app, DMG, feed and sales are
+not released.
+- **Rollback of this deploy:** the previous live site is local tag `website-live-before-0.8` (`fd3f9ee`). Restore it
+  without rewriting history: `git push https://github.com/Yaronmd/cliptika-site.git "$(git commit-tree
+  'website-live-before-0.8^{tree}' -p c8a4dab -m 'Roll back to the 0.7 website'):refs/heads/main"`, then
+  `python3 tools/verify_published.py` from a checkout of that commit (visible within ~10 minutes).
+- Branch `claude/site-0.8` is what `main` now serves (plus local status-only commits). The `origin` push URL stays
+  disabled; pushes need the explicit URL and the owner's authorization.
 - `.md` files are never deployed.
 - Updated 2026-12-10.
 - Companion documents:
