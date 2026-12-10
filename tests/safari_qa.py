@@ -75,7 +75,14 @@ def main():
                 fails.append(msg)
                 print('FAIL', msg)
         site = f'http://localhost:{web}/'
+        def forget_language():
+            # The language switch test below stores an explicit choice (by design, English pages then redirect to it);
+            # clear it so each round starts as a first visit.
+            call(base, 'POST', sid + '/url', {'url': f'{site}download.html?lang=en'})
+            js('try { localStorage.clear(); } catch (e) {} return true')
+
         for width in (1280, 600):
+            forget_language()
             call(base, 'POST', sid + '/window/rect', {'width': width, 'height': 900})
             for mode, pre in (('coming-soon', ''), ('launch', '_preview/launch/')):
                 for lang in CFG['languages']:
@@ -95,14 +102,24 @@ def main():
                         elif page in ('index.html', 'download.html'):
                             expect(r['offer'] == 1 and r['regular'] == 0, f'{tag}: launch offer shown, regular hidden {r}')
                             swapped = js("""document.querySelectorAll('[data-offer-ends]').forEach((e) => e.setAttribute('data-offer-ends', '2000-01-01T00:00:00Z'));
-                              const s = document.createElement('script'); s.src = 'site.js?swap=' + Date.now(); document.body.append(s);
+                              const own = document.querySelector('script[src*="site.js"]');
+                              const s = document.createElement('script'); s.src = own.src.replace(/\\?.*$/, '') + '?swap=' + Date.now(); document.body.append(s);
                               return new Promise((res) => s.onload = () => res([...document.querySelectorAll('.plan-regular')].filter((e) => e.offsetParent).length))""")
                             expect(swapped == 1, f'{tag}: regular price after the offer ends ({swapped})')
             # language menu: switching keeps the reader at the top of the new page (Task 2)
+            forget_language()
             call(base, 'POST', sid + '/url', {'url': f'{site}download.html'})
-            y = js("""const a = document.querySelector('a[hreflang="de"], a[lang="de"]'); if (!a) return -1; a.click();
-                      return new Promise((res) => setTimeout(() => res(location.pathname.includes('/de/') ? scrollY : -2), 1500))""")
-            expect(y == 0, f'{width}px: language switch lands at the top of /de/download.html (scrollY {y})')
+            found = js("""const a = document.querySelector('a[hreflang="de"], a[lang="de"]'); if (!a) return false;
+                          setTimeout(() => a.click(), 0); return true""")
+            y = -1
+            for _ in range(20):   # the click navigates: read the new page in a fresh call, not in the old page's script
+                time.sleep(0.25)
+                r = js("return document.readyState === 'complete' && location.pathname.includes('/de/') ? scrollY : null")
+                if isinstance(r, (int, float)):
+                    y = r
+                    break
+            expect(found and y == 0, f'{width}px: language switch lands at the top of /de/download.html (scrollY {y})')
+            forget_language()
         call(base, 'DELETE', sid)
     finally:
         driver.terminate()

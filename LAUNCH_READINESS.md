@@ -1,8 +1,7 @@
 # Cliptika 0.8 Direct — website launch readiness
 
 Status: **FEATURE-COMPLETE. Development and localization are closed (content final at `a02cf5d`). Launch waits on:
-(1) legal approval (`OWNER_LEGAL_REVIEW.md`), (2) the outstanding browser verification (Safari QA and checks on the
-deployed site), and (3) final authorization of the app release (RC-D3 GO).** No further website work is planned before
+(1) legal approval (`OWNER_LEGAL_REVIEW.md`), (2) the post-deploy browser checks (Safari QA passed 642/642 on 2026-12-10), and (3) final authorization of the app release (RC-D3 GO).** No further website work is planned before
 those.
 - Branch `claude/site-0.8` (local only, not pushed). Production stays Coming soon.
 - `.md` files are never deployed.
@@ -299,7 +298,7 @@ Recommendation:
 
 - **Fixed in this pass:** the workflow's header-block check would have failed on the new `404.html`; the assembly
   moved to `tools/assemble_site.py` (byte-identical output to the old shell step, compared) and exempts it.
-- **Not run:** `tests/safari_qa.py` (needs the owner's Safari switch, `OWNER_SETUP.md` §3).
+- `tests/safari_qa.py`: 642/642 PASS on 2026-12-10 (`WEBSITE_READINESS_RC-D3.md` item 9).
 - **Not verifiable from here:** real GitHub, Polar and Umami online; the Polar discount in checkout; a real Sparkle
   update from the deployed feed; the scheduled workflow on GitHub (runs only from `main`).
 
@@ -312,7 +311,7 @@ Before launch day
 - [ ] Decide B1: ship 0.8.1 with the app's Pro-page price at $19.99 (or none) before the offer ends.
 - [ ] Polar (`OWNER_SETUP.md` §1): product $19.99, activation limit 2, discount $5.00 with the launch window, preset on
       the checkout link, codes off. Don't activate anything early; don't buy.
-- [ ] Optional: Umami variables and goals (§2), Safari QA (§3), Search Console (§5).
+- [ ] Optional: Umami variables and goals (§2), Search Console (§5). (Safari QA done: 642/642, 2026-12-10.)
 
 Launch (in this order, §4)
 - [ ] RC-D3 GO; GitHub release public; DMG SHA-256 `31b203fa…fe9260` matches the stage.
@@ -332,8 +331,7 @@ After
 - **Remaining gates (none is website development):**
   1. Legal approval: decisions D1–D9 in `OWNER_LEGAL_REVIEW.md`. Then apply the approved wording, remove the draft
      markers, set `legal.termsApproved: true`, and rerun the suites.
-  2. Browser verification: `tests/safari_qa.py` (owner's Safari setting) and the post-deploy checks
-     (`verify_published.py`).
+  2. Browser verification: Safari QA passed (642/642). Left: the post-deploy checks (`verify_published.py`).
   3. App release authorization: RC-D3 GO (Codex §23 in the QA VM). B1 is resolved in RC-D3.
 - **Then:** the launch order in §4 and the owner checklist in §10. Preview with the real stage first:
   `python3 tools/preview_launch.py --stage <stage>/publish/website [--offer-start <instant>]`.

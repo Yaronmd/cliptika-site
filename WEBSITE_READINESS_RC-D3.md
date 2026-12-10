@@ -16,12 +16,13 @@ deployed or published. Production stays Coming soon. No checkout was activated a
 | 6 | Release notes used by the site and the export | **PASS** | RC-D3 notes are byte-identical to RC-D2's. `tools/l10n_export.py` now reads the RC-D3 stage; the CSV is unchanged (949 strings, 0 missing, 0 mismatches). |
 | 7 | Layouts in all 5 languages, mobile/tablet/desktop, RTL, overflow, language switching, demos, pricing (offer → regular swap), Release History (Chromium) | **PASS (carried forward)** | Recorded at `a02cf5d`, and the site content is unchanged: `launch-qa` 3,725 checks (coming-soon and launch states), `lang-switch` 148, `umami-delivery` 7, plus 13 unit suites. Not repeated, as requested. |
 | 8 | Spot check of the RC-D3 launch preview at 375 px | **PASS** | Hebrew Release History (RTL, 0.8.0 with the notes, release date, macOS 15.2, Apple silicon and Intel) and the Russian download page (CTA, version line, SHA-256, Developer ID line) render without overflow. |
-| 9 | Native Safari (WebKit) QA: `tests/safari_qa.py` | **BLOCKED** | `safaridriver` starts and reports ready, but session creation times out: "The session timed out while connecting to a Safari instance". It was tried twice, once by the harness and once as a direct probe, then stopped (no blind retries). Safari was already running with the owner's own windows, and Claude does not quit it. Owner action below. |
+| 9 | Native Safari (WebKit) QA: `tests/safari_qa.py` | **PASS** | **642 of 642 checks** in Safari via `safaridriver`, after the owner fully quit Safari. Covers the coming-soon site and the launch preview, 5 languages × 12 pages, at 1280 px and 600 px: `lang`/`dir` (Hebrew RTL), no horizontal overflow, no download or checkout links before launch, the launch offer shown with the regular price hidden and then swapped once the offer ends, and the language switch landing at the top of the new page. The first successful session (513 of 642) exposed three harness bugs, now fixed in `tests/safari_qa.py`: (a) the language preference stored by its own switch test leaked into the next round, so English pages correctly redirected to German mid-check; (b) the price-swap check loaded `site.js` by a relative path that doesn't exist in language folders; (c) the switch check awaited a result inside the page it was navigating away from. None was a site defect. |
 | 10 | Deployed-site checks (`verify_published.py`, `release-direct.sh verify-published`) | **BLOCKED (by design)** | Nothing is deployed. These run after the owner's publish (`LAUNCH_READINESS.md` §4). |
 
-No genuine website defects were found. Changes in this pass are documentation and tooling only:
+No genuine website defects were found. Changes in this pass are documentation, tooling and the Safari harness only:
 - `tools/l10n_export.py`: default notes path moved from RC-D2 to RC-D3 (identical output).
 - `LAUNCH_READINESS.md`, `APP_TEAM_REQUESTS.md`, `OWNER_LEGAL_REVIEW.md`: RC-D3 references; B1 marked resolved.
+- `tests/safari_qa.py`: the three harness fixes in item 9.
 - This report.
 
 ## Discrepancies in the app-side handoff (RC-B `docs/0.8.0/DIRECT_WEBSITE_HANDOFF.md`, not edited here)
@@ -37,12 +38,9 @@ The website is correct on each of these points. The handoff should be updated by
 
 ## Owner-only actions remaining
 
-1. **Safari QA (BLOCKED item 9):** quit Safari (⌘Q), confirm Safari › Settings › Developer › "Allow remote automation",
-   then run `python3 tests/safari_qa.py` (about 10 minutes; it opens one automated Safari window). Or tell Claude once
-   Safari is closed, and Claude will run it.
-2. **Legal approval:** `OWNER_LEGAL_REVIEW.md` (D1–D9). Checkout cannot be enabled before it (item 3).
-3. **App release authorization:** RC-D3 GO after Codex §23 in the QA VM.
-4. **Launch day**, in the order of `LAUNCH_READINESS.md` §4:
+1. **Legal approval:** `OWNER_LEGAL_REVIEW.md` (D1–D9). Checkout cannot be enabled before it (item 3).
+2. **App release authorization:** RC-D3 GO after Codex §23 in the QA VM.
+3. **Launch day**, in the order of `LAUNCH_READINESS.md` §4:
    - make the GitHub release public and verify the SHA-256;
    - confirm the Polar price and discount window;
    - `release_import.py --stage <RC-D3>/publish/website --public --date <launch day>`;
