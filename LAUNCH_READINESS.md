@@ -1,11 +1,14 @@
 # Cliptika 0.8 Direct — website launch readiness
 
-Status: **FEATURE-COMPLETE. Development and localization are closed (content final at `a02cf5d`). Launch waits on:
-(1) legal approval (`OWNER_LEGAL_REVIEW.md`), (2) the post-deploy browser checks (Safari QA passed 642/642 on 2026-12-10), and (3) final authorization of the app release (RC-D3 GO).** No further website work is planned before
-those.
+Status: **TECHNICAL GO, implementation FROZEN** (owner, 2026-12-10). Checkpoint: commit `5268f36`, local tag
+`website-0.8-technical-go`. Site content is unchanged since `a02cf5d`. Launch waits only on (1) the owner's commercial
+and legal decisions (`OWNER_LEGAL_REVIEW.md` D1–D9), (2) independent qualification of the app (RC-D3, Codex §23 in the
+QA VM) and (3) the owner's final launch authorization. No development, redesign, localization change or repeated
+testing until then. QA evidence: §9, `WEBSITE_READINESS_RC-D3.md` (Safari 642/642) and `L10N_REVIEW_RESOLUTION.md`.
+Launch safeguards stay in force: `mode: coming-soon`, checkout off, `legal.termsApproved: false`, and the deploy gate.
 - Branch `claude/site-0.8` (local only, not pushed). Production stays Coming soon.
 - `.md` files are never deployed.
-- Updated 2026-12-08.
+- Updated 2026-12-10.
 - Companion documents:
   - `OWNER_SETUP.md` (Polar, Umami, Safari, GitHub Pages: the owner's setup in one place);
   - `WEBSITE_READINESS_RC-D3.md` (final technical QA against RC-D3: PASS / FAIL / BLOCKED with evidence);
@@ -326,13 +329,10 @@ After
 
 ## 11. Continuation checkpoint
 
-- **State:** feature-complete; development stopped. Content final at `a02cf5d` with every suite green (§7, §9;
-  `OWNER_LEGAL_REVIEW.md` §9). The next commit adds documents only.
-- **Remaining gates (none is website development):**
-  1. Legal approval: decisions D1–D9 in `OWNER_LEGAL_REVIEW.md`. Then apply the approved wording, remove the draft
-     markers, set `legal.termsApproved: true`, and rerun the suites.
-  2. Browser verification: Safari QA passed (642/642). Left: the post-deploy checks (`verify_published.py`).
-  3. App release authorization: RC-D3 GO (Codex §23 in the QA VM). B1 is resolved in RC-D3.
-- **Then:** the launch order in §4 and the owner checklist in §10. Preview with the real stage first:
-  `python3 tools/preview_launch.py --stage <stage>/publish/website [--offer-start <instant>]`.
-- Nothing is pushed or deployed.
+- **State:** TECHNICAL GO, frozen at `5268f36` (tag `website-0.8-technical-go`). Nothing is pushed or deployed, and
+  checkout is not active.
+- **Allowed changes before launch:** only what the owner authorizes. These are the approved legal wording
+  (`OWNER_LEGAL_REVIEW.md`), then `termsApproved: true`, and the launch-day steps in §4 (RC-D3 import, `release.json`
+  switch, gate, suites, merge and push by the owner).
+- **On a newer app candidate:** re-run only `release_import.py` with `preview_launch.py --stage`, and the read-only
+  checks in `APP_TEAM_REQUESTS.md`.
