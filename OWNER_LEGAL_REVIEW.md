@@ -263,7 +263,8 @@ Decision D7:
 1. **Approve** the disclosure as written. Recommended: it matches the frozen app exactly.
 2. **Or** ask the app team to send a generic label in 0.8.1 (for example "Mac" + model) instead of the Mac's name.
    Default Mac names often contain the owner's first name. The disclosure would then change again with that release.
-   RC-D2 itself is frozen, so for 0.8.0 the disclosure must stay as above.
+   RC-D3 (`5c55658`, the current candidate) sends the same payload (re-checked 2026-12-10), so for 0.8.0 the disclosure
+   must stay as above.
 
 ---
 

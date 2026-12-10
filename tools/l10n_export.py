@@ -35,7 +35,7 @@ OUT_XLSX = ROOT / 'WEBSITE_LOCALIZATION_REVIEW.xlsx'
 OUT_CSV = ROOT / 'WEBSITE_LOCALIZATION_REVIEW.csv'
 LANG_ORDER = ['en', 'he', 'de', 'es', 'ru']
 LANG_NAME = {'en': 'English', 'he': 'Hebrew', 'de': 'German', 'es': 'Spanish', 'ru': 'Russian'}
-DEFAULT_NOTES = Path.home() / 'Documents/Cliptika-0.8.0-ReviewBuilds/Direct-RC-D2-a3a33fa/updates'
+DEFAULT_NOTES = Path.home() / 'Documents/Cliptika-0.8.0-ReviewBuilds/Direct-RC-D3-5c55658/updates'
 
 SHEETS = [
     ('HM', 'Home and marketing'),

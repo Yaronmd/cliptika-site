@@ -2,13 +2,14 @@
 
 Status: **FEATURE-COMPLETE. Development and localization are closed (content final at `a02cf5d`). Launch waits on:
 (1) legal approval (`OWNER_LEGAL_REVIEW.md`), (2) the outstanding browser verification (Safari QA and checks on the
-deployed site), and (3) final authorization of the app release (RC-D2 GO).** No further website work is planned before
+deployed site), and (3) final authorization of the app release (RC-D3 GO).** No further website work is planned before
 those.
 - Branch `claude/site-0.8` (local only, not pushed). Production stays Coming soon.
 - `.md` files are never deployed.
 - Updated 2026-12-08.
 - Companion documents:
   - `OWNER_SETUP.md` (Polar, Umami, Safari, GitHub Pages: the owner's setup in one place);
+  - `WEBSITE_READINESS_RC-D3.md` (final technical QA against RC-D3: PASS / FAIL / BLOCKED with evidence);
   - `APP_TEAM_REQUESTS.md` (app-team items reconciled with the frozen RC-D2 code, with evidence);
   - `OWNER_LEGAL_REVIEW.md` (Terms, refund, Lifetime, Polar privacy disclosure, pending legal wording, identity fields,
     open questions: everything legal approval needs).
@@ -77,9 +78,9 @@ Existing customers keep Lifetime Pro: price changes on Polar affect only new pur
 preset on the checkout link with discount codes off, activation limit 2, refunds with "Revoke benefits"). Nothing in
 Polar was changed.
 
-**App display price (B1).** The frozen RC-D2 shows a hardcoded `$14.99` on its Pro page
-(`CliptikaPolarLicensing.swift:47`). Correct during the offer, wrong after it. Recommendation: ship 0.8.1 with $19.99
-(or no price) before the offer ends; the RC-D2 candidate is not modified.
+**App display price (B1): resolved in RC-D3.** RC-D3 (`5c55658`) shows no amount; the Pro page says the current price
+is shown at checkout (`CliptikaPolarLicensing.swift` `displayPrice = ""`). The website and the Polar checkout are now the
+only places a price appears.
 
 ## 3. Terms of Service and the 30-day refund policy (drafts, not approved)
 
@@ -139,7 +140,7 @@ line then appear in all languages.
 
 ## 4. Publication order: no buy button before checkout works
 
-1. **App GO** for RC-D2. If the es/ru notes changed after Codex's review, re-prepare the stage.
+1. **App GO** for RC-D3 (`Direct-RC-D3-5c55658`, build 28). If the es/ru notes change, re-prepare the stage.
 2. **GitHub release** public, and its SHA-256 matches (`publish-plan` steps 1–2).
 3. **Polar ready, not advertised:**
    - product price $19.99;
@@ -314,7 +315,7 @@ Before launch day
 - [ ] Optional: Umami variables and goals (§2), Safari QA (§3), Search Console (§5).
 
 Launch (in this order, §4)
-- [ ] RC-D2 GO; GitHub release public; DMG SHA-256 matches the stage.
+- [ ] RC-D3 GO; GitHub release public; DMG SHA-256 `31b203fa…fe9260` matches the stage.
 - [ ] Checkout link in a private window shows $14.99 after `starts_at`; close without paying.
 - [ ] Import the stage, set `release.json` (launch instant in `launchOffer.start`), `release_check.py --deploy --online`
       PASS, suites PASS; merge to `main` and push at the launch instant.
@@ -333,7 +334,7 @@ After
      markers, set `legal.termsApproved: true`, and rerun the suites.
   2. Browser verification: `tests/safari_qa.py` (owner's Safari setting) and the post-deploy checks
      (`verify_published.py`).
-  3. App release authorization: RC-D2 GO and the B1 price decision (`APP_TEAM_REQUESTS.md`).
+  3. App release authorization: RC-D3 GO (Codex §23 in the QA VM). B1 is resolved in RC-D3.
 - **Then:** the launch order in §4 and the owner checklist in §10. Preview with the real stage first:
   `python3 tools/preview_launch.py --stage <stage>/publish/website [--offer-start <instant>]`.
 - Nothing is pushed or deployed.

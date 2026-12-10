@@ -38,7 +38,11 @@ last section.
   See `L10N_REVIEW_RESOLUTION.md` → Rejected corrections for the exact proposals. When the app changes, the website
   catalogs follow in the same release.
 
-## The one open app decision: B1 (the in-app price)
+## B1 (the in-app price): resolved in RC-D3
+
+RC-D3 (`5c55658`, build 28) sets `displayPrice = ""`: the app states no amount and its Pro page says the current
+price is shown at checkout. Nothing below needs a decision any more; it is kept as the record of the RC-D2 finding.
+
 
 During the 30-day offer, the app's "$14.99" matches the checkout. From day 31, checkout charges $19.99 but RC-D2 still
 shows $14.99. The checkout page shows the real price before payment, but the mismatch is misleading.
