@@ -163,14 +163,14 @@ class LaunchSequenceTest(unittest.TestCase):
         self.set_rel(rel)
         self.approve_terms()
         self.today = LAUNCH
-        self.commit('launch 0.8.0')
+        self.commit('launch 0.9.0')
         launch_commit = self.git('rev-parse', 'HEAD').strip()
         new = self.deploy('1-launch')
         self.assertIn('data-offer-ends="2027-02-03T15:30:00Z"', (new / 'download.html').read_text())
         self.assertTrue((new / 'updates' / 'appcast.xml').exists() and (new / 'terms.html').exists())
         # Release History is generated from the imported release; What's New stays the hand-written page
         for code in ('', 'he/'):
-            self.assertIn('id="v0-8-0"', (new / code / 'releases.html').read_text())
+            self.assertIn('id="v0-9-0"', (new / code / 'releases.html').read_text())
             wn = (new / code / 'whats-new.html').read_text()
             self.assertNotIn('dist:release-history', wn)
             self.assertEqual(re.sub(r'<!-- dist:.*?<!-- /dist:[^>]*-->', '', wn, flags=re.S),

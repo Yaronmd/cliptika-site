@@ -21,9 +21,9 @@ import distribution as dist  # noqa: E402
 
 LANGS = json.loads((ROOT / 'i18n' / 'languages.json').read_text())['languages']
 PAGES = json.loads((ROOT / 'i18n' / 'languages.json').read_text())['pages']
-DMG = 'https://github.com/example-owner/example-releases/releases/download/v0.8.0/Cliptika-0.8.0.dmg'
+DMG = 'https://github.com/example-owner/example-releases/releases/download/v0.9.0/Cliptika-0.9.0.dmg'
 CHECKOUT = 'https://buy.polar.sh/polar_cl_EXAMPLE'
-NOTES = 'https://github.com/example-owner/example-releases/releases/tag/v0.8.0'
+NOTES = 'https://github.com/example-owner/example-releases/releases/tag/v0.9.0'
 IGNORE = shutil.ignore_patterns('.git', 'marketing', 'qa', 'node_modules', '_preview', '*.png', '*.jpg', '*.mp4', 'assets')
 STAGE = ROOT / 'tests' / 'fixtures' / 'release-stage'   # synthetic app release stage; its DMG URL is DMG above
 LAUNCH = '2027-01-04T15:30:00Z'   # example public launch instant: the offer ends exactly 30 × 24 h later, 2027-02-03T15:30:00Z
@@ -35,7 +35,8 @@ def launched(rel, checkout=True, offer_start=LAUNCH):
     rel['mode'] = 'direct'
     d = rel['direct']
     d['download'].update(available=True, url=DMG, releaseNotesUrl=NOTES)
-    d['checkout'].update(priceConfirmed=True, available=checkout, url=CHECKOUT if checkout else '')
+    # a full launch: the owner has also confirmed the regular price after the offer (#2a), so the offer shows it struck
+    d['checkout'].update(priceConfirmed=True, regularPriceConfirmed=True, available=checkout, url=CHECKOUT if checkout else '')
     d['checkout']['launchOffer']['start'] = offer_start if checkout else ''
     rel.setdefault('legal', {})['termsApproved'] = checkout   # checkout needs the published Terms and refund policy
     for k in d['verified']:
@@ -85,6 +86,9 @@ class Site:
 
     def close(self):
         self.tmp.cleanup()
+
+
+PLAYGROUND_HE = 'מגרש המשחקים'   # the feature's Hebrew name, as in the approved design
 
 
 class DistributionTest(unittest.TestCase):
@@ -166,7 +170,7 @@ class DistributionTest(unittest.TestCase):
                               .get(lang['code'], ''), home)
                 self.assertIn('<span data-offer-saving>' + ('25%' if lang['code'] in ('en', 'he') else '25 %') + '</span>', home)
                 self.assertIn('data-offer-ends="2027-02-03T15:30:00Z"', s.page(lang, 'download.html'))
-                self.assertIn('<span data-version>0.8.0</span>', home)
+                self.assertIn('<span data-version>0.9.0</span>', home)
                 self.assertIn('<span data-macos>15.2</span>', home)
                 ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', home, re.S).group(1))
                 self.assertEqual(ld['downloadUrl'], DMG)
@@ -278,6 +282,88 @@ class DistributionTest(unittest.TestCase):
         finally:
             s.close()
 
+    def test_clean_launch_price_until_the_regular_price_is_decided(self):
+        """v4 (OD-W13): $14.99 alone, no struck regular price, while #2a is open; checkout and the offer's end wait for it."""
+        rel = json.loads(json.dumps(self.rel))
+        rel['direct']['checkout']['priceConfirmed'] = True   # what the owner shows; the regular price stays undecided
+        self.assertFalse(dist.regular_confirmed(rel))
+        self.assertTrue(dist.clean_launch_price(rel, dist.state(rel)))
+        self.assertEqual(dist.validate(rel), [])
+        s = Site(rel)
+        try:
+            self.assertEqual(s.build.returncode, 0, s.build.stdout + s.build.stderr)
+            for lang in LANGS:
+                html = s.page(lang, 'index.html')
+                self.assertIn('<span data-offer-price>$14.99</span>', html, lang['code'])
+                self.assertNotIn('19.99', html, f"{lang['code']}: no regular price anywhere, JSON-LD included")
+                self.assertNotIn('<s>', html, f"{lang['code']}: no struck regular price")
+        finally:
+            s.close()
+        live = launched(self.rel)
+        live['direct']['checkout']['regularPriceConfirmed'] = False
+        self.assertIn('regularPriceConfirmed must be true before checkout', ' '.join(dist.validate(live)))
+
+    def test_release_features_are_gated(self):
+        """Compare / Finder CSV (FG-2) and Playground (FG-3) are build-time switches, refused before 0.9 and absent when off."""
+        self.assertEqual(dist.features(self.rel), {'compare', 'finderCsv'}, 'on while coming soon (owner, 2026-12-26); Playground stays off')
+        s = Site(self.rel)
+        try:
+            self.assertEqual(s.build.returncode, 0, s.build.stdout + s.build.stderr)
+            for lang in LANGS:
+                self.assertIn('<meta name="cliptika-features" content="compare finderCsv">', s.page(lang, 'index.html'))
+                for page in PAGES:   # Playground is not mentioned anywhere
+                    html = s.page(lang, page)
+                    for word in ('Playground', PLAYGROUND_HE, 'data-pg'):
+                        self.assertNotIn(word, html, f'{lang["code"]}/{page}')
+        finally:
+            s.close()
+        bad = json.loads(json.dumps(self.rel)); bad.update(version='0.8.0', label='0.8', features={'compare': True})
+        self.assertIn('0.9', ' '.join(dist.validate(bad)), 'a 0.8 release cannot show 0.9 features')
+        alone = json.loads(json.dumps(self.rel)); alone['features'] = {'playground': True}
+        self.assertIn('playground needs compare', ' '.join(dist.validate(alone)), 'its lessons teach Compare and CSV')
+        bad['features'] = {'git': True}; bad['version'] = '0.9.0'
+        self.assertIn('git', ' '.join(dist.validate(bad)))
+        off = json.loads(json.dumps(self.rel)); off['features'] = {}
+        s = Site(off)
+        try:
+            self.assertEqual(s.build.returncode, 0, s.build.stdout + s.build.stderr)
+            for lang in LANGS:
+                for page in PAGES:   # an unaccepted feature is not mentioned anywhere
+                    html = s.page(lang, page)
+                    for block in dist.FEATURE_BLOCKS:
+                        self.assertNotRegex(html, rf'<!-- dist:{block} --><(?!!-- /dist)', f'{lang["code"]}/{page}: {block}')
+                    self.assertNotIn('cliptika-features', html)
+                    self.assertNotIn('data-open-compare', html)
+                    self.assertNotIn('Playground', html)
+                    self.assertNotIn(PLAYGROUND_HE, html)
+                    self.assertNotIn('data-pg', html)
+                    if page in ('quick-visuals.html', 'whats-new.html'):   # elsewhere CSV is Clipboard to File's own format
+                        self.assertNotIn('CSV', html, f'{lang["code"]}/{page}')
+        finally:
+            s.close()
+        on = json.loads(json.dumps(self.rel)); on.update(version='0.9.0', label='0.9')
+        on['features'] = {'compare': True, 'playground': True, 'finderCsv': True}
+        self.assertEqual(dist.validate(on), [])
+        s = Site(on)
+        try:
+            self.assertEqual(s.build.returncode, 0, s.build.stdout + s.build.stderr)
+            for lang in LANGS:
+                home = s.page(lang, 'index.html')
+                self.assertIn('<meta name="cliptika-features" content="compare finderCsv playground">', home)
+                self.assertNotIn('data-open-compare', home)   # no Compare button in the Hero (owner, 2026-12-24)
+                self.assertIn('class="cta-pg"', home)
+                self.assertIn('id="xp-ex"', s.page(lang, 'smart-paste.html'))
+                self.assertIn('CSV', s.page(lang, 'quick-visuals.html'))
+                for page, ids in {'whats-new.html': ('id="compare"', 'id="playground"', 'CSV'), 'support.html': ('id="compare"', 'Playground'),
+                                  'download.html': ('Playground',), 'privacy.html': ('JSON',)}.items():
+                    for want in ids:
+                        want = PLAYGROUND_HE if want == 'Playground' and lang['code'] == 'he' else want
+                        self.assertIn(want, s.page(lang, page), f'{lang["code"]}/{page}')
+            self.assertIn('Compare text and code', s.page(LANGS[0], 'index.html'))
+            self.assertIn('Try six examples.', s.page(LANGS[0], 'smart-paste.html'))
+        finally:
+            s.close()
+
     def test_invalid_configurations_are_rejected(self):
         base = launched(self.rel)
         cases = {
@@ -311,10 +397,10 @@ class DistributionTest(unittest.TestCase):
             s.close()
 
     def test_release_history_newest_first_withdrawn_hidden_localized(self):
-        older = {'version': '0.7.9', 'status': 'public', 'date': '2026-11-02', 'minimumMacOS': '15.0', 'build': 1,
+        older = {'version': '0.8.9', 'status': 'public', 'date': '2026-11-02', 'minimumMacOS': '15.0', 'build': 1,
                  'architectures': ['arm64'], 'sha256': 'a' * 64, 'bytes': 10,
-                 'url': 'https://github.com/example-owner/example-releases/releases/download/v0.7.9/Cliptika-0.7.9.dmg'}
-        bad = dict(older, version='0.7.5', status='withdrawn', url=older['url'].replace('0.7.9', '0.7.5'))
+                 'url': 'https://github.com/example-owner/example-releases/releases/download/v0.8.9/Cliptika-0.8.9.dmg'}
+        bad = dict(older, version='0.8.5', status='withdrawn', url=older['url'].replace('0.8.9', '0.8.5'))
         s = Site(launched(self.rel), strip_pending=True, history=[older, bad])
         try:
             self.assertEqual(s.build.returncode, 0, s.build.stdout)
@@ -322,8 +408,8 @@ class DistributionTest(unittest.TestCase):
             audit = s.run('tests/check_analytics.py', str(s.root))
             self.assertEqual(audit.returncode, 0, audit.stdout + audit.stderr)
             en = s.page(LANGS[0], 'releases.html')
-            self.assertLess(en.index('id="v0-8-0"'), en.index('id="v0-7-9"'), 'newest first')
-            self.assertNotIn('0.7.5', en, 'a withdrawn version is suppressed')
+            self.assertLess(en.index('id="v0-9-0"'), en.index('id="v0-8-9"'), 'newest first')
+            self.assertNotIn('0.8.5', en, 'a withdrawn version is suppressed')
             self.assertIn(f'href="{DMG}" data-umami-event="download_click" data-umami-event-placement="release-history"', en)
             self.assertIn(f'href="{older["url"]}" data-umami-event="download_previous_click" data-umami-event-placement="release-history"', en)
             self.assertIn('<span class="rh-badge">Latest</span>', en)
@@ -332,7 +418,7 @@ class DistributionTest(unittest.TestCase):
             self.assertIn('<b>Test fixture:</b>', en)
             self.assertNotIn('alert(1)', en, 'release notes are sanitized, script bodies included')
             self.assertNotIn('onclick', en)
-            self.assertNotIn('Cliptika 0.8</h2>', en, 'the notes title is dropped (the row has its own heading)')
+            self.assertNotIn('Cliptika 0.9</h2>', en, 'the notes title is dropped (the row has its own heading)')
             self.assertIn('macOS <bdi translate="no">15.0</bdi> or later', en)
             de, he = s.page(LANGS[1], 'releases.html'), s.page(LANGS[2], 'releases.html')
             self.assertIn('15. Dezember 2026', de)
@@ -371,17 +457,17 @@ class DistributionTest(unittest.TestCase):
                 return s.run('tools/release_import.py', '--stage', str(d))
             r = stage_with(lambda d: (d / 'updates' / 'appcast.xml').write_text((d / 'updates' / 'appcast.xml').read_text().replace('length="1234567"', 'length="1"')))
             self.assertIn('does not offer the same DMG', r.stdout + r.stderr)
-            r = stage_with(lambda d: (d / 'updates' / 'Cliptika-0.8.0.ru.html').unlink())
+            r = stage_with(lambda d: (d / 'updates' / 'Cliptika-0.9.0.ru.html').unlink())
             self.assertIn('missing localized release notes', r.stdout + r.stderr)
             r = stage_with(lambda d: None)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual((s.root / 'updates' / 'appcast.xml').read_bytes(), (STAGE / 'updates' / 'appcast.xml').read_bytes(), 'byte-for-byte')
             row = json.loads((s.root / 'releases.json').read_text())['releases'][0]
-            self.assertEqual((row['version'], row['status'], row['date']), ('0.8.0', 'pending', '2026-12-15'))
+            self.assertEqual((row['version'], row['status'], row['date']), ('0.9.0', 'pending', '2026-12-15'))
             rel = json.loads((s.root / 'release.json').read_text())
             self.assertEqual((rel['mode'], rel['direct']['download']['url'], rel['direct']['download']['available']), ('coming-soon', DMG, False),
                              'import points release.json at the DMG but never launches')
-            self.assertEqual(s.run('tools/release_import.py', '--set-status', '0.8.0', 'public').returncode, 0)
+            self.assertEqual(s.run('tools/release_import.py', '--set-status', '0.9.0', 'public').returncode, 0)
             def resigned(d):
                 w = json.loads((d / 'website-release.json').read_text()); w['sha256'] = 'b' * 64
                 (d / 'website-release.json').write_text(json.dumps(w))
@@ -402,7 +488,7 @@ class DistributionTest(unittest.TestCase):
         finally:
             s.close()
         rel = launched(self.rel)
-        problems = ' '.join(dist.validate_history(rel, {'releases': [dict(dist.SAMPLE_ROW, version='0.9.0', url=DMG.replace('0.8.0', '0.9.0'))]}))
+        problems = ' '.join(dist.validate_history(rel, {'releases': [dict(dist.SAMPLE_ROW, version='1.0.0', url=DMG.replace('0.9.0', '1.0.0'))]}))
         self.assertIn("is not release.json's version", problems)
         problems = ' '.join(dist.validate_history(rel, {'releases': [dict(dist.SAMPLE_ROW, url='https://example.com/x.dmg')]}))
         self.assertIn('url must be the https GitHub release asset', problems)
@@ -410,6 +496,7 @@ class DistributionTest(unittest.TestCase):
     def test_every_state_is_translated(self):
         """A switch to any state must never meet a missing translation (the build checks every variant)."""
         for frag in dist.variants(self.rel):
+            frag = re.sub(r'<(p|pre|div)\b[^>]* translate="no"[^>]*>.*?</\1>', '', frag, flags=re.S)   # sample data, the same in every language
             for lang in LANGS[1:]:
                 cat = json.loads((ROOT / 'i18n' / f'{lang["code"]}.json').read_text())['strings']
                 for text in re.findall(r'>([^<>]*[A-Za-z][^<>]*)<', frag):

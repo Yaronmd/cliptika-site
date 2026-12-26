@@ -1,5 +1,7 @@
 # Cliptika app ↔ website release tracks
 
+> **Historical (0.6/0.7).** Current: `LAUNCH_0_9.md`.
+
 One page, kept current by hand. Not deployed (the Pages workflow copies an explicit file list; `.md` files stay out).
 Last updated: 2026-11-22 (polish pass).
 

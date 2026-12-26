@@ -1,5 +1,8 @@
 # Cliptika website: owner and legal review
 
+> **HISTORICAL (2026-12-08).** Superseded on 2026-12-13 by `LEGAL_FINAL_PROPOSAL.md`: refund is now 14 days, D2–D9 are
+> decided and applied, and only the January business identity fields remain. Do not use the open items below.
+
 Prepared 2026-12-08 on branch `claude/site-0.8`. Website content is final as of commit `a02cf5d`. The only change in the
 following commit is this document and the status note.
 This document is not legal advice. Its purpose is to let the owner, or a lawyer, approve or edit the customer-facing

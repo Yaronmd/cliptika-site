@@ -19,10 +19,12 @@ const toolkit = between(index, 'id="work"', '</section>');
 for (const nav of [navD, navM]) {
   ok('homepage navigation links to the toolkit and plans in place', /href="#work">Toolkit</.test(nav) && /href="#free-pro"/.test(nav));
 }
-ok('desktop demos stay on the homepage', !/href="(smart-paste|lens|capture-stack)\.html"/.test(showcase + csSec)
-   && /<section class="work showcase d-only" id="showcase"/.test(index)
-   && /<section class="work cs-sec d-only" id="capture-stack"/.test(index)
-   && /<section class="work org-sec d-only" id="organize-folder"/.test(index));
+// v4 homepage (Website Design GO, OD-W13): Smart Paste and Lens are the two signature demos; Capture Stack, Organize Folder
+// and Quick Visuals keep their demos on their own pages, reached by the toolkit cards
+ok('v4 homepage: the two signature demos stay, with a way to every example; the other demos live on their pages',
+   /<section class="work showcase d-only" id="showcase"/.test(index) && showcase.includes('href="smart-paste.html#examples"') && showcase.includes('href="lens.html#examples"')
+   && !csSec && !orgSec && !/id="quick-visuals"/.test(index) && !/<script[^>]+(organize|home-organize|qv)\.js/.test(index)
+   && /<section class="work xp-demo xp-cs" id="how-it-works"/.test(read('capture-stack.html')) && /id="examples"/.test(sp) && /id="examples"/.test(read('lens.html')));
 ok('each toolkit card is one link to its feature page (whole card, desktop and phones), chips stay clickable',
    JSON.stringify([...toolkit.matchAll(/<h3><a class="pillar-link" href="([^"]+)">([^<]+)<\/a><\/h3>/g)].map((m) => m[1] + ' ' + m[2]))
      === JSON.stringify(['capture-stack.html Capture', 'organize-folder.html Organize', 'smart-paste.html Transform', 'quick-visuals.html Create'])
@@ -31,13 +33,38 @@ ok('each toolkit card is one link to its feature page (whole card, desktop and p
    && /<section class="work toolkit" id="work"/.test(index));
 ok('feature pages kept, with their nav to every feature page', ['smart-paste.html', 'lens.html', 'capture-stack.html', 'organize-folder.html', 'quick-visuals.html'].every((f) => /<nav class="nav-links"[^]*?href="smart-paste\.html"/.test(read(f))));
 
+// ---- Compare sample (FG-2): a neutral meeting note in every language, never purchase/delivery/refund wording that could be
+// read as Cliptika's own terms; and a copy of sentences wraps instead of being split into columns (it overflowed them)
+const raw = read('showcase.js');
+const cmpBlock = between(raw, '  const CMP = {', '  };');
+ok('Compare sample: a meeting note in all five languages, derived from one segment list; no delivery or refund text',
+   ['en', 'de', 'es', 'ru', 'he'].every((l) => new RegExp(`\\n    ${l}: \\[\\[`).test(cmpBlock)) && /Team sync/.test(cmpBlock)
+   && !/deliver|refund|return|shipping|order|\$\d/i.test(cmpBlock) && /const cmpNew = cmpSide\(1\)\.join/.test(raw)
+   && !/Delivery is free|Shipping terms/.test(raw + read('tools/distribution.py')));
+ok('a multi-line copy of sentences wraps (is-prose); only short lines use the two-column layout',
+   /const prose = multi && s\.input\.split\('\\n'\)\.some\(\(l\) => l\.trim\(\)\.length > 26\)/.test(raw)
+   && /\.sc-stage \.clip-t\.is-lines\.is-prose\{column-count:auto;[^}]*white-space:pre-line/.test(css));
+ok('the tall Recent Images panel never rises over the Copied strip', /const floor = strip \? strip\.offsetTop \+ strip\.offsetHeight \+ 8 : 0;/.test(raw)
+   && /Math\.max\(floor, room - h \* fit\)/.test(raw));
+ok('a long localized action name in the panel crumb is shortened inside the panel, never drawn past it',
+   /<span class="crumb">\$\{sym\('chevron\.left', 'cv'\)\}<span>\$\{esc\(p\.t\)\}<\/span><\/span>/.test(raw)
+   && /\.crumb\{min-width:0;overflow:hidden\}\.crumb>span\{min-width:0;overflow:hidden;text-overflow:ellipsis\}/.test(css));
+ok('demo tab and step arrows follow the drawn order in RTL (← is next in Hebrew) in all three keyboard handlers',
+   (raw.match(/getComputedStyle\((t|x)\)\.direction === 'rtl'\) d = -d;/g) || []).length === 2
+   && /getComputedStyle\(b\)\.direction === 'rtl'\) d = -d;/.test(read('organize.js')));
+ok('the Compare result step is short and gives way last, so it never runs into Replay',
+   raw.includes("res: L('2 lines changed')") && !raw.includes("'Compare · 2 lines changed'")
+   && /\.demo-steps li:nth-child\(3\)\.is-on\{flex:0 \.05 auto;min-width:0;max-width:none\}/.test(css)
+   && ['de', 'es', 'ru', 'he'].every((l) => require('../i18n/' + l + '.json').strings['2 lines changed']));
+
 // ---- Smart Paste categories: every approved one kept, plus Fix Text (both text fixes)
 const ids = [...js.matchAll(/^    \{ id: '([a-z]+)', tab: '([^']+)'/gm)].map((m) => [m[1], m[2]]);
 const sp7 = ids.slice(0, 7);
 ok('homepage Smart Paste demo: all approved categories in their approved labels and order, plus Fix Text', JSON.stringify(sp7) === JSON.stringify([
   ['json', 'JSON & Developer'], ['case', 'Case & Naming'], ['translate', 'Translate'], ['fixtext', 'Fix Text'], ['lines', 'Lines & Cleanup'], ['links', 'Links & URLs'], ['images', 'Images']])
    && /Demo\(el, el\.dataset\.demo === 'lens' \? LENS : SP, el\.dataset\.demo\)/.test(js) && !/HOME_SP/.test(js));
-ok('Smart Paste page: its approved four (Links, Lines, Case, JSON) plus Fix Text', /const pick = \['links', 'fixtext', 'lines', 'case', 'json'\]/.test(js));
+ok('Smart Paste page: its approved four (Links, Lines, Case, JSON) plus Fix Text; Compare first only with the FG-2 feature',
+   /const pick = HAS_COMPARE \? \['compare', 'links', 'fixtext', 'lines', 'case', 'json'\] : \['links', 'fixtext', 'lines', 'case', 'json'\]/.test(js));
 const fix = between(js, "    { id: 'fixtext', tab: 'Fix Text',", "    { id: 'lines', tab:");
 ok('Fix Text holds two clearly named examples: Wrong keyboard (Fix Keyboard Layout) and Hebrew + English (Fix Text Direction)', /label: 'Wrong keyboard'[\s\S]*fixLayout\(fixIn1, 'he', true\)/.test(fix)
    && /label: 'Hebrew \+ English'[\s\S]*fixDirection/.test(fix) && /cap: 'Typed Hebrew with the English keyboard on\? Fix Keyboard Layout/.test(fix) && /cap: 'A Hebrew message that starts with an English name/.test(fix));
@@ -73,27 +100,14 @@ ok('no universal-compatibility promise', !/\b(every app|all apps|any app|works e
 ok("Fix Text Direction stays Free (Smart Paste page, Free list)", /<div class="xp-group"><h3>Free<\/h3><ul>(?:(?!<\/ul>)[\s\S])*Fix Text Direction for mixed Hebrew and English/.test(sp)
    && !/<div class="xp-group xp-pro">(?:(?!<\/ul>)[\s\S])*Fix Text Direction/.test(sp));
 
-// ---- desktop Organize Folder: Before → After always visible (computed by the real planner), full demo in the same card
-const ho = read('home-organize.js').replace(/\bL\('((?:[^'\\]|\\.)*)'\)/g, "'$1'"), ocss = read('organize.css'), org = require(path.join(root, 'organize.js'));
-ok('section describes previewing moves; its link opens the in-card demo on desktop', /<h3 id="org-band-h">See where your files will go\.<\/h3>/.test(orgSec)
-   && /<p>Preview every move, organize your files in one click, and undo when you need to\.<\/p>/.test(orgSec)
-   && /<a class="org-cta" href="organize-folder\.html" data-org-expand aria-expanded="false" aria-controls="org-inline"><span data-org-cta-label>Try the interactive demo<\/span><\/a>/.test(orgSec));
-ok('Before → After figure is visible by default, with a text alternative; the demo region sits inside the same card, collapsed', /<figure class="org-ba" data-org-ba aria-labelledby="org-ba-desc">/.test(orgSec)
-   && /<em>Before<\/em>/.test(orgSec) && /<em>After<\/em>/.test(orgSec) && /<kbd>⌥A<\/kbd><\/span><span>Organize Folder<\/span>/.test(orgSec)
-   && /<\/figure>\s*<div class="org-inline" id="org-inline" role="region" aria-label="Organize Folder interactive demo" hidden>/.test(orgSec) && !/org-teaser|org-mini|data-org-close/.test(index));
-ok('preview = the real planner on the demo\'s own sample folder (no hand-drawn result)', /const p = O\.plan\(O\.FILES, O\.EXISTING, 'type'\);/.test(ho) && /O\.fileIcon\(f\)/.test(ho) && /p\.groups\.map/.test(ho)
-   && !/function plan\(/.test(ho) && /fileIcon: fileIcon, kindFolder: kindFolder, TINT: TINT/.test(read('organize.js')));
+// ---- Organize Folder (v4, OD-W13): the demo lives on organize-folder.html only, run by organize.js with the real planner.
+// home-organize.js (the former homepage panel) is no longer loaded by any page; it stays in the repository until v4 is accepted.
+const org = require(path.join(root, 'organize.js'));
 const pl = org.plan(org.FILES, org.EXISTING, 'type');
-ok('what the preview shows is true: 12 files into 8 folders, Images already there, 3 stay, nothing replaced', pl.stats.files === 12 && pl.groups.length === 8 && pl.groups.find((g) => g.folder === 'Images').isNew === false
-   && pl.skipped.length === 3 && pl.moves.every((m) => !m.replaces) && /Nothing replaced · Undo available/.test(ho));
-ok('no duplicate demo: markup read from organize-folder.html, run by organize.js; same card, one close control', !/data-org-step/.test(index) && /doc\.querySelector\('\[data-org\]'\)/.test(ho)
-   && /script\[src\^="organize\.js"\]/.test(ho) && /\.org-show>\.org-inline\{grid-column:1 \/ -1/.test(ocss) && /\.org-show \.org-card\{border:0/.test(ocss));
-ok('the button toggles open/close (label + aria-expanded), Escape closes, focus returns, no history entries; phones use the page', /label\.textContent = open \? 'Close the demo' : 'Try the interactive demo'/.test(ho)
-   && /cta\.setAttribute\('aria-expanded', String\(open\)\)/.test(ho) && /e\.key === 'Escape'/.test(ho) && /cta\.focus\(\{ preventScroll: true \}\)/.test(ho)
-   && /if \(phone\.matches\) return;/.test(ho) && !/pushState|replaceState|location\.hash\s*=/.test(ho));
-ok('organize.js and home-organize.js load on the homepage and are deployed', /<script src="organize\.js\?v=[\w-]+" defer><\/script>\s*<script src="home-organize\.js\?v=[\w-]+" defer><\/script>/.test(index) && /home-organize\.js/.test(deployed) && /organize\.js/.test(deployed));
-ok('reduced motion: no settle animation and no open animation', /@media\(prefers-reduced-motion:no-preference\)\{\n  \.org-show\.is-ready/.test(ocss) && /if \(!calm\(\) && 'IntersectionObserver' in window\)/.test(ho)
-   && /@media\(prefers-reduced-motion:no-preference\)\{\.org-inline:not\(\[hidden\]\)\{animation:org-in/.test(css));
+ok('what the Organize demo shows is true: 12 files into 8 folders, Images already there, 3 stay, nothing replaced', pl.stats.files === 12 && pl.groups.length === 8 && pl.groups.find((g) => g.folder === 'Images')
+   && pl.skipped.length === 3 && pl.moves.every((m) => !m.replaces));
+ok('the Organize Folder page runs its demo; no page loads the former homepage panel', /<script src="organize\.js\?v=[\w-]+"[^>]*><\/script>/.test(read('organize-folder.html'))
+   && /data-org\b/.test(read('organize-folder.html')) && !fs.readdirSync(root).filter((f) => f.endsWith('.html')).some((f) => read(f).includes('home-organize.js')));
 
 // ---- local preview server (stale homepage): no-cache, Clear-Site-Data on pages, both loopback addresses, never deployed
 const srv = read('tools/serve-local.py');

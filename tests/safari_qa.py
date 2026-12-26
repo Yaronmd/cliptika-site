@@ -15,6 +15,8 @@ Per page × language, in the coming-soon site and the launch preview, at 1280 px
 - the launch offer shows with the regular price hidden, then swaps when data-offer-ends passes (site.js);
 - the language menu keeps the reader at the top (Task 2 regression).
 - home feature cards: whole card links to its localized feature page, chips stay clickable; real click + Enter (1280/600/400 px).
+- v4 demos: tests/visual/text-overlap-audit.js runs in WebKit through every step of every demo sample, 0.9-base and 0.9 previews,
+  every language, 1280 and 400 px.
 """
 import json
 import os
@@ -67,6 +69,7 @@ def main():
                   'which asks for an administrator password), then run this again.')
             return 2
         sid = f"/session/{sess['sessionId']}"
+        call(base, 'POST', sid + '/timeouts', {'script': 120000})   # the demo audit steps through every sample
         js = lambda script: call(base, 'POST', sid + '/execute/sync', {'script': script, 'args': []})
 
         def expect(cond, msg):
@@ -168,6 +171,24 @@ def main():
                     if path and path.endswith(cards[1]):
                         break
                 expect(path == f'/{lang["path"]}{cards[1]}', f'{tag}: Enter on focused card opens {path}')
+        # v4 demos in WebKit itself: every step of every demo sample (tests/visual/text-overlap-audit.js), in both
+        # release previews, all languages, desktop and phone widths. Safari is where the Compare strip overlap was found.
+        for rel in ('0.9-base', '0.9'):
+            subprocess.run([sys.executable, str(ROOT / 'tools' / 'preview_release.py'), rel], check=True, capture_output=True)
+            for width in (1280, 400):
+                forget_language()
+                call(base, 'POST', sid + '/window/rect', {'width': width, 'height': 900})
+                for lang in CFG['languages']:
+                    for page in ('index.html', 'smart-paste.html', 'lens.html'):
+                        tag = f'demos {rel} {width}px {lang["code"]}/{page}'
+                        call(base, 'POST', sid + '/url', {'url': f'{site}_preview/{rel}/{lang["path"]}{page}?lang={lang["code"]}'})
+                        time.sleep(0.4)
+                        r = call(base, 'POST', sid + '/execute/async', {'args': [], 'script': """const done = arguments[arguments.length - 1];
+                          import('/tests/visual/text-overlap-audit.js?' + Date.now()).then(() => textOverlapAudit())
+                            .then((f) => done({f: f.slice(0, 6), n: [...(window.__cliptikaDemos || []), window.__cliptikaExploreDemo, window.__cliptikaLensPage]
+                              .filter((d) => d && d.root.getBoundingClientRect().height).length}), (e) => done({err: String(e)}));"""})
+                        r = r if isinstance(r, dict) else {'err': r}
+                        expect(not r.get('err') and r.get('n', 0) > 0 and not r.get('f'), f'{tag}: demo text never overlaps or spills {r}')
         forget_language()
         call(base, 'DELETE', sid)
     finally:

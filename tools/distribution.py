@@ -35,6 +35,18 @@ States
             offer lasts exactly `days` × 24 h, and the Polar discount uses the same starts_at/ends_at. An active offer carries data-offer-ends; site.js
             switches to the regular price at that instant even if no rebuild has happened yet, and the Pages
             workflow's daily rebuild bakes the regular price in (see LAUNCH_READINESS.md › Launch offer).
+Launch price without a regular price (owner direction, 2026-12-17)
+  direct.checkout.regularPriceConfirmed (absent = false). While false and a launch offer is configured, the price shows as
+  "$14.99 · Launch price · one-time purchase" with no struck-through regular price, no saving and no "regular price
+  applies after" line, and JSON-LD carries the launch price. The gate refuses checkout.available and an ended offer until
+  the owner confirms the regular price (#2a): the price after the offer, and Polar's product price, depend on it.
+
+Release features (owner direction, 2026-12-17)
+  release.json › features { "compare": true, "playground": true, "finderCsv": true } (absent = false). Each renders its
+  content only when true: Compare (FG-2), Playground (FG-3), Quick Visuals from a CSV file in Finder. Blocks for a disabled
+  feature render the 0.8 content, so a 0.8 build contains no 0.9 text at all. The gate refuses any feature before 0.9.0.
+  <!-- dist:features-meta --> writes <meta name="cliptika-features" content="…"> for showcase.js (Compare demo).
+
 Nothing here fetches, charges or publishes anything; it only writes links the owner configured.
 """
 import datetime
@@ -45,6 +57,8 @@ import os
 import re
 from pathlib import Path
 from urllib.parse import urlparse
+
+import playground_block
 
 ROOT = Path(__file__).resolve().parents[1]
 MODES = ('coming-soon', 'direct')
@@ -186,6 +200,24 @@ def arch_key(rel):
     return ARCH_TEXT.get(tuple(sorted(_direct(rel).get('architectures') or ['arm64', 'x86_64'])), 'Apple silicon and Intel')
 
 
+FEATURES = ('compare', 'playground', 'finderCsv')
+
+
+def features(rel):
+    """The release features switched on in release.json (see the module notes); absent means off."""
+    f = rel.get('features') or {}
+    return {k for k in FEATURES if f.get(k) is True}
+
+
+def regular_confirmed(rel):
+    return (_direct(rel).get('checkout') or {}).get('regularPriceConfirmed') is True
+
+
+def clean_launch_price(rel, st):
+    """Show only the launch price: an offer is configured and the regular price is not confirmed yet."""
+    return st.get('offer', 'none') in ('pending', 'active') and not regular_confirmed(rel)
+
+
 def validate(rel):
     """Problems with the configuration itself (both modes). Page-level checks live in tools/release_check.py."""
     p = []
@@ -247,6 +279,21 @@ def validate(rel):
         p.append('release.json: direct.checkout.priceConfirmed must be true before checkout is available')
     if co.get('available') and not dl.get('available'):
         p.append('release.json: checkout cannot be available before the download is (Pro unlocks the free app)')
+    if mode == 'direct' and str(lo.get('price', '')).strip() and not regular_confirmed(rel):
+        if co.get('available'):
+            p.append('release.json: direct.checkout.regularPriceConfirmed must be true before checkout is available: the '
+                     'price after the launch offer and the Polar product price depend on it (owner decision #2a)')
+        if offer_state(rel) == 'ended':
+            p.append('release.json: the launch offer has ended but the regular price is not confirmed '
+                     '(direct.checkout.regularPriceConfirmed)')
+    f = rel.get('features') or {}
+    unknown = sorted(set(k for k in f if not k.startswith('_')) - set(FEATURES))
+    if unknown:
+        p.append(f'release.json: unknown features {unknown}; known: {list(FEATURES)}')
+    if 'playground' in features(rel) and not {'compare', 'finderCsv'} <= features(rel):   # two of its lessons use them
+        p.append('release.json: playground needs compare and finderCsv, because its lessons teach both')
+    if features(rel) and re.fullmatch(r'\d+\.\d+(?:\.\d+)?', str(rel.get('version', ''))) and vkey(rel['version']) < vkey('0.9.0'):
+        p.append(f"release.json: features {sorted(features(rel))} are 0.9 content and cannot ship in {rel['version']}")
     return p
 
 
@@ -336,13 +383,66 @@ def notes_href(rel):
 
 
 REGULAR_PRICE = '<p class="plan-price"><strong><span data-price></span></strong> <span>one-time purchase</span></p>'
+# the 0.8 phone Smart Paste card (Clean URL), unchanged from the live site
+MSP_CLEAN_URL = '<div class="section-head"><p class="eyebrow">Smart Paste · <kbd>⌥V</kbd></p><h2 id="msp-heading">Paste the link, not the tracking.</h2></div><figure class="m-ba" data-ba><div class="mba-card"><div class="mba-row"><p class="ba-l">Copied</p><p class="ba-url">shop.example.com/<wbr>search?<wbr>q=mac%20mini<del><wbr>&amp;utm_source=email<wbr>&amp;utm_campaign=fall</del><span class="sr-only"> (the struck part is tracking)</span></p></div><div class="mba-row mba-after"><p class="ba-l">Pasted with <kbd>⌥V</kbd> <span class="ba-act">Clean URL</span></p><p class="ba-url">shop.example.com/<wbr>search?<wbr>q=mac%20mini</p></div></div><figcaption>Press <kbd>⌥V</kbd> and choose Clean URL.</figcaption></figure>'
+CLEAN_PRICE = ('<p class="plan-price"><strong><span data-offer-price></span></strong> '
+               '<span>Launch price · one-time purchase</span></p>')
 CHECKOUT_FINE = 'Secure checkout by Polar, our reseller and merchant of record.'
+# Next to every buy button (checkout is live only once the Terms are approved, so the link always works).
+REFUND_FINE = 'Full refund within 14 days. <a class="text-link" href="terms.html#refunds">Refund policy</a>'
+
+
+# Blocks shown only while a release feature is on: name → (feature, English markup).
+FEATURE_BLOCKS = {
+    'sp-compare-free': ('compare',
+        '<li><strong>Compare.</strong> Copy a text, then a newer version, and choose Compare with Previous Copy to see what '
+        'changed, word by word. Text and code, inline or side by side.</li>'),
+    'sp-compare-pro': ('compare',
+        '<li><strong>Compare JSON and tables.</strong> Changes by key, row and column, and reports you can export. '
+        'Comparing is free 3 times; exporting is Pro.</li>'),
+    'wn-compare': ('compare',
+        '<article class="wn-item" id="compare"><h2>Compare</h2>'
+        '<p>Copy a text, then a newer version, press <kbd>⌥V</kbd> and choose Compare with Previous Copy. Or open Compare from '
+        'All Tools and add two texts from the clipboard, History or files. Changes are highlighted word by word, inline or '
+        'side by side.</p>'
+        '<p class="wn-plan"><span>Free</span> text and code · <span class="pro">Pro</span> JSON and tables (3 free tries), '
+        'exported reports</p></article>'),
+    'wn-csv': ('finderCsv',
+        '<p>Have a CSV or TSV file? Copy it in Finder and press <kbd>⌥V</kbd>, or select it and press <kbd>⌥A</kbd>. '
+        'The file is never changed.</p>'),
+    'nav-playground': ('playground', '<a href="#playground">Playground</a>'),
+    'home-playground': ('playground', playground_block.html()),
+    'wn-playground': ('playground',
+        '<article class="wn-item" id="playground"><h2>Learn it in Playground</h2>'
+        '<p>Seven short lessons cover Smart Paste, Lens, Clipboard History, Compare, Quick Visuals, Capture Stack and Organize '
+        'Folder. You practice with sample content, so your clipboard, files and free uses stay as they are.</p>'
+        '<p class="wn-plan">Free · <a class="text-link" href="index.html#playground">See the lessons →</a></p></article>'),
+    'playground-tip': ('playground',
+        '<p>Want to practice first? Playground teaches each feature in a short lesson with sample content, so your own '
+        'clipboard and files stay as they are. <a class="text-link" href="index.html#playground">See the lessons →</a></p>'),
+    'support-compare': ('compare',
+        '<h2 id="compare">Compare</h2>'
+        '<p>Copy a text, then a newer version, press <kbd>⌥V</kbd> and choose Compare with Previous Copy. The action appears when '
+        'your last two copies look like versions of the same text. For anything else, open Compare from All Tools and add each side '
+        'with Use Clipboard, Choose from History… or Choose File…. Each side can have up to 50,000 lines and 25 MB.</p>'
+        '<p>Comparing text and code is free, as often as you like. JSON and tables are part of Pro, and Free includes 3 tries; '
+        'each one unlocks that pair from then on. Exporting a report needs Pro. To hide the action in Smart Paste, turn off '
+        'Offer Compare with Previous Copy in Settings › Smart Paste.</p>'),
+    # Legal text: the owner approves it with the rest of the policy before Compare is switched on.
+    'privacy-compare': ('compare',
+        '<h2>Compare</h2><p>Compare works on your Mac and keeps no copy of the texts, files or results. To recognize a JSON or '
+        'table pair you already opened with a free try, Cliptika stores a fingerprint of the pair; the content can’t be read from '
+        'it, and the key it was made with stays in the Keychain on your Mac. A report is saved only when you export it, where you '
+        'choose.</p>'),
+}
 
 
 def price_html(rel, st):
     """The price lines for the offer state. An active offer ships the regular-price lines too (hidden): site.js swaps
     them in at data-offer-ends, so the page is right the moment the Polar discount expires, before any rebuild."""
     offer = st.get('offer', 'none')
+    if clean_launch_price(rel, st):   # owner direction: the launch price only, until the regular price is confirmed
+        return CLEAN_PRICE
     if offer == 'active':
         ends = iso_z(offer_window(rel)[1])
         return (f'<div class="plan-offer" data-offer-ends="{ends}">'
@@ -396,7 +496,7 @@ def render(name, placement, rel, st=None):
         price = price_html(rel, st)
         if buy == 'live':
             return (f'<div class="plan-buy">{price}{buy_btn()}<p class="plan-fine">{CHECKOUT_FINE} '
-                    'Pro upgrades the free app.</p></div>')
+                    f'Pro upgrades the free app.</p><p class="plan-fine">{REFUND_FINE}</p></div>')
         if buy == 'price':
             return f'<div class="plan-buy">{price}<p class="plan-fine">Available at launch.</p></div>'
         return ''
@@ -416,7 +516,8 @@ def render(name, placement, rel, st=None):
                 '<p class="dl-meta">The download will appear here when Cliptika <span data-release></span> is released.</p></div>')
     if name == 'download-pro':
         if buy == 'live':
-            return f'<div class="dl-pro-buy">{price_html(rel, st)}{buy_btn()}<p class="plan-fine">{CHECKOUT_FINE}</p></div>'
+            return (f'<div class="dl-pro-buy">{price_html(rel, st)}{buy_btn()}<p class="plan-fine">{CHECKOUT_FINE}</p>'
+                    f'<p class="plan-fine">{REFUND_FINE}</p></div>')
         if buy == 'price':
             return (f'<div class="dl-pro-buy">{price_html(rel, st)}'
                     '<p class="plan-fine">Lifetime Pro goes on sale with the release.</p></div>')
@@ -430,7 +531,8 @@ def render(name, placement, rel, st=None):
                 f'<a href="releases.html">Release History</a><a href="privacy.html">Privacy</a>{terms}{wn}'
                 '<a href="support.html">Support</a></nav>')
     if name == 'refund-line':
-        line = '<strong>Refunds.</strong> Ask within 30 days of purchase by emailing support. A refund deactivates the license.'
+        line = ('<strong>Refunds.</strong> Full refund within 14 days of purchase, no reason needed: email support from your '
+                'purchase email or with your order reference. A refund revokes the license.')
         # the refund promise appears only once the owner approves the Terms (and with it the refund policy)
         return f'<li>{line} <a class="text-link" href="terms.html#refunds">Refund policy</a></li>' if terms_approved(rel) else ''
     if name == 'status':
@@ -447,6 +549,49 @@ def render(name, placement, rel, st=None):
         return '<p class="plan-fine">The customer portal link appears here when Lifetime Pro goes on sale.</p>'
     if name == 'release-history':
         return history(rel, load_history(), st)
+    # ---- release features (0.9). A disabled feature renders the 0.8 content.
+    feats = features(rel)
+    if name == 'features-meta':
+        return f'<meta name="cliptika-features" content="{" ".join(sorted(feats))}">' if feats else ''
+    if name == 'hero-new':
+        if 'compare' in feats:
+            return ''   # owner, 2026-12-24: no Compare button in the Hero
+        return ('<a class="hero-new" href="quick-visuals.html">'
+                'Quick Visuals</a>')
+    if name == 'msp-card':   # phones: the one Smart Paste card on the homepage
+        if 'compare' in feats:
+            return ('<div class="section-head"><p class="eyebrow">Smart Paste · <kbd>⌥V</kbd></p>'
+                    '<h2 id="msp-heading">See exactly what changed.</h2></div>'
+                    '<figure class="m-ba m-cmp"><div class="mba-card">'
+                    '<div class="mba-row"><p class="ba-l">Previous copy</p><p class="mcmp-t" dir="auto">'
+                    'Team sync: Thursday at 2:00 PM.<br>Room: Cedar, 3rd floor, with a video link.</p></div>'
+                    '<div class="mba-row mba-after"><p class="ba-l"><kbd>⌥V</kbd> <span class="ba-act">Compare with Previous Copy</span></p>'
+                    '<p class="mcmp-t" dir="auto">Team sync: Thursday at <del>2:00</del> <ins>3:30</ins> PM.<br>Room: <del>Cedar</del> <ins>Maple</ins>, 3rd floor, with a video link.</p></div></div>'
+                    '<figcaption>Copy a new version and press <kbd>⌥V</kbd>. Text and code are Free; JSON and tables are Pro.</figcaption>'
+                    '</figure>')
+        return MSP_CLEAN_URL
+    if name == 'plan-free-extra':
+        return (('<li>Compare text and code</li>' if 'compare' in feats else '')
+                + ('<li>Playground, with seven short lessons</li>' if 'playground' in feats else ''))
+    if name == 'plan-pro-extra':
+        return '<li>Compare JSON and tables (3 free tries), and export reports</li>' if 'compare' in feats else ''
+    if name == 'cta-facts':
+        signed = ' · Signed and notarized by Apple' if d.get('verified', {}).get('notarized') else ''
+        out = f'<p>For macOS <span data-macos></span> or later · <span data-arch></span>{signed} · No account.</p>'
+        if 'playground' in feats:
+            out += '<p class="cta-pg">New to Cliptika? Playground shows you around with sample content, right in the app. <a class="text-link" href="#playground">See the lessons →</a></p>'
+        return out
+    if name == 'sp-examples-heading':
+        return f'<h2 id="xp-ex">{"Try six examples." if "compare" in feats else "Try five examples."}</h2>'
+    if name == 'qv-where':
+        base = '<strong>Right where you copy.</strong> Smart Paste <kbd>⌥V</kbd>, Lens <kbd>⌥A</kbd>, the Command Palette and the Menu Bar.'
+        if 'finderCsv' in feats:
+            return (f'<li>{base}</li><li><strong>From a file.</strong> Select a CSV or TSV file in Finder and press '
+                    '<kbd>⌥A</kbd>, or copy it and press <kbd>⌥V</kbd>. The file is never changed.</li>')
+        return f'<li>{base}</li>'
+    if name in FEATURE_BLOCKS:   # content that exists only while its feature is on
+        feature, markup = FEATURE_BLOCKS[name]
+        return markup if feature in feats else ''
     raise SystemExit(f'unknown dist block {name!r}')
 
 
@@ -477,7 +622,9 @@ def history(rel, hist, st):
 
 
 NAMES = ('header', 'hero', 'cta-title', 'cta-action', 'free-offer', 'pro-offer', 'download-main', 'download-pro', 'status', 'jsonld',
-         'release-history', 'portal', 'terms-robots', 'footer', 'footer-short', 'refund-line')
+         'release-history', 'portal', 'terms-robots', 'footer', 'footer-short', 'refund-line', 'features-meta', 'hero-new',
+         'msp-card', 'plan-free-extra', 'plan-pro-extra', 'cta-facts', 'sp-examples-heading', 'qv-where',
+         *FEATURE_BLOCKS)
 
 
 def all_states():
@@ -493,13 +640,17 @@ def variants(rel):
     sample.setdefault('direct', {}).setdefault('download', {})['sha256'] = '0' * 64
     sample.setdefault('legal', {})['termsApproved'] = True
     sample['direct'].setdefault('checkout', {}).setdefault('launchOffer', {}).update(start='2000-01-01T12:00:00Z', days=30)
-    for st in all_states():
-        for name in NAMES:
-            if name == 'jsonld':
-                continue
-            frag = render(name, 'cta', sample, st)
-            if frag and frag not in seen:
-                seen.append(frag)
+    for feats, regular, notarized in ((set(), True, True), (set(FEATURES), False, False)):   # features and clean price, on and off
+        sample['features'] = {k: True for k in feats}
+        sample['direct']['checkout']['regularPriceConfirmed'] = regular
+        sample['direct']['verified']['notarized'] = notarized
+        for st in all_states():
+            for name in NAMES:
+                if name in ('jsonld', 'features-meta'):
+                    continue
+                frag = render(name, 'cta', sample, st)
+                if frag and frag not in seen:
+                    seen.append(frag)
     two = {'releases': [dict(SAMPLE_ROW, version=v, url=SAMPLE_ROW['url'].replace('0.0.1', v)) for v in ('0.0.2', '0.0.1')]}
     seen.append(history(sample, two, {'download': 'live', 'checkout': 'none'}))
     return seen
@@ -518,6 +669,8 @@ def jsonld(rel, st):
         co = d['checkout']
         offer = {'@type': 'Offer', 'price': str(co['price']), 'priceCurrency': co['currency'],
                  'url': co['url'], 'description': 'Cliptika Lifetime Pro'}
+        if clean_launch_price(rel, st):
+            offer['price'] = str(co['launchOffer']['price'])
         if st.get('offer') == 'active':   # the daily rebuild drops this the day the offer ends
             offer.update(price=str(co['launchOffer']['price']),
                          priceValidUntil=(offer_window(rel)[1] - datetime.timedelta(seconds=1)).date().isoformat())

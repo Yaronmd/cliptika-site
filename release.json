@@ -1,8 +1,9 @@
 {
   "_note": "Single source for every release value the website shows: version, minimum macOS, architectures, download, release notes, checkout and price. tools/i18n_build.py renders them into all five languages (see tools/distribution.py); tools/release_check.py gates the deploy. Not deployed.",
-  "version": "0.8.0",
-  "label": "0.8",
+  "version": "0.9.0",
+  "label": "0.9",
   "mode": "coming-soon",
+  "features": { "compare": true, "finderCsv": true },
   "_mode": "coming-soon: deployable before the app is public; every CTA is the inert 'Coming soon' one and the gate forbids download, checkout and App Store links. direct: set only after the owner publishes the signed, notarized DMG and authorizes launch; the gate then requires a working DMG URL, a Polar checkout URL (when checkout is available) and every launch verification below.",
   "direct": {
     "minimumMacOS": "15.2",
@@ -16,7 +17,7 @@
       "available": false,
       "url": "",
       "releaseNotesUrl": "",
-      "_url": "Written by tools/release_import.py from the app's release stage (publish/website/website-release.json): the DMG on the public binary-only releases repository Yaronmd/cliptika-releases, e.g. https://github.com/Yaronmd/cliptika-releases/releases/download/v0.8.0/Cliptika-0.8.0.dmg, and its sha256. releaseNotesUrl: optional https page; empty uses the site's Release History entry.",
+      "_url": "Written by tools/release_import.py from the app's release stage (publish/website/website-release.json): the DMG on the public binary-only releases repository Yaronmd/cliptika-releases, e.g. https://github.com/Yaronmd/cliptika-releases/releases/download/v0.9.0/Cliptika-0.9.0.dmg, and its sha256. releaseNotesUrl: optional https page; empty uses the site's Release History entry.",
       "sha256": ""
     },
     "checkout": {
@@ -49,6 +50,6 @@
   },
   "legal": {
     "termsApproved": false,
-    "_termsApproved": "true only after the owner approves terms.html (Terms of Service with the 30-day refund policy) and removes its draft note, 'Draft for owner review' line and every data-pending marker in it. While false: terms.html is built and previewable but never deployed (the Pages workflow drops it), carries noindex, is not in the sitemap or footer, and checkout cannot become available (Polar requires published refund terms). When true: the footer links Terms, Support links the refund policy, and the gate requires a clean page."
+    "_termsApproved": "true only after the owner approves terms.html (Terms of Service with the 14-day refund policy) and removes its draft note, 'Draft for owner review' line and every data-pending marker in it. While false: terms.html is built and previewable but never deployed (the Pages workflow drops it), carries noindex, is not in the sitemap or footer, and checkout cannot become available (Polar requires published refund terms). When true: the footer links Terms, Support links the refund policy, and the gate requires a clean page."
   }
 }

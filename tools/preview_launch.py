@@ -34,7 +34,7 @@ rel = json.loads((OUT / 'release.json').read_text())
 rel['mode'] = 'direct'
 d = rel['direct']
 d['download'].update(available=True, url='https://downloads.example.invalid/Cliptika-' + rel['version'] + '.dmg')
-d['checkout'].update(priceConfirmed=True)
+d['checkout'].update(priceConfirmed=True, regularPriceConfirmed=True)   # a full launch: #2a decided (preview only)
 if '--no-checkout' not in sys.argv:
     d['checkout'].update(available=True, url='https://checkout.example.invalid/cliptika-lifetime-pro')
     # as at launch: the 30-day launch offer starts now (UTC); --offer-start 2027-01-04T15:00:00Z previews another instant

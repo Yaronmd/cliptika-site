@@ -134,9 +134,9 @@
   // Apple Translation has no Hebrew (app D-58/D-63), so the second sample is German → English, a pair macOS offers.
   const trInDe = 'Das Meeting wurde auf Donnerstag, 10:00 Uhr, verschoben.';
   const fixIn1 = 'akuo nv bang', fixIn2 = 'ghbdtn';
-  const json = '{"name":"Cliptika","version":"0.6.0","pro":true,"tags":["clipboard","mac"],"id":42}';
-  const jsonPretty = '{\n  "id" : 42,\n  "name" : "Cliptika",\n  "pro" : true,\n  "tags" : [\n    "clipboard",\n    "mac"\n  ],\n  "version" : "0.6.0"\n}';
-  const jsonMin = '{"id":42,"name":"Cliptika","pro":true,"tags":["clipboard","mac"],"version":"0.6.0"}';
+  const json = '{"name":"Cliptika","version":"2.4.0","pro":true,"tags":["clipboard","mac"],"id":42}';
+  const jsonPretty = '{\n  "id" : 42,\n  "name" : "Cliptika",\n  "pro" : true,\n  "tags" : [\n    "clipboard",\n    "mac"\n  ],\n  "version" : "2.4.0"\n}';
+  const jsonMin = '{"id":42,"name":"Cliptika","pro":true,"tags":["clipboard","mac"],"version":"2.4.0"}';
   // Clean URL: drops utm_* and known click IDs, keeps functional parameters such as q
   const urlBase = 'https://shop.example.com/search?q=mac%20mini', urlTrack = '&utm_source=mail&utm_campaign=fall', url = urlBase + urlTrack;
   // Dedupe Lines: exact lines, first occurrence kept, order preserved
@@ -164,7 +164,38 @@
       { t: L('Left to Right'), s: 'arrow.left.arrow.right', out: DIR.ltr, fix: L('Left to Right'), n: L('Left to Right'), bidi: true }]
   };
 
-  const SP = [
+  /* Release features: tools/distribution.py writes <meta name="cliptika-features"> from release.json › features.
+     Without "compare" (0.8, or 0.9 before FG-2 acceptance) nothing below about Compare is shown. */
+  const FEATURES = (($('meta[name="cliptika-features"]') || {}).content || '').split(/\s+/).filter(Boolean);
+  const HAS_COMPARE = FEATURES.includes('compare');
+  const HE_CMP = document.documentElement.lang === 'he';
+  // Compare with Previous Copy (FG-2): two versions of the same meeting note; the row is the panel's second, as in the app
+  // (ActionLensViewModel.withCompareRow). Text and code Compare are Free. One segment list per language: a string is
+  // unchanged text, [old, new] a change ('' = nothing on that side). Everything shown is derived from it.
+  // The app offers the row only when the two copies share at least 60% of their words (CompareSimilarity.isSuggestable);
+  // tests/compare-sample.test.js holds every language's sample to that rule.
+  const CMP = {
+    en: [['Team sync: Thursday at ', ['2:00', '3:30'], ' PM.'], ['Room: ', ['Cedar', 'Maple'], ', 3rd floor, with a video link.']],
+    de: [['Team-Meeting: Donnerstag, ', ['14:00', '15:30'], ' Uhr.'], ['Raum: ', ['Zeder', 'Ahorn'], ', 3. Stock, mit Link zum Videoanruf.']],
+    es: [['Reunión de equipo: jueves a las ', ['14:00', '15:30'], '.'], ['Sala: ', ['Cedro', 'Arce'], ', 3.ª planta, con enlace de vídeo.']],
+    ru: [['Планёрка команды: четверг, ', ['14:00', '15:30'], '.'], ['Переговорная «', ['Кедр', 'Клён'], '», 3-й этаж, со ссылкой на видео.']],
+    he: [['פגישת צוות שבועית: יום חמישי ב-', ['14:00', '15:30'], '.'], ['חדר: ', ['ארז', 'אלון'], ', קומה 3, עם קישור לווידאו.']]
+  };
+  const cmpSeg = CMP[document.documentElement.lang] || CMP.en;
+  const cmpSide = (k) => cmpSeg.map((line) => line.map((p) => (typeof p === 'string' ? p : p[k])).join(''));
+  const cmpMark = (k, open, close) => cmpSeg.map((line) => line.map((p) => (typeof p === 'string' ? esc(p) : p[k] ? open + esc(p[k]) + close : '')).join(''));
+  const cmpNew = cmpSide(1).join('\n');
+  const cmpDiff = cmpSeg.map((line) => line.map((p) => (typeof p === 'string' ? esc(p)
+    : (p[0] ? `<del class="cmp-d">${esc(p[0])}</del>` : '') + (p[1] ? `<ins class="cmp-i">${esc(p[1])}</ins>` : ''))).join('')).join('<br>');
+  // the Compare window it opens, as the app draws it (Compare/CompareSession.swift labels, Localizable.xcstrings): Inline,
+  // both sides from History. Re-verify against the accepted 0.9 build before Compare is published (W5).
+  const cmpOld = cmpMark(0, '<mark class="cw-d">', '</mark>');
+  const cmpAdd = cmpMark(1, '<mark class="cw-i">', '</mark>');
+  const cmpWin = () => `<div class="appwin cmp-win"${HE_CMP ? ' dir="rtl"' : ''} role="img" aria-label="${esc(L('Compare'))}: ${esc(L('1 changed section · 2 lines changed'))}"><div class="appwin-bar"><i></i><i></i><i></i><span>${esc(L('Compare'))}</span></div>
+    <div class="cw-tb" aria-hidden="true"><span class="cw-btn">${HE_CMP ? '›' : '‹'} ${esc(L('Edit Inputs'))}</span><span class="cw-n">${esc(L('1 of 1'))}</span><span class="cw-fill"></span><span class="cw-seg"><b>${esc(L('Text'))}</b><i>JSON</i></span><span class="cw-seg"><b>${esc(L('Inline'))}</b><i>${esc(L('Side by Side'))}</i></span><span class="cw-btn cw-copy">${esc(L('Copy'))}</span></div>
+    <div class="cw-src" aria-hidden="true"><span class="cw-chip"><b>${esc(L('Original'))}</b> ${esc(L('History'))} · 10:41</span><span class="cw-sw">⇆</span><span class="cw-chip"><b>${esc(L('Revised'))}</b> ${esc(L('History'))} · 10:42</span><span class="cw-sum">${esc(L('1 changed section · 2 lines changed'))}</span></div>
+    <div class="cw-diff" aria-hidden="true">${cmpOld.map((t, i) => `<p class="cw-l is-del"><span class="cw-g">−</span><span class="cw-ln">${i + 1}</span><span class="cw-t">${t}</span></p>`).join('')}${cmpAdd.map((t, i) => `<p class="cw-l is-add"><span class="cw-g">+</span><span class="cw-ln">${i + 1}</span><span class="cw-t">${t}</span></p>`).join('')}</div></div>`;
+  const SP_ALL = [
     { id: 'json', tab: L('JSON & Developer'), pro: true, cap: L('Compact JSON becomes readable, key-sorted JSON. JSON actions are Pro.'),
       samples: [{ input: json, kind: L('JSON'), tag: L('JSON'), video: true, doc: { app: L('config.json — Editor'), mono: true, before: '', after: '' },
         rows: [{ t: L('JSON Pretty'), s: 'curlybraces', pro: true, out: jsonPretty, n: L('Pretty JSON') }, { t: L('JSON Minify'), s: 'curlybraces.square', pro: true, out: jsonMin }],
@@ -228,6 +259,15 @@
           { t: L('Copy as PNG File'), s: 'photo', pro: true, opens: L('Copies a PNG file you can attach or upload.') }],
         start: 1, script: [['key'], ['exec']] }] }
   ];
+  const COMPARE = { id: 'compare', tab: L('Compare'), cap: L('Copied a new version? Smart Paste offers Compare with Previous Copy and marks every change. Text and code are Free; JSON and tables are Pro, with 3 free tries.'),
+    samples: [{ input: cmpNew, tag: L('2 copies'), rtlIn: HE_CMP, doc: { app: L('Team sync — Notes'), before: cmpNew, after: '' },
+      rows: [{ t: L('Paste Plain'), s: 'doc.plaintext', out: cmpNew }, { t: L('Compare with Previous Copy'), s: 'arrow.left.arrow.right', cmp: cmpDiff },
+        translate(HE_CMP || document.documentElement.lang === 'es' ? 'English' : 'Spanish')],
+      script: [['key'], ['sel', 1], ['exec']] }] };
+  const spCat = (id) => (id === 'compare' ? COMPARE : SP_ALL.find((c) => c.id === id));
+  // The homepage's signature card shows five examples, Free first (Compare first once it ships); every example stays on
+  // the Smart Paste page.
+  const SP = (HAS_COMPARE ? ['compare', 'links', 'fixtext', 'translate', 'images'] : ['links', 'fixtext', 'case', 'translate', 'images']).map(spCat);
 
   /* ---------- Lens examples ---------- */
   const qiRoot = (dt, rc, dev) => [{ t: L('Date & Time'), s: 'calendar', sub: dt || [] }, { t: L('Recent Clipboard'), s: 'doc.on.clipboard', sub: rc || [] }, { t: L('Developer'), s: 'hammer', sub: dev || [] }];
@@ -340,8 +380,9 @@
       if (lens) return `<div class="clipstrip is-ctx"><span class="clip-l">${esc(s.ctx[0])}</span><span class="clip-t">${esc(s.ctx[1])}</span></div>`;
       if (s.images) return `<div class="clipstrip is-imgs"><span class="clip-l">${L('Copied')}</span><span class="clip-imgs">${[1, 2, 3].map(shot).join('')}</span><span class="clip-t">${L('3 screenshots, one after another')}</span></div>`;
       const multi = s.input.includes('\n');
+      const prose = multi && s.input.split('\n').some((l) => l.trim().length > 26);   // sentences wrap; short lines use columns
       const text = s.mark || esc(multi ? s.input : s.input.trim());
-      return `<div class="clipstrip${multi ? ' is-multi' : ''}${!multi && s.input.trim().length > 30 ? ' is-long' : ''}"><span class="clip-l">${L('Copied')}</span>${s.tag ? `<span class="clip-tag">${esc(s.tag)}</span>` : ''}<span class="clip-t${s.doc && s.doc.mono ? ' mono' : ''}${multi ? ' is-lines' : ''}"${s.bidiIn ? ' dir="auto"' : s.rtlIn ? ' dir="rtl"' : ''}>${text}</span></div>`;
+      return `<div class="clipstrip${multi ? ' is-multi' : ''}${(!multi && s.input.trim().length > 30) || prose ? ' is-long' : ''}"><span class="clip-l">${L('Copied')}</span>${s.tag ? `<span class="clip-tag">${esc(s.tag)}</span>` : ''}<span class="clip-t${s.doc && s.doc.mono ? ' mono' : ''}${multi ? ' is-lines' : ''}${prose ? ' is-prose' : ''}"${s.bidiIn ? ' dir="auto"' : s.rtlIn ? ' dir="rtl"' : ''}>${text}</span></div>`;
     }
     function docWin(d) {
       const chat = d.chat != null;
@@ -359,7 +400,7 @@
     function header() {
       const s = S(), p = parent();
       const second = p ? '' : lens ? s.label2 || '' : s.kind || '';
-      const crumb = p && !lens ? `<span class="crumb">${sym('chevron.left', 'cv')}${esc(p.t)}</span>` : '';
+      const crumb = p && !lens ? `<span class="crumb">${sym('chevron.left', 'cv')}<span>${esc(p.t)}</span></span>` : '';
       return `<div class="hud-h"><div class="hud-h1">${MARK}<span>${TITLE}</span>${crumb}</div>${second ? `<div class="hud-h2">${esc(second)}</div>` : ''}</div>
         ${p && lens ? `<button type="button" class="lens-crumb" data-back>${sym('chevron.left', 'cv')}${esc(p.t)}</button>` : ''}`;
     }
@@ -389,6 +430,7 @@
       if (lens) return '';
       const s = S(), r = cur(), reserve = !!s.images && !path.length;
       const placeholder = `<div class="prev"><hr><p class="prev-t">${L('Preview')}</p><p class="prev-x mono ph">${L('No preview for this action')}</p></div>`;
+      if (r && r.cmp) return `<div class="prev"><hr><p class="prev-t">${L('Preview · Compare')}</p><p class="prev-x cmp-x" dir="auto">${r.cmp}</p></div>`;
       if (!r || r.sub || r.key || r.opens) return reserve ? placeholder : '';
       if (r.dims) return `<div class="prev"><hr><p class="prev-t">${L('Preview')}</p><p class="prev-x mono">${r.dims}</p></div>`;
       if (r.fix) {
@@ -488,10 +530,13 @@
       else if (getComputedStyle(hud).position === 'absolute') {
         const win = $('.appwin', body), bar = $('[data-story]', body);
         hud.style.top = `${win.offsetTop}px`;
-        const room = bar.offsetTop - 8, h = hud.offsetHeight;
-        // only Recent Images (12 rows) is taller than the stage: it rises to the top and, if still too tall, is drawn a few % smaller
-        hud.style.setProperty('--fit', h > room ? Math.max(0.88, room / h).toFixed(3) : '1');
-        if (hud.offsetTop + h > room) hud.style.top = `${Math.max(0, room - Math.min(h, room))}px`;
+        const room = bar.offsetTop - 8, h = hud.offsetHeight, strip = $('.clipstrip', body);
+        // only Recent Images (12 rows) is taller than the stage: it rises, but never over the Copied strip (what was copied
+        // stays readable), and if still too tall it is drawn a few % smaller (scaled from its top right corner)
+        const floor = strip ? strip.offsetTop + strip.offsetHeight + 8 : 0;
+        const fit = win.offsetTop + h <= room ? 1 : Math.max(0.75, Math.min(1, (room - floor) / h));
+        hud.style.setProperty('--fit', fit.toFixed(3));
+        if (win.offsetTop + h * fit > room) hud.style.top = `${Math.round(Math.max(floor, room - h * fit))}px`;
       }
     }
 
@@ -544,6 +589,11 @@
         setTimeout(() => { tr[r.t] = 'ready'; if (open) paint(true); }, calm() ? 0 : TRANSLATE_BUSY);
         return;
       }
+      if (r.cmp) {   // as in the app: the panel closes and the Compare window opens
+        finish(Object.assign({}, r, { res: L('2 lines changed') }));   // step 2 already names Compare
+        const w = $('.appwin', body); if (w) w.outerHTML = cmpWin();
+        clearTimeout(reTimer); open = false; path = []; tr = {}; paint(); return;
+      }
       if (r.opens) { note(L('In the app: {0}', r.opens)); return; }
       if (r.toast) { finish(r); insert(r.toast); dismiss(true); return; }
       if (r.img) {
@@ -558,6 +608,7 @@
     function reopen(quiet) {
       clearTimeout(reTimer);
       const k = $('[data-keys]', body); if (k && !calm() && !quiet && !syncing) { k.classList.add('is-on'); setTimeout(() => k.classList.remove('is-on'), 1100); }
+      { const cw = $('.cmp-win', body); if (cw) { cw.outerHTML = S().finder ? finderWin() : docWin(S().doc); fitPanel(); } }   // back from the Compare window
       open = true; path = []; tr = {}; sel = S().start || 0;
       if (!quiet) setStage('act');
       paint(true);
@@ -604,7 +655,8 @@
     tabs.forEach((t, i) => {
       t.addEventListener('click', () => { coordinator.activate(self); selectTab(i); if (calm()) settle(); else demoOnce(); });
       t.addEventListener('keydown', (e) => {
-        const d = { ArrowRight: 1, ArrowLeft: -1, Home: -99, End: 99 }[e.key]; if (d == null) return;
+        let d = { ArrowRight: 1, ArrowLeft: -1, Home: -99, End: 99 }[e.key]; if (d == null) return;
+        if (Math.abs(d) === 1 && getComputedStyle(t).direction === 'rtl') d = -d;   // RTL: ← is the next tab, as drawn
         e.preventDefault();
         selectTab(d === -99 ? 0 : d === 99 ? tabs.length - 1 : (i + d + tabs.length) % tabs.length, true);
         settle();
@@ -647,6 +699,7 @@
         if (op[0] === 'press') return;
         const r = open ? cur() : null;   // a translation is tallest while it is still "Translating…"
         if (op[0] === 'exec' && r && r.tr !== undefined && tr[r.t] !== 'ready') { tr[r.t] = 'busy'; paint(); max = Math.max(max, hud.offsetHeight); delete tr[r.t]; }
+        if (op[0] === 'exec' && r && r.cmp) return;   // Compare closes the panel and swaps the window: nothing taller to measure
         fn(); if (open) { paint(); max = Math.max(max, hud.offsetHeight); }
       });
       if (ph && win) { win.style.minHeight = `${Math.ceil(panelTop() - win.offsetTop + max + (lens ? 8 : 14))}px`; scene().style.setProperty('--win-bottom', `${win.offsetTop + win.offsetHeight}px`); }
@@ -723,10 +776,11 @@
     return Object.assign(self, {
       show(id, si = 0) { const i = data.findIndex((c) => c.id === id); if (i >= 0) { coordinator.activate(self); selectTab(i); if (si) { sample = si; reset(); } if (calm()) settle(); else demoOnce(); } },
       kind, categories: data.map((c) => ({ id: c.id, tab: c.tab, samples: c.samples.map((x) => x.label || c.tab) })),
-      trace(ci, si) {
+      trace(ci, si, onStep) {   // onStep(label): optional, called with the DOM in each state (layout checks)
         coordinator.activate(self); selectTab(ci); sample = si; reset(); syncing = true; begin();
         const states = [snap('source')], timing = steps.map(([d, op]) => [op.join(' '), d]);
-        steps.forEach(([, op, fn]) => { if (op[0] === 'press') return; fn(); states.push(snap(op.join(' '))); });
+        if (onStep) onStep('source');
+        steps.forEach(([, op, fn]) => { if (op[0] === 'press') return; fn(); states.push(snap(op.join(' '))); if (onStep) onStep(op.join(' ')); });
         syncing = false; clearTimeout(reTimer); settle();
         return { states, timing };
       }
@@ -768,7 +822,7 @@
     // scale the 660 × 700 scene to its column; phones frame the window itself
     const fit = () => {
       const w = vp.clientWidth, ph = phone(), narrow = ph || w < 540, sw = ph ? Math.max(352, Math.min(MINI_W, w / 0.92)) : narrow ? 352 : 660, s = ph ? w / sw : Math.min(1, w / sw);
-      cv.style.setProperty('--s', s); cv.style.setProperty('--ox', ph ? `${-(648 - sw)}px` : narrow ? '-296px' : '0px');
+      cv.style.setProperty('--s', s); cv.style.setProperty('--ox', ph ? `${-(648 - sw)}px` : narrow ? `${w / s - 660}px` : '0px');   // narrow columns: right edges meet, so no strip of the frame stays empty
       vp.style.height = `${(ph ? MINI_H : narrow ? 448 : 700) * s}px`;   // phones: a still crop of the menu bar and the top of the window; narrow columns: down to Pinned
       vp.classList.toggle('is-cropped', narrow);
       vp.inert = ph; vp.classList.toggle('is-mini', ph);
@@ -882,7 +936,8 @@
     });
     btns.forEach((x, i) => {
       x.addEventListener('click', () => { started = true; coordinator.activate(self); stopAuto(); show(i); });   // manual: the finished step, at once
-      x.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: -9, End: 9 }[e.key]; if (d == null) return; e.preventDefault(); started = true; stopAuto(); show(d === -9 ? 0 : d === 9 ? 3 : (i + d + 4) % 4, true); });
+      x.addEventListener('keydown', (e) => { let d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: -9, End: 9 }[e.key]; if (d == null) return;
+        if (/^Arrow(Left|Right)$/.test(e.key) && getComputedStyle(x).direction === 'rtl') d = -d;   /* RTL: ← is the next step, as drawn */ e.preventDefault(); started = true; stopAuto(); show(d === -9 ? 0 : d === 9 ? 3 : (i + d + 4) % 4, true); });
     });
     onVisible(root, (v) => {
       offscreen = !v;
@@ -921,10 +976,10 @@
   // Smart Paste page: a few real examples, Clean URL first
   const xCard = $('[data-demo-explore]');
   if (xCard) {
-    const pick = ['links', 'fixtext', 'lines', 'case', 'json'];
+    const pick = HAS_COMPARE ? ['compare', 'links', 'fixtext', 'lines', 'case', 'json'] : ['links', 'fixtext', 'lines', 'case', 'json'];
     const FIX = { '#fix-keyboard-layout': 0, '#fix-text-direction': 1 };
     const wanted = () => FIX[location.hash];
-    window.__cliptikaExploreDemo = Demo(xCard, pick.map((id) => SP.find((c) => c.id === id)), 'smartpaste-x',
+    window.__cliptikaExploreDemo = Demo(xCard, pick.map(spCat), 'smartpaste-x',
       wanted() != null ? { start: 'fixtext', sample: wanted() } : {});
     window.addEventListener('hashchange', () => { if (wanted() != null) window.__cliptikaExploreDemo.show('fixtext', wanted()); });
   }
@@ -941,6 +996,30 @@
     const to = phone() && PHONE_TARGET[id] && document.getElementById(PHONE_TARGET[id]);
     if (to) requestAnimationFrame(() => to.scrollIntoView({ block: 'start', behavior: 'auto' }));
   };
+  // Homepage sections that moved to their feature pages: old shared links (index.html#quick-visuals) open the page
+  const MOVED = { 'capture-stack': 'capture-stack.html', 'organize-folder': 'organize-folder.html', 'quick-visuals': 'quick-visuals.html', 'm-quick-visuals': 'quick-visuals.html' };
+  const movedHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (heroSec && MOVED[id] && !document.getElementById(id)) location.replace(MOVED[id]);
+  };
+  // Playground (0.9): a card opens its lesson's introduction; All topics goes back to the card it came from
+  $$('[data-pg]').forEach((w) => {
+    const home = $('[data-pg-home]', w), back = $('[data-pg-back]', w), title = $('[data-pg-title]', w), panes = $$('[data-pg-lesson]', w);
+    let from = null;
+    const show = (id) => {
+      if (!home.hidden) w.style.minHeight = phone() ? '' : `${w.offsetHeight}px`;
+      home.hidden = !!id; back.hidden = !id; title.hidden = !!id;
+      panes.forEach((x) => { x.hidden = x.dataset.pgLesson !== id; });
+      if (w.getBoundingClientRect().top < 0) w.scrollIntoView({ block: 'start', behavior: 'auto' });   // phones: the window got shorter
+      const to = id ? $('h3', panes.find((x) => !x.hidden)) : from;
+      if (to) to.focus({ preventScroll: !!id });
+    };
+    $$('[data-pg-open]', w).forEach((b) => b.addEventListener('click', () => { if (!b.closest('[data-pg-lesson]')) from = b; show(b.dataset.pgOpen); }));
+    back.addEventListener('click', () => show(null));
+    let width = innerWidth;   // the kept height belongs to one layout
+    window.addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; w.style.minHeight = ''; } });
+  });
+  movedHash(); window.addEventListener('hashchange', movedHash);
   heroLabel(); phoneHash();
   window.addEventListener('hashchange', phoneHash);
   phoneQ.addEventListener('change', heroLabel);

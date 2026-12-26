@@ -1,5 +1,12 @@
 # Cliptika 0.8 Direct — website launch readiness
 
+> **2026-12-24: 0.9 is the first public release; 0.8 will not ship.** Current status, switches and owner decisions: `LAUNCH_0_9.md`.
+> The procedure below still applies; read "0.8" as 0.9 and use the accepted 0.9 build. Item B1 (price inside the app) is closed: the
+> 0.9 Direct source contains no price.
+
+> **2026-12-17: homepage v4 implemented locally on `site/v4-homepage`** (owner Website Design GO, OD-W13). Not
+> deployed. Everything below still describes the deployed site. Details, gates and evidence: `HOMEPAGE_V4.md`.
+
 Status: **TECHNICAL GO, implementation FROZEN** (owner, 2026-12-10). Checkpoint: commit `5268f36`, local tag
 `website-0.8-technical-go`. Site content is unchanged since `a02cf5d`. Launch waits only on (1) the owner's commercial
 and legal decisions (`OWNER_LEGAL_REVIEW.md` D1–D9), (2) independent qualification of the app (RC-D3, Codex §23 in the
@@ -13,6 +20,14 @@ https://cliptika.app/. Live checks: all 5 languages 200, Hebrew `dir="rtl"`, "Co
 Polar links, Terms (all languages), `updates/appcast.xml`, `release.json` and every `.md`/tools/tests path answer 404;
 Umami config injected; www and http redirect to https://cliptika.app/. Website only: the app, DMG, feed and sales are
 not released.
+**Update deployed 2026-12-10 (owner-approved fix): `a0bbaf4`**, home feature cards are now whole-card links (Capture →
+Capture Stack, Organize → Organize Folder, Transform → Smart Paste, Create → Quick Visuals, per language); feature chips
+unchanged. Before deploy: native Safari QA 702/702 (incl. 60 card checks at 1280/600/400 px, 5 languages, Hebrew RTL,
+real click + Enter), Chromium hit-test 3,920/3,920, launch-qa 3,725, all unit suites, gate PASS (coming-soon). Pages run
+48624698642 green; `verify_published.py` PASS 65/65. Live: 2,840/2,840 card and chip hit-tests (5 languages, 1440–375
+px), all 30 chip destinations reachable, real tap on /he/ Organize card → /he/organize-folder.html; Terms, feed and
+`release.json` still 404. Rollback point for this update: tag `website-live-before-cards` (`c8a4dab`), same procedure
+as below with that tag. Website frozen again.
 - **Rollback of this deploy:** the previous live site is local tag `website-live-before-0.8` (`fd3f9ee`). Restore it
   without rewriting history: `git push https://github.com/Yaronmd/cliptika-site.git "$(git commit-tree
   'website-live-before-0.8^{tree}' -p c8a4dab -m 'Roll back to the 0.7 website'):refs/heads/main"`, then
@@ -49,6 +64,11 @@ app:   Tools/release-direct.sh verify-published --stage <stage>
 - What's New is the only per-release copy written by hand (see §8).
 
 ## 2. Pricing: $19.99 regular, $14.99 launch offer for 30 days
+
+> **2026-12-13: amount superseded.** Owner decision OD-10: $14.99 for the first 30 days, then a regular price of
+> $30–35 with no intermediate price. $19.99 and the $5.00 discount below are the current configuration, not the
+> decision. Before `priceConfirmed`, set the chosen regular price in Polar and `direct.checkout.price` and the discount
+> to (regular − $14.99). The mechanics below are unchanged. Status: Control Center §3.2.
 
 The configuration lives in `release.json` › `direct.checkout`. Production currently has `priceConfirmed: false` and
 `launchOffer.start: ""`, so no price is shown.
@@ -96,14 +116,18 @@ Polar was changed.
 is shown at checkout (`CliptikaPolarLicensing.swift` `displayPrice = ""`). The website and the Polar checkout are now the
 only places a price appears.
 
-## 3. Terms of Service and the 30-day refund policy (drafts, not approved)
+## 3. Terms of Service and the 14-day refund policy (drafts, not approved)
+
+> **2026-12-13:** final proposed text, D1–D9 status and the January identity fields are in `LEGAL_FINAL_PROPOSAL.md`.
+> Refund is 14 days (owner D3). Only the `terms-approval` and `legal-entity` markers remain; the other markers in the
+> table below were resolved.
 
 `terms.html` exists in five languages with sections:
 - who we are;
 - licence (Free, Lifetime Pro up to 2 Macs, "lifetime");
 - buying through Polar as reseller and merchant of record;
 - price and launch offer, with the existing-customer guarantee;
-- **30-day refund policy**;
+- **14-day refund policy**;
 - fair use;
 - updates;
 - privacy;
@@ -132,7 +156,7 @@ line then appear in all languages.
 |---|---|
 | `legal-entity` | Legal name, form and address of the seller behind "YBMG Studio", plus any registration or VAT number to show |
 | `lifetime-definition` | Confirm "lifetime" = no renewal fee, for as long as Cliptika is offered (not every future product or edition) |
-| `refund-policy` | Approve: 30 days, no reason needed, full refund through Polar, licence revoked on all Macs |
+| `refund-policy` | Resolved 2026-12-13 (D3): 14 days, no reason needed, full refund through Polar, licence revoked on all Macs |
 | `end-of-development` | Approve "installed copy keeps working; Pro never turns off for being offline and stays active while the key is valid with Polar" (matches the app's behaviour, C1) |
 | `liability` | Warranty disclaimer and liability wording (legal review) |
 | `governing-law` | Governing law and courts |

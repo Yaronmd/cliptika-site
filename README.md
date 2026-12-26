@@ -8,9 +8,9 @@ Analytics is disabled until both GitHub Actions variables are configured. Create
 
 The Hobby plan's limits and retention can change; see [pricing](https://umami.is/pricing). Each page view, event and event property consumes usage. Verify the account's retention and region and review the privacy disclosure before enabling. Do not put personal information into campaign URLs. Umami may collect URLs, referrers and UTM values; it processes IP addresses to create anonymous rotating identifiers. Do Not Track is honored where supported. Analytics may be blocked by browsers and is an estimate.
 
-## Direct launch (Cliptika 0.8): download and Lifetime Pro
+## Direct launch (Cliptika 0.9): download and Lifetime Pro
 
-Cliptika 0.8 Direct is distributed from cliptika.app: a signed, notarized DMG on a public binary-only GitHub Releases
+Cliptika 0.9 Direct is distributed from cliptika.app: a signed, notarized DMG on a public binary-only GitHub Releases
 repository, and Lifetime Pro through a Polar-hosted checkout. The App Store Edition is paused (`release.json` →
 `appStore.paused`), so the gate forbids App Store links and mentions in every mode. There is no backend and no payment
 code here: the site only links to the two URLs the owner configures.
@@ -110,7 +110,7 @@ its catalog, build, and add its folder to the Pages workflow. App Store metadata
 
 ## Release update (each public release)
 
-The version the website shows comes from one place, `release.json` (`version`, and `label` as shown, e.g. 0.8). Every
+The version the website shows comes from one place, `release.json` (`version`, and `label` as shown, e.g. 0.9). Every
 "New in …" link, eyebrow, the What's New title and the download version in all languages are filled from it by
 `tools/i18n_build.py`; translations contain no version number. For a new public release:
 

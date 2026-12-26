@@ -118,8 +118,7 @@
 /* ---------- 0.8 premium pass: hero CTAs, Quick Visuals spotlight, compact mobile pillars ---------- */
 .hero-ctas{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .hero-ctas .toolkit-link{margin:0}
-.hero-new{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 14px 0 7px;border-radius:999px;border:1px solid var(--border);background:color-mix(in srgb,var(--surface) 80%,transparent);color:var(--text);font-size:.92rem;font-weight:600;text-decoration:none;transition:border-color .2s,box-shadow .2s,transform .2s var(--ease)}
-.hero-new .qv-new{margin:0}
+.hero-new{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:color-mix(in srgb,var(--surface) 80%,transparent);color:var(--text);font-size:.92rem;font-weight:600;text-decoration:none;transition:border-color .2s,box-shadow .2s,transform .2s var(--ease)}
 .hero-new::after{content:"→";color:var(--text3);transition:transform .2s var(--ease)}
 [dir=rtl] .hero-new::after{content:"←"}
 .hero-new:hover{border-color:var(--border-strong);box-shadow:0 6px 18px rgba(30,28,46,.08)}

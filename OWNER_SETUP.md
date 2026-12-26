@@ -1,5 +1,7 @@
 # Owner setup — Polar, Umami, Safari and GitHub Pages
 
+> **2026-12-24: 0.9 is the first public release; 0.8 will not ship.** Current status, switches and owner decisions: `LAUNCH_0_9.md`.
+
 Everything the owner sets up outside this repository for the 0.8 Direct launch, in one place. Not deployed (`.md` files
 never are). Nothing here was changed by Claude: no dashboard, setting, price or discount was touched, and nothing was
 bought. Dashboard menu names drift between versions; values in `code` are exact.
@@ -25,16 +27,21 @@ Pick the moment sales open, in UTC, e.g. `2027-01-04T15:30:00Z`. The same instan
 
 ## 1. Polar
 
-Prices: regular **$19.99**, launch **$14.99** for 30 days. Customers who bought keep Lifetime Pro after the price rises.
+Prices: launch **$14.99** for 30 days, then the regular price **P**, which the owner sets between $30 and $35 (OD-10).
+Customers who bought keep Lifetime Pro after the price rises. Discount = P − $14.99, for example $34.99 → **$20.00**.
 
-1. **Product** "Cliptika Lifetime Pro": one-time price **$19.99 USD** (the handoff still has $14.99; change it). Changing a
+> **P is not chosen yet.** Polar and `release.json` still hold the older $19.99 with a $5.00 discount. Do not launch with
+> them. Where §0 above says $19.99, read P. Setting P means changing three values together: the Polar product price, the
+> Polar discount and `release.json` › `direct.checkout.price` (then `regularPriceConfirmed`).
+
+1. **Product** "Cliptika Lifetime Pro": one-time price **P**. Changing a
    fixed price affects only new orders.
 2. **License key benefit** on that product:
    - activation limit **2** (`limit_activations = 2`; the app shows "already active on 2 Macs" when Polar refuses a third);
    - no expiry.
    This is app-team item C3: the app side is confirmed, this setting is not.
 3. **Discount** "Launch offer":
-   - type fixed amount, **$5.00 USD** (gives exactly $14.99; 25% would give $14.99 only by rounding);
+   - type fixed amount, **P − $14.99** (a percentage would reach $14.99 only by rounding);
    - applies to Lifetime Pro only;
    - `starts_at` / `ends_at` from §0;
    - no redemption limit.
@@ -47,10 +54,10 @@ Prices: regular **$19.99**, launch **$14.99** for 30 days. Customers who bought 
    one-time purchases). Pro turns off on each Mac at its next online license check (about once a day; app item C2).
    Polar keeps its payment fee on refunds.
 7. **Check without buying** (private window):
-   - before `starts_at`: the checkout link shows **$19.99**;
-   - after `starts_at`: **$14.99** with $19.99 struck through or a $5.00 discount line;
+   - before `starts_at`: the checkout link shows **P**;
+   - after `starts_at`: **$14.99**, with P struck through or a discount line;
    - close the page without paying. The portal link opens.
-   - after `ends_at`: open it again; it shows **$19.99**.
+   - after `ends_at`: open it again; it shows **P**.
 
 Not to do: don't activate the discount or change the product price before the launch day; don't make test purchases.
 
@@ -121,7 +128,8 @@ Hebrew; the price card; the language menu; a missing address such as `/he/x` sho
 2. Custom domain `cliptika.app` with "Enforce HTTPS" (already in use for the Coming soon site; don't change it).
 3. The workflow deploys on every push to `main`, and its daily schedule (00:07 UTC) deploys only within 48 h after the
    offer starts or ends. Scheduled runs use the default branch (`main`). GitHub may delay them; `site.js` covers the gap.
-   GitHub pauses schedules in repositories without activity for 60 days; the offer boundary is 30 days after launch.
+   GitHub pauses schedules in repositories without activity for 60 days. The last push was 2026-12-10, so if
+   launch falls after early February 2027, check on launch day that the workflow is still enabled (Actions › the workflow).
 4. After every deploy: `python3 tools/verify_published.py` (waits out the 10-minute cache; exit 0 = current).
 
 ## 5. Search engines (optional)

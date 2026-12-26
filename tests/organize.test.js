@@ -49,8 +49,8 @@ ok('free runs: a run uses one, Undo never gives one back, previews free, Pro aft
 const lens = fs.readFileSync(path.join(root, 'lens.html'), 'utf8'), wn = fs.readFileSync(path.join(root, 'whats-new.html'), 'utf8'), home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 ok('Lens page and Home link to the demo (0.8 What’s New covers Quick Visuals only)', [lens, home].every((s) => s.includes('href="organize-folder.html"')) && !!wn);
 const toolkit = home.split('id="work"')[1].split('</section>')[0];
-ok('desktop keeps the inline demo and the toolkit links to the full page on phones',
-   /class="work org-sec d-only"/.test(home) && toolkit.includes('href="organize-folder.html"') && !home.includes('data-org '));
+ok('v4 homepage: the demo lives on its page, and the Organize card opens it (desktop and phones)',
+   !/id="organize-folder"/.test(home) && !home.includes('organize.js') && toolkit.includes('href="organize-folder.html"') && !home.includes('data-org '));
 const yml = fs.readFileSync(path.join(root, '.github/workflows/pages.yml'), 'utf8') + fs.readFileSync(path.join(root, 'tools/assemble_site.py'), 'utf8');   // workflow + its assembly step
 ok('deploy list includes the new page and its files (and What’s New)', ['organize-folder.html', 'organize.css', 'organize.js', 'whats-new.html', 'whats-new.css', 'whats-new.js'].every((f) => yml.includes(f)));
 ok('deploy runs only from main (staging is never published by a push to site/0.7.0)', /branches: \[main\]/.test(yml));

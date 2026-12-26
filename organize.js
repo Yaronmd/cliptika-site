@@ -352,6 +352,7 @@
     b.addEventListener('click', function () { stopAuto(); started = true; go(i); });
     b.addEventListener('keydown', function (e) {
       var d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (d != null && /^Arrow(Left|Right)$/.test(e.key) && getComputedStyle(b).direction === 'rtl') d = -d;   // RTL: ← is the next step, as drawn
       var j = e.key === 'Home' ? 0 : e.key === 'End' ? steps.length - 1 : d == null ? null : Math.max(0, Math.min(steps.length - 1, i + d));
       if (j == null) return; e.preventDefault(); stopAuto(); started = true; go(j); steps[j].focus();
     });

@@ -118,3 +118,17 @@
 @media(prefers-reduced-motion:reduce){.dl-btn,.buy-btn{transition:none}}
 /* narrow layouts flatten the hero (display:contents + order): the download row takes the Coming soon badge's place */
 @media(max-width:1020px){.hero-dl{order:6;align-self:flex-start;margin-top:10px}}
+
+/* 0.9: one line under the four toolkit cards */
+.toolkit-all{margin:22px auto 0;max-width:62ch;text-align:center;color:var(--text2);line-height:1.5}.toolkit-all strong{color:var(--text)}
+
+/* launched: Download comes first, then the quieter links (the coming-soon Hero is unchanged) */
+.hero-copy-col:has(.hero-dl) .hero-dl{margin-top:0}
+@media(min-width:1021px){.hero-copy-col:has(.hero-dl){display:flex;flex-direction:column;align-items:flex-start}.hero-copy-col:has(.hero-dl) .hero-ctas{order:1;margin-top:24px}}
+@media(max-width:1020px){.positioning-hero .hero-copy-col:has(.hero-dl) :is(.hero-dl,.compat){order:3}.positioning-hero .hero-copy-col:has(.hero-dl) .hero-ctas{order:4}}
+/* tablets: the one-column Hero is centered throughout */
+@media(min-width:761px) and (max-width:1020px){
+  .positioning-hero .hero-copy-col>:is(.chip,.hero-dl,.soon-badge,.compat){align-self:center}
+  .positioning-hero .hero-copy-col>:is(h1,.hero-copy,.compat){text-align:center;margin-inline:auto}
+  .positioning-hero .hero-ctas{justify-content:center}
+}

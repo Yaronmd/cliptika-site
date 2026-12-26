@@ -60,15 +60,17 @@ ok('robots.txt points to the sitemap', /Sitemap: https:\/\/cliptika\.app\/sitema
 // Free/Pro export entitlement (PNG free, PDF and SVG Pro) is stated and localized in every language.
 for (const lang of LANGS) {
   const page = read(lang.path + 'index.html');
-  const qv = page.match(/<section[^>]*id="quick-visuals"[\s\S]*?<\/section>/)?.[0] || '';
+  // v4 homepage (OD-W13): the Quick Visuals demo lives on its page; the homepage's Create card and Hero link go there
+  const qv = read(lang.path + 'quick-visuals.html');
   assert.ok(qv.includes('Quick Visuals') && qv.includes('PNG')
-    && qv.includes('PDF') && qv.includes('SVG') && qv.includes('class="pro"'), lang.code + ' Quick Visuals section');
+    && /<div class="xp-group xp-pro">(?:(?!<\/ul>)[\s\S])*PDF[\s\S]*?SVG/.test(qv), lang.code + ' Quick Visuals page: PDF and SVG export are Pro');
+  assert.ok(!/id="quick-visuals"/.test(page) && /<h3><a class="pillar-link" href="quick-visuals\.html">/.test(page), lang.code + ' homepage Create card opens Quick Visuals');
   assert.ok(!/id="roadmap"/.test(page), lang.code + ' no roadmap section once Quick Visuals ships');
   for (const f of ['index.html', 'quick-visuals.html', 'whats-new.html']) {
     const p = read(lang.path + f);
     assert.ok(!/Compare Anything|iCloud Sync/.test(p), lang.code + ' ' + f + ' excludes features outside 0.8');
   }
-  if (lang.code !== cfg.default) assert.ok(!qv.includes('Copy a table and get a chart'), lang.code + ' translated Quick Visuals section');
+  if (lang.code !== cfg.default) assert.ok(!qv.includes('Copy a table and get a chart'), lang.code + ' translated Quick Visuals page');
 }
 ok('0.8 Quick Visuals is localized in every language and stays within release scope', true);
 
@@ -93,7 +95,7 @@ const all = (l) => unspan(PAGES.map((p) => read(l.path + p)).join('\n'));
 const relCfg = JSON.parse(read('release.json'));
 const [en, de, he] = LANGS.map(all);
 ok('no page still says the app is only "English and Hebrew"', !/English and Hebrew(?! ·)/.test(en.replace(/Hebrew and English/g, '')) && !/English and Hebrew</.test(en));
-ok('interface languages named: all five (0.8: English, Hebrew, German, Spanish, Russian)', /English, Hebrew, German, Spanish and Russian/.test(en) && /Deutsch, Englisch, Hebräisch, Spanisch und Russisch/.test(de) && /עברית, אנגלית, גרמנית, ספרדית ורוסית/.test(he)
+ok('interface languages named: all five (0.8: English, Hebrew, German, Spanish, Russian)', /English, Hebrew, German, Spanish and Russian/.test(en) && /Deutsch, Englisch, Hebräisch, Spanisch und Russisch/.test(de) && /עברית, אנגלית, גרמנית, ספרדית ורוסית|בעברית, באנגלית, בגרמנית, בספרדית וברוסית/.test(he)
    && !/English, German and Hebrew/.test(en));
 ok('macOS 15.2 or later stated in every language (D-68; no 14.6)', /macOS 15\.2 or later/.test(en) && /macOS 15\.2 oder neuer/.test(de) && /Ab macOS 15\.2/.test(de) && /macOS 15\.2 ומעלה/.test(he.replace(/[\u200e\u200f\u2060]/g, '')) && !/macOS 14\.6/.test(en + de + he));
 ok('no app requirement line still says macOS 15 without .2 (D-68)', !/For macOS 15 or later|macOS 15 or later · Apple/.test(en) && !/Ab macOS 15 ·|macOS 15 oder neuer/.test(de) && !/macOS 15 ומעלה/.test(he.replace(/[\u200e\u200f\u2060]/g, '')));
@@ -101,7 +103,7 @@ ok('Apple silicon (and Intel, when release.json ships universal) on the support 
 ok('Extract Text: Hebrew is not claimed (support says it is not recognized, in every language)',
   /not Hebrew text/.test(read('support.html')) && /keinen hebräischen Text/.test(read('de/support.html')) && /אבל לא עברית/.test(read('he/support.html')));
 ok('Capture Stack 3 Free / 10 Pro in every language', /up to 3 images/.test(en) && /bis zu 3 Bilder/.test(de) && /עד 3 תמונות/.test(he) && /Up to 10/.test(en) && /Bis zu 10/.test(de) && /עד 10/.test(he));
-ok('Organize Folder 3 free runs and 3 Free templates in every language', /3 organizing runs/.test(en) && /3 Aufräumdurchläufe/.test(de) && /3 סידורים/.test(he) && /3 Text Templates/.test(en) && /3 Textvorlagen/.test(de) && /3 תבניות טקסט/.test(he));
+ok('Organize Folder 3 free runs and 3 Free templates in every language', /3 organizing runs/.test(en) && /3 Aufräumdurchläufe/.test(de) && /3 סידורים/.test(he) && /3 (?:saved )?Text Templates/.test(en) && /3 (?:gesicherte )?Textvorlagen/.test(de) && /3 תבניות טקסט/.test(he));
 ok('one-time Lifetime purchase, no subscription, in every language', /no subscription/.test(en) && /kein Abo/.test(de) && /בלי מנוי/.test(he));
 const priced = relCfg.direct.checkout.priceConfirmed ? (en + de + he).split('$' + relCfg.direct.checkout.price).join('') : en + de + he;
 ok('no prices except the confirmed one in release.json, and no App Store links', !/[$€₪]\s?\d|\d\s?[$€₪]|apps\.apple\.com|itunes\.apple\.com/.test(priced));

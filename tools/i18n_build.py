@@ -134,13 +134,16 @@ class Tree(HTMLParser):
                 return
 
 
+COMMENT = re.compile(r'<!--.*?-->', re.S)
+
+
 def direct_text(n, src):
     pos = n.s1
     for c in n.children:
-        if src[pos:c.s0].strip():
+        if COMMENT.sub('', src[pos:c.s0]).strip():   # block markers (<!-- dist:… -->) are not text
             return True
         pos = c.e1
-    return bool(n.e0 is not None and src[pos:n.e0].strip())
+    return bool(n.e0 is not None and COMMENT.sub('', src[pos:n.e0]).strip())
 
 
 def is_unit(n, src):
