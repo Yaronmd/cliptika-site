@@ -254,7 +254,7 @@ def head_block(lang, page):
     lines.append(f'<meta property="og:locale" content="{lang["ogLocale"]}">')
     lines += [f'<meta property="og:locale:alternate" content="{l["ogLocale"]}">' for l in LANGS if l is not lang]
     up = '../' if lang['path'] else ''
-    lines.append(f'<link rel="stylesheet" href="{up}i18n.css?v=2">')
+    lines.append(f'<link rel="stylesheet" href="{up}i18n.css?v=3">')
     if lang['code'] != DEFAULT:
         lines.append(f'<script src="{up}i18n/{lang["code"]}.js?v={catalog_version(lang)}"></script>')
     lines.append(f'<script src="{up}i18n.js?v=4"></script>')

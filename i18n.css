@@ -39,8 +39,7 @@
 [dir=rtl] .pop,[dir=rtl] .hud,[dir=rtl] .csw,[dir=rtl] .story,[dir=rtl] .sample-switch,[dir=rtl] .clipstrip,[dir=rtl] .res-callout,
 [dir=rtl] [data-org] > :not(.csw),[dir=rtl] .cs-out,[dir=rtl] .org-step{direction:rtl}
 [dir=rtl] .pop button,[dir=rtl] .hud,[dir=rtl] :where(.hud) button{text-align:right}
-[dir=rtl] .legend{margin-left:0;margin-right:auto}
-[dir=rtl] .legend em{margin-left:0;margin-right:2px}
+[dir=rtl] .pop-help{margin-left:0;margin-right:auto}
 [dir=rtl] .sec-head .all{margin-left:0;margin-right:auto}
 [dir=rtl] .sel-l{margin-left:6px;margin-right:auto}
 [dir=rtl] .sel-l+.all{margin-right:0}

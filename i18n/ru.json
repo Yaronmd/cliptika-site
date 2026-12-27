@@ -16,7 +16,7 @@
   "Coming soon to the Mac App Store": "Скоро в Mac App Store",
   "For macOS 15.2 or later · No account required": "Для macOS 15.2 и новее · Без учётной записи",
   "<b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span> <span class=\"hm-right\"><i class=\"hm-st hm-st-a\"></i><i class=\"hm-st hm-st-b\"></i><i class=\"hm-st hm-st-c\"></i><span class=\"hm-icon is-on\" data-mark></span><span>Mon Nov 9&nbsp; 9:41</span></span>": "<b>Finder</b><span>Файл</span><span>Правка</span><span>Вид</span><span>Переход</span><span>Окно</span><span>Справка</span> <span class=\"hm-right\"><i class=\"hm-st hm-st-a\"></i><i class=\"hm-st hm-st-b\"></i><i class=\"hm-st hm-st-c\"></i><span class=\"hm-icon is-on\" data-mark></span><span>пн, 9 нояб.&nbsp; 9:41</span></span>",
-  "<span class=\"pop-mark\" data-mark></span><b>Cliptika</b><span class=\"legend\"><span>Smart Paste <em>⌥V</em></span><span>Lens <em>⌥A</em></span></span>": "<span class=\"pop-mark\" data-mark></span><b>Cliptika</b><span class=\"legend\"><span>Smart Paste <em>⌥V</em></span><span>Lens <em>⌥A</em></span></span>",
+  "<span class=\"pop-mark\" data-mark></span><b>Cliptika</b><span class=\"pop-help\">?</span>": "<span class=\"pop-mark\" data-mark></span><b>Cliptika</b><span class=\"pop-help\">?</span>",
   "QUICK ACTIONS": "БЫСТРЫЕ ДЕЙСТВИЯ",
   "<span data-sym=\"magnifyingglass\"></span>Search clipboard": "<span data-sym=\"magnifyingglass\"></span>Поиск в буфере обмена",
   "<span>COLLECTIONS</span><em>3</em><span data-sym=\"chevron.down\" class=\"cd\"></span>": "<span>КОЛЛЕКЦИИ</span><em>3</em><span data-sym=\"chevron.down\" class=\"cd\"></span>",
